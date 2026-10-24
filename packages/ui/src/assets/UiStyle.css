@@ -1,0 +1,23 @@
+@import './tokens.css';
+
+body,
+input,
+textarea,
+select,
+table,
+button {
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.ui-page-title,
+.ui-card-title,
+.ui-stat-value,
+.ui-button--primary {
+  font-family: var(--font-display);
+}

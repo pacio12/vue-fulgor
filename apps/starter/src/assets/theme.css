@@ -1,0 +1,143 @@
+/* VueFulgor — Design tokens
+   Palette estratta dal logo aggiornato:
+   - Deep navy: #0B1F3A
+   - Brand navy: #143561
+   - Fulgor blue: #38BDF8
+   - Compact blue: #3A9DC9
+   - Fulgor gold: #F5C451
+   - Pale gold: #FDE9A8
+*/
+
+:root,
+[data-theme="light"] {
+    --transition-ui: ease-in-out 180ms;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    --scale-factor: 1.2;
+    --radius-sm:   calc(0.3125rem * var(--scale-factor));
+    --radius-md:   calc(0.4375rem * var(--scale-factor));
+    --radius-lg:   calc(0.6875rem * var(--scale-factor));
+    --radius-xl:   calc(1rem * var(--scale-factor));
+    --radius-full: 9999px;
+
+    --shadow-sm: 0 1px 2px rgb(11 31 58 / 0.05), 0 1px 1px rgb(11 31 58 / 0.04);
+    --shadow-md: 0 2px 8px rgb(11 31 58 / 0.07), 0 1px 2px rgb(11 31 58 / 0.05);
+    --shadow-lg: 0 8px 24px rgb(11 31 58 / 0.10), 0 2px 6px rgb(11 31 58 / 0.05);
+
+    /* Spacing */
+    --space-1:  0.25rem;
+    --space-2:  0.5rem;
+    --space-3:  0.75rem;
+    --space-4:  1rem;
+    --space-5:  1.25rem;
+    --space-6:  1.5rem;
+    --space-7:  1.75rem;
+    --space-8:  2rem;
+    --space-16: 4rem;
+
+    /* Brand */
+    --color-primary: #143561;
+    --color-primary-light:   #e6f3fd;
+    --color-primary-hover: #0b1f3a;
+    --color-primary-soft:    #38bdf8;
+
+    --color-secondary:       #3a9dc9;
+    --color-secondary-hover: #2c86ad;
+    --color-secondary-light: #e6f4fb;
+
+    --color-accent:          #f5c451;
+    --color-accent-hover:    #e0ad3d;
+    --color-accent-light:    #fdf3d8;
+
+    /* Surface & text */
+    --color-bg:              #f7fafc;
+    --color-surface:         #ffffff;
+    --color-surface-2:       #f1f6fa;
+    --color-surface-offset:  #f1f6fa;
+    --color-surface-offset-2:#e3edf5;
+    --color-border:          #dbe7f0;
+
+    --color-text:            #0b1f3a;
+    --color-text-muted:      #5b7189;
+    --color-text-inverse:    #ffffff;
+    --color-primary-fg:      #ffffff;
+    --color-bg-fg:           #0b1f3a;
+    --color-bg-input:        #ffffff;
+
+    /* Semantic */
+    --color-success:         #10b981;
+    --color-success-light:   #ecfdf5;
+    --color-success-hover:   #059669;
+
+    --color-info:            #38bdf8;
+    --color-info-light:      #e6f7fe;
+    --color-info-hover:      #0ea5e9;
+
+    --color-warning:         #f5c451;
+    --color-warning-light:   #fdf3d8;
+    --color-warning-hover:   #e0ad3d;
+
+    --color-error:           #ef4444;
+    --color-error-light:     #fef2f2;
+    --color-error-hover:     #dc2626;
+    --color-danger-hover:    #dc2626;
+
+    --radius: var(--radius-md);
+    --shadow: var(--shadow-md);
+    --color-primary-btn: var(--color-primary);
+}
+
+[data-theme="dark"] {
+    /* Brand */
+    --color-primary:         #6ea8c4;
+    --color-primary-light:   #12293a;
+    --color-primary-hover:   #86bccf;
+    --color-primary-soft:    #1a3245;
+
+    --color-secondary:       #5f7d92;
+    --color-secondary-hover: #7b9cae;
+    --color-secondary-light: #12293a;
+
+    --color-accent:          #d3b169;
+    --color-accent-hover:    #e2c489;
+    --color-accent-light:    #241d0e;
+
+    /* Surface & text */
+    --color-bg:              #070d16;
+    --color-surface:         #0d1520;
+    --color-surface-2:       #121c29;
+    --color-surface-offset:  #121c29;
+    --color-surface-offset-2:#1a2634;
+    --color-border:          #1e2a38;
+
+    --color-text:            #e7edf3;
+    --color-text-muted:      #8b9aa9;
+    --color-text-inverse:    #070d16;
+    --color-primary-fg:      #07121d;
+    --color-bg-fg:           #e7edf3;
+    --color-bg-input:        #101a26;
+
+    /* Semantic */
+    --color-success:         #4ade80;
+    --color-success-light:   #0b2418;
+    --color-success-hover:   #22c55e;
+
+    --color-info:            #6ea8c4;
+    --color-info-light:      #12293a;
+    --color-info-hover:      #86bccf;
+
+    --color-warning:         #d3b169;
+    --color-warning-light:   #241d0e;
+    --color-warning-hover:   #e2c489;
+
+    --color-error:           #f87171;
+    --color-error-light:     #2c1113;
+    --color-error-hover:     #ef4444;
+    --color-danger-hover:    #ef4444;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.24);
+    --shadow-md: 0 2px 10px rgb(0 0 0 / 0.30);
+    --shadow-lg: 0 10px 28px rgb(0 0 0 / 0.38);
+
+    --color-primary-btn: var(--color-primary);
+}

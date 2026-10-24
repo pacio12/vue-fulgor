@@ -1,0 +1,39 @@
+{
+  "name": "@vue-fulgor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @vue-fulgor/starter dev",
+    "build": "pnpm --filter @vue-fulgor/ui build && pnpm --filter @vue-fulgor/admin-core build && pnpm --filter @vue-fulgor/starter build",
+    "build:ui": "pnpm --filter @vue-fulgor/ui build",
+    "build:core": "pnpm --filter @vue-fulgor/admin-core build",
+    "build:starter": "pnpm --filter @vue-fulgor/starter build",
+    "lint": "pnpm -r lint",
+    "preview": "pnpm --filter @vue-fulgor/starter preview"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.0",
+    "pinia": "^3.0.4",
+    "tailwindcss": "^4.3.0",
+    "vue": "^3.5.34",
+    "vue-router": "^5.0.7"
+  },
+  "devDependencies": {
+    "@clack/prompts": "^1.5.1",
+    "@storybook/vue3-vite": "^10.4.0",
+    "@types/node": "^24.12.3",
+    "@vitejs/plugin-vue": "^6.0.6",
+    "@vitest/ui": "^5.0.5",
+    "@vue/tsconfig": "^0.9.1",
+    "storybook": "^10.4.0",
+    "tsx": "^4.22.4",
+    "typescript": "~6.0.2",
+    "vite": "^8.0.12",
+    "vue-tsc": "^3.2.8"
+  }
+}
