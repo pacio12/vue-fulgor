@@ -1,10 +1,20 @@
 # VueFulgor - Admin Starter Kit · Vue 3 + Tailwind CSS
 
-<p align="center">
-  <img src="./packages/admin-core/src/assets/logo-complete.svg" alt="VueFulgor" width="360" />
-</p>
+  <img src="./packages/admin-core/src/assets/logo-complete.svg" alt="VueFulgor" width="420" />
+
+  <h1>VueFulgor</h1>
+
+  <p>
+    <strong>A refined Vue 3 UI kit and admin starter.</strong><br />
+    Build polished products with clarity, speed and control.
+  </p>
 
 An opinionated admin starter kit for internal tools and SaaS applications. It combines a reusable, typed UI library with a complete admin shell and a scalable pnpm monorepo structure.
+
+<p align="center">
+  <img src="./docs/img/dashboard.png"/>
+  <img src="./docs//img/components.png"/>
+</p>
 
 > **Project status:** Active development. APIs and package boundaries may change before the first stable release.
 
