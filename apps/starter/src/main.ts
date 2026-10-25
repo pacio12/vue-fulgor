@@ -1,6 +1,5 @@
 import { createApp } from "vue";
 import App from "./App.vue";
-// @ts-ignore
 import "./style.css";
 import { createPinia } from "pinia";
 import { AdminLayout, createAdminCore } from "@vue-fulgor/admin-core";

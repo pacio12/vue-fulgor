@@ -3,7 +3,6 @@ import { createRouter, type RouteRecordRaw, type RouterOptions } from "vue-route
 
 import { adminCoreKey, type AdminCoreContext } from "./context";
 import { normalizeRoutes } from "../router";
-import { AdminLayout } from "..";
 
 export type AdminCoreRouterOptions = {
   includeNotFoundRoute?: boolean;
@@ -29,23 +28,19 @@ export type AdminCoreInstance = AdminCoreContext & Plugin;
 export function createAdminCore(options: AdminCoreOptions): AdminCoreInstance {
   const {
     routes: inputRoutes,
-    masterLayout = AdminLayout,
-    includeNotFoundRoute = false,
-    homePath = '/pippo',
-    showBreadcrumbs,
     ...routerOptions
   } = options;
 
   const normalized = normalizeRoutes([...inputRoutes]);
   const layoutChildren: RouteRecordRaw[] = [...inputRoutes];
-  var routes = layoutChildren;
+  let routes = layoutChildren;
 
   if (options.masterLayout) {
     const routerRoutes: RouteRecordRaw[] = [
       {
         path: "/",
         redirect: options.homePath,
-        component: masterLayout,
+        component: options.masterLayout,
         children: layoutChildren,
       },
     ];

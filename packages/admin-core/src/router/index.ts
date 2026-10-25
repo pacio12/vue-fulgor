@@ -37,7 +37,7 @@ import { type IconProps } from '@vue-fulgor/ui'
 
 export function normalizeRoutes(routes?: RouteRecordRaw[]) : Route[] {
     if(routes) {
-        var normalized = routes.map<Route|undefined>((r) => {
+        const normalized = routes.map<Route|undefined>((r) => {
             if(r.component) {
                 const icon: IconProps | undefined = r.meta?.icon as IconProps | undefined;
                 return {

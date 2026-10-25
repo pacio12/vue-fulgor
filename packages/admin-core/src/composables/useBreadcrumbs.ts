@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { type IconProps } from '../../../ui/src/icons'
+import type { IconProps } from '@vue-fulgor/ui'
 import { useAdminCore } from './useAdminCore'
 
 

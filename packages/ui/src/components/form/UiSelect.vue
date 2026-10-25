@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Teleport } from 'vue'
 import { autoUpdate, flip, offset, shift, size, useFloating } from '@floating-ui/vue'
 import UiIcon from '../base/UiIcon.vue'
 import {
@@ -306,13 +305,13 @@ onBeforeUnmount(() => {
     </p>
 
     <Teleport to="body">
-      <div
+      <transition name="ui-select-dropdown">
+        <div
           v-if="isOpen"
           ref="menuRef"
           :style="floatingStyles"
           class="ui-select__floating"
-      >
-        <transition name="ui-select-dropdown">
+        >
           <div class="ui-select__menu">
             <div v-if="searchable" class="ui-select__search">
               <UiIcon v-if="!loading" name="search" :size="16" class="ui-select__search-icon" />
@@ -389,8 +388,8 @@ onBeforeUnmount(() => {
               </div>
             </div>
           </div>
-        </transition>
-      </div>
+        </div>
+      </transition>
     </Teleport>
   </div>
 </template>

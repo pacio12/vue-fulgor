@@ -3,7 +3,7 @@ import UiModal from './UiModal.vue'
 import UiButton from './UiButton.vue'
 import UiIcon from './UiIcon.vue'
 
-const props = withDefaults(defineProps<{
+withDefaults(defineProps<{
   modelValue: boolean
   title: string
   message?: string

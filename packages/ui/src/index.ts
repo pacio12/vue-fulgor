@@ -1,5 +1,4 @@
 // Base
-// @ts-ignore
 export { default as UiButton } from "./components/base/UiButton.vue";
 export { default as UiBadge } from "./components/base/UiBadge.vue";
 export { default as UiIcon } from "./components/base/UiIcon.vue";

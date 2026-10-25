@@ -104,7 +104,11 @@ export function useSelect(
     }
 
     function toggle() {
-        isOpen.value ? close() : open()
+        if (isOpen.value) {
+            close()
+        } else {
+            open()
+        }
     }
 
     function moveHighlight(direction: 1 | -1) {
