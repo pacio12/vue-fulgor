@@ -14,7 +14,7 @@ import {
 } from '@tanstack/vue-table'
 import type { DataTableColumn } from '../components/data-table/types'
 
-export interface UseDataTableOptions<T extends Record<string, any>> {
+export interface UseDataTableOptions<T extends Record<string, unknown>> {
     data: Ref<T[]>
     columns: Ref<DataTableColumn<T>[]>
     total?: Ref<number>
@@ -27,7 +27,7 @@ export interface UseDataTableOptions<T extends Record<string, any>> {
     enableRowSelection?: boolean
 }
 
-export function useDataTable<T extends Record<string, any>>(
+export function useDataTable<T extends Record<string, unknown>>(
     options: UseDataTableOptions<T>
 ) {
     const sorting = ref<SortingState>(options.initialSorting ?? [])

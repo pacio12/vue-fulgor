@@ -4,5 +4,12 @@
     "noEmit": true,
     "types": ["vite/client"]
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.d.ts",
+    "src/**/*.vue",
+    "../ui/src/**/*.ts",
+    "../ui/src/**/*.d.ts",
+    "../ui/src/**/*.vue"
+  ]
 }

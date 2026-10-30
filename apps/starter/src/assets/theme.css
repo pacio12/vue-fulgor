@@ -1,13 +1,3 @@
-/* VueFulgor — Design tokens
-   Palette estratta dal logo aggiornato:
-   - Deep navy: #0B1F3A
-   - Brand navy: #143561
-   - Fulgor blue: #38BDF8
-   - Compact blue: #3A9DC9
-   - Fulgor gold: #F5C451
-   - Pale gold: #FDE9A8
-*/
-
 :root,
 [data-theme="light"] {
     --transition-ui: ease-in-out 180ms;
@@ -48,14 +38,6 @@
     --color-accent:          #f5c451;
     --color-accent-hover:    #e0ad3d;
     --color-accent-light:    #fdf3d8;
-
-    /* Surface & text */
-    --color-bg:              #f7fafc;
-    --color-surface:         #ffffff;
-    --color-surface-2:       #f1f6fa;
-    --color-surface-offset:  #f1f6fa;
-    --color-surface-offset-2:#e3edf5;
-    --color-border:          #dbe7f0;
 
     --color-text:            #0b1f3a;
     --color-text-muted:      #5b7189;
@@ -101,14 +83,6 @@
     --color-accent:          #d3b169;
     --color-accent-hover:    #e2c489;
     --color-accent-light:    #241d0e;
-
-    /* Surface & text */
-    --color-bg:              #070d16;
-    --color-surface:         #0d1520;
-    --color-surface-2:       #121c29;
-    --color-surface-offset:  #121c29;
-    --color-surface-offset-2:#1a2634;
-    --color-border:          #1e2a38;
 
     --color-text:            #e7edf3;
     --color-text-muted:      #8b9aa9;

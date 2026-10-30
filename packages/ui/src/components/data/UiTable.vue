@@ -13,7 +13,7 @@ export interface UiTableColumn {
 
 interface UiTableProps {
   columns: UiTableColumn[]
-  rows: Record<string, any>[]
+  rows: Record<string, unknown>[]
   rowKey?: string
   loading?: boolean
   selectable?: boolean

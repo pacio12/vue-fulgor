@@ -16,7 +16,7 @@ export type DataTableAlign = 'left' | 'center' | 'right'
 //   width?: string
 // }
 
-export type DataTableColumn<TData> = ColumnDef<TData, any>
+export type DataTableColumn<TData> = ColumnDef<TData, unknown>
 
 export interface DataTableSorting {
   id: string
@@ -44,7 +44,7 @@ export interface DataTableBulkAction<T = Record<string, unknown>> {
 
 export interface DataTableProps<TData extends Record<string, unknown>> {
   data: TData[]
-  columns: ColumnDef<TData, any>[]
+  columns: ColumnDef<TData, unknown>[]
 
   loading?: boolean
   selectable?: boolean
