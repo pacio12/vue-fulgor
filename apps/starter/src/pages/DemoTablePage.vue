@@ -2,14 +2,13 @@
 import { computed, ref } from 'vue'
 import {
   UiDataTable,
-  UiButton,
   UiInput,
   UiSelect,
   UiBadge,
-  type UiTableColumn,
+  type DataTableColumn,
 } from '@vue-fulgor/ui'
 
-interface User {
+interface User extends Record<string, unknown> {
   id: number
   name: string
   email: string
@@ -18,7 +17,7 @@ interface User {
 }
 
 const roleOptions = [
-  { label: 'Tutti i ruoli', value: 'all' },
+  { label: 'All roles', value: 'all' },
   { label: 'Admin', value: 'Admin' },
   { label: 'Editor', value: 'Editor' },
   { label: 'Viewer', value: 'Viewer' },
@@ -52,10 +51,10 @@ const filteredUsers = computed(() =>
   }),
 )
 
-const columns: UiTableColumn<User>[] = [
+const columns: DataTableColumn<User>[] = [
   {
     accessorKey: 'name',
-    header: 'Nome',
+    header: 'Name',
   },
   {
     accessorKey: 'email',
@@ -63,73 +62,55 @@ const columns: UiTableColumn<User>[] = [
   },
   {
     accessorKey: 'role',
-    header: 'Ruolo',
+    header: 'Role',
   },
   {
     accessorKey: 'status',
-    header: 'Stato',
-    cell: ({ row }: { row: { original: User } }) =>
+    header: 'Status',
+    cell: ({ row }) =>
       row.original.status === 'active'
-        ? 'Attivo'
+        ? 'Active'
         : row.original.status === 'invited'
-          ? 'Invitato'
-          : 'Sospeso',
+          ? 'Invited'
+          : 'Suspended',
   },
 ]
 
-function addUser() {
-  const id = Math.max(0, ...users.value.map((user) => user.id)) + 1
-  const roles: User['role'][] = ['Admin', 'Editor', 'Viewer']
-
-  users.value.push({
-    id,
-    name: `Utente ${id}`,
-    email: `utente${id}@example.com`,
-    role: roles[id % roles.length],
-    status: 'invited',
-  })
-}
 </script>
 
 <template>
   <section class="space-y-6">
-    <header class="flex flex-wrap items-end justify-between gap-4">
+    <header class="flex flex-wrap items-end justify-between gap-4 ">
       <div>
-        <h1 class="text-2xl font-semibold">Gestione utenti</h1>
-        <p class="text-sm text-muted-foreground">
-          Esempio di DataTable con ricerca, filtro, selezione e paginazione.
+        <h1 class="ui-title">User management</h1>
+        <p class="ui-subtitle">
+          A <strong>DataTable</strong> example with search, filtering, selection, and pagination.
         </p>
       </div>
 
-      <UiButton @click="addUser">Nuovo utente</UiButton>
     </header>
 
     <div class="flex flex-wrap items-center gap-3">
       <UiInput
         v-model="search"
-        placeholder="Cerca per nome, email o ruolo"
+        placeholder="Search by name, email, or role"
         class="w-full sm:w-72"
       />
 
-      <UiSelect v-model="roleFilter">
-        <option value="all">Tutti i ruoli</option>
-        <option v-for="role in roles" :key="role" :value="role">
-          {{ role }}
-        </option>
-      </UiSelect>
+      <UiSelect v-model="roleFilter" :options="roleOptions" />
 
-      <UiBadge>{{ filteredUsers.length }} utenti</UiBadge>
+      <UiBadge>{{ filteredUsers.length }} users</UiBadge>
     </div>
 
     <UiDataTable
       :data="filteredUsers"
       :columns="columns"
       selectable
-      search-placeholder="Cerca utenti"
+      search-placeholder="Search users"
       :page-size-options="[5, 10, 25]"
       :initial-page-size="5"
-      empty-title="Nessun utente"
-      empty-text="Modifica i filtri oppure aggiungi un nuovo utente."
+      empty-title="No users found"
+      empty-text="Try adjusting the filters."
       sticky-header
     />
   </section>

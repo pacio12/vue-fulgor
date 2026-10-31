@@ -11,7 +11,8 @@
     "build:starter": "pnpm --filter @vue-fulgor/starter build",
     "lint": "eslint . --ext .js,.mjs,.cjs,.ts,.tsx,.vue",
     "preview": "pnpm --filter @vue-fulgor/starter preview",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "prod": "pnpm run lint && pnpm run typecheck && pnpm run build"
   },
   "engines": {
     "node": ">=18.0.0",

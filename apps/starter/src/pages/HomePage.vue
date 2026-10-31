@@ -74,8 +74,7 @@ function badgeVariant(
         <h1>Operations overview</h1>
 
         <p>
-          Monitoraggio di dispositivi, consumi e allarmi
-          dell’infrastruttura.
+          Monitor devices, energy consumption, and infrastructure alarms.
         </p>
       </div>
 
@@ -83,24 +82,24 @@ function badgeVariant(
         <UiSelect
           v-model="selectedSite"
           :options="siteOptions"
-          placeholder="Seleziona sito"
+          placeholder="Select a site"
         />
 
         <UiSelect
           v-model="selectedPeriod"
           :options="periodOptions"
-          placeholder="Periodo"
+          placeholder="Period"
         />
 
         <UiButton icon="download">
-          Esporta
+          Export
         </UiButton>
       </div>
     </header>
 
     <section
       class="metric-grid"
-      aria-label="Indicatori principali"
+      aria-label="Key metrics"
     >
       <UiCard
         v-for="metric in metrics"
@@ -133,21 +132,21 @@ function badgeVariant(
     <section class="dashboard-grid">
       <UiCard
         class="energy-card"
-        title="Consumo energetico"
-        subtitle="Consumo aggregato per il periodo selezionato"
+        title="Energy consumption"
+        subtitle="Aggregated consumption for the selected period"
         :title-icon="{ name: 'activity', size: 20 }"
       >
         <div class="chart-summary">
           <div>
             <span class="chart-summary__label">
-              Consumo totale
+              Total consumption
             </span>
 
-            <strong>12.842 kWh</strong>
+            <strong>12,842 kWh</strong>
           </div>
 
           <UiBadge variant="success">
-            −8,4%
+            −8.4%
           </UiBadge>
         </div>
 
@@ -162,7 +161,7 @@ function badgeVariant(
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
             role="img"
-            aria-label="Andamento del consumo energetico"
+            aria-label="Energy consumption trend"
           >
             <defs>
               <linearGradient
@@ -211,19 +210,19 @@ function badgeVariant(
       </UiCard>
 
       <UiCard
-        title="Stato dispositivi"
-        subtitle="Distribuzione in tempo reale"
+        title="Device status"
+        subtitle="Real-time distribution"
         :title-icon="{ name: 'server', size: 20 }"
       >
         <div class="status-overview">
           <div
             class="status-chart"
             role="img"
-            aria-label="86 dispositivi online, 9 in warning e 5 offline"
+            aria-label="86 devices online, 9 warning, and 5 offline"
           >
             <div class="status-chart__content">
               <strong>100</strong>
-              <span>dispositivi</span>
+              <span>devices</span>
             </div>
           </div>
 
@@ -250,8 +249,8 @@ function badgeVariant(
 
     <section class="dashboard-grid dashboard-grid--secondary">
       <UiCard
-        title="Allarmi recenti"
-        subtitle="Eventi che richiedono attenzione"
+        title="Recent alerts"
+        subtitle="Events that require attention"
         :title-icon="{ name: 'bell', size: 20 }"
       >
         <div class="alert-list">
@@ -289,64 +288,64 @@ function badgeVariant(
           variant="ghost"
           size="block"
         >
-          Visualizza tutti gli allarmi
+          View all alerts
         </UiButton>
       </UiCard>
 
       <UiCard
-        title="Prossime manutenzioni"
-        subtitle="Attività pianificate"
+        title="Upcoming maintenance"
+        subtitle="Scheduled activities"
         :title-icon="{ name: 'settings', size: 20 }"
       >
         <div class="maintenance">
           <div class="maintenance__date">
             <strong>21</strong>
-            <span>OTT</span>
+            <span>OCT</span>
           </div>
 
           <div class="maintenance__content">
-            <strong>Ispezione pompe idrauliche</strong>
+            <strong>Hydraulic pump inspection</strong>
             <span>Utilities · 09:00–11:30</span>
           </div>
 
           <UiBadge variant="info">
-            Pianificata
+            Scheduled
           </UiBadge>
         </div>
 
         <div class="maintenance">
           <div class="maintenance__date">
             <strong>24</strong>
-            <span>OTT</span>
+            <span>OCT</span>
           </div>
 
           <div class="maintenance__content">
-            <strong>Aggiornamento gateway</strong>
+            <strong>Gateway update</strong>
             <span>Warehouse · 18:30–19:00</span>
           </div>
 
           <UiBadge variant="neutral">
-            Da confermare
+            To be confirmed
           </UiBadge>
         </div>
       </UiCard>
     </section>
 
     <UiCard
-      title="Dispositivi"
-      subtitle="Stato dell’infrastruttura monitorata"
+      title="Devices"
+      subtitle="Status of the monitored infrastructure"
       :title-icon="{ name: 'cpu', size: 20 }"
     >
       <div class="table-toolbar">
         <span>
-          {{ visibleDevices.length }} dispositivi nel sito selezionato
+          {{ visibleDevices.length }} devices at the selected site
         </span>
 
         <UiButton
           variant="secondary"
           icon="filter"
         >
-          Filtri
+          Filters
         </UiButton>
       </div>
 
@@ -354,13 +353,13 @@ function badgeVariant(
         <table class="device-table">
           <thead>
             <tr>
-              <th>Dispositivo</th>
-              <th>Tipo</th>
+              <th>Device</th>
+              <th>Type</th>
               <th>Area</th>
-              <th>Stato</th>
-              <th>Ultimo aggiornamento</th>
+              <th>Status</th>
+              <th>Last updated</th>
               <th>
-                <span class="sr-only">Azioni</span>
+                <span class="sr-only">Actions</span>
               </th>
             </tr>
           </thead>
@@ -400,7 +399,7 @@ function badgeVariant(
                   variant="ghost"
                   size="sm"
                   icon="moreHorizontal"
-                  :aria-label="`Azioni per ${device.name}`"
+                  :aria-label="`Actions for ${device.name}`"
                 />
               </td>
             </tr>

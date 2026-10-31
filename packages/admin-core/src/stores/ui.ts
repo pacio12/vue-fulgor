@@ -6,7 +6,7 @@ export const useUiStore = defineStore('ui', () => {
     const mobileSidebarOpen = ref(false)
     const theme = ref<'light' | 'dark' | 'system'>('system')
 
-    // Listener per reagire ai cambi di preferenza del sistema quando si è in modalità 'system'
+    // Listen for system preference changes while using the "system" theme.
     let systemMediaQuery: MediaQueryList | null = null
 
     function applyTheme(t: 'light' | 'dark' | 'system') {

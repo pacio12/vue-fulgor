@@ -38,6 +38,18 @@ const admin = createAdminCore({
       }
     },
     {
+      path: 'demo-tables',
+      name: 'demo-tables',
+      component: () => import('./pages/DemoTablePage.vue'),
+      meta: {
+        icon: {
+          name: "table"
+        } as IconProps,
+        title: 'Tables',
+        breadcrumb: ["Tables"]
+      }
+    },
+    {
       path: "/not-found",
       name: "Not Found",
       component: () => import("./pages/HomePage.vue"),

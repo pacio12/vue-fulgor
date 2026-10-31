@@ -13,8 +13,8 @@ import UiColumnFilterPopover from './UiColumnFilterPopover.vue'
 const props = withDefaults(defineProps<BaseTableProps<TData>>(), {
   loading: false,
   selectable: false,
-  emptyTitle: 'Nessun dato disponibile',
-  emptyText: 'Non ci sono elementi da mostrare in questa tabella.',
+  emptyTitle: 'No data available',
+  emptyText: 'There are no items to display in this table.',
   stickyHeader: true,
   selectPageOnly: true,
 })
@@ -121,7 +121,7 @@ function hasActiveFilter(columnId: string): boolean {
               <UiCheckbox
                 :model-value="isAllSelected"
                 :indeterminate="isSomeSelected && !isAllSelected"
-                aria-label="Seleziona tutte le righe"
+                aria-label="Select all rows"
                 @update:modelValue="toggleAllRows"
               />
             </th>
@@ -185,7 +185,7 @@ function hasActiveFilter(columnId: string): boolean {
                     type="button"
                     class="ui-base-table__filter-btn"
                     :class="{ 'ui-base-table__filter-btn--active': hasActiveFilter(header.column.id) || activeFilterColumnId === header.column.id }"
-                    :aria-label="`Filtra ${String(header.column.columnDef.header)}`"
+                    :aria-label="`Filter ${String(header.column.columnDef.header)}`"
                     @click="openFilter(header, $event)"
                   >
                     <UiIcon name="listFilter" :size="13" />
@@ -219,7 +219,7 @@ function hasActiveFilter(columnId: string): boolean {
               <UiCheckbox
                 :model-value="row.getIsSelected?.()"
                 :indeterminate="row.getIsSomeSelected?.() && !row.getIsSelected?.()"
-                :aria-label="`Seleziona riga ${row.id}`"
+                :aria-label="`Select row ${row.id}`"
                 @update:modelValue="(value) => row.toggleSelected?.(value)"
               />
             </td>

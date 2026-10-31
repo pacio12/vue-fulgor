@@ -1,4 +1,6 @@
-@import "tailwindcss" source(none);
+@import "tailwindcss";
+
+@source "./";
 
 @import '@vue-fulgor/admin-core/tailwind.css';
 

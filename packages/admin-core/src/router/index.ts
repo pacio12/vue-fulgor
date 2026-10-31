@@ -2,7 +2,7 @@ import { type RouteRecordRaw } from "vue-router";
 import type { Route } from "../router/types.ts";
 import { type IconProps } from '@vue-fulgor/ui'
 
-//TODO: Verificare se rimuovere il file
+// TODO: Check whether this file should be removed.
 // const router = createRouter({
 //   history: createWebHistory(),
 //   routes:  [

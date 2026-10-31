@@ -68,10 +68,10 @@ function onDropdownAction(label: string) {
   <div class="comp-page">
 
     <!-- Header -->
-    <div class="comp-header">
+    <div class="ui-header">
       <div>
-        <h1 class="comp-title">UI Components</h1>
-        <p class="comp-subtitle">Reference showcase for the <code>@vue-fulgor/ui</code> component library</p>
+        <h1 class="ui-title">UI Components</h1>
+        <p class="ui-subtitle">Reference showcase for the <code>@vue-fulgor/ui</code> component library</p>
       </div>
       <div class="comp-header-badges">
         <UiBadge variant="primary">v1.0</UiBadge>
@@ -438,28 +438,7 @@ function onDropdownAction(label: string) {
   }
 }
 
-.comp-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  flex-wrap: wrap;
-}
-
-.comp-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--color-text);
-  margin-bottom: 0.25rem;
-}
-
-.comp-subtitle {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.comp-subtitle code {
+.ui-subtitle code {
   font-family: ui-monospace, monospace;
   font-size: 0.8em;
   background: var(--color-surface-offset);

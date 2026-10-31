@@ -249,7 +249,7 @@ onBeforeUnmount(() => {
                     v-if="resizable"
                     type="button"
                     class="ui-modal__close"
-                    :aria-label="isFullscreen ? 'Riduci finestra' : 'Espandi a schermo intero'"
+                    :aria-label="isFullscreen ? 'Exit full screen' : 'Enter full screen'"
                     @click="toggleResizeModal"
                 >
                   <UiIcon :name="isFullscreen ? 'minimize' : 'scaling'" :size="18" />
@@ -259,7 +259,7 @@ onBeforeUnmount(() => {
                     ref="closeButtonRef"
                     type="button"
                     class="ui-modal__close"
-                    aria-label="Chiudi finestra"
+                    aria-label="Close dialog"
                     @click="closeModal"
                 >
                   <UiIcon name="x" :size="18" />

@@ -25,8 +25,8 @@ const props = withDefaults(defineProps<UiTableProps>(), {
   rowKey: 'id',
   loading: false,
   selectable: false,
-  emptyTitle: 'Nessun dato disponibile',
-  emptyText: 'Non ci sono elementi da mostrare in questa tabella.',
+  emptyTitle: 'No data available',
+  emptyText: 'There are no items to display in this table.',
 })
 
 const selectedRows = defineModel<Array<string | number>>('selectedRows', {default: () => []});
@@ -162,7 +162,7 @@ watch(
             <UiCheckbox
                 :model-value="isAllSelected"
                 :indeterminate="isPartiallySelected"
-                aria-label="Seleziona tutte le righe"
+                aria-label="Select all rows"
                 @update:modelValue="toggleAllRows"
             />
           </th>
@@ -222,7 +222,7 @@ watch(
             <UiCheckbox
                 :model-value="isRowSelected(row)"
                 :disabled="getRowId(row) === undefined"
-                :aria-label="`Seleziona riga ${getRowId(row) ?? rowIndex + 1}`"
+                :aria-label="`Select row ${getRowId(row) ?? rowIndex + 1}`"
                 @update:modelValue="(checked) => toggleRowSelectionForRow(row, checked)"
             />
           </td>

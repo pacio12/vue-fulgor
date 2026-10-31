@@ -27,7 +27,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  placeholder: 'Seleziona un’opzione',
+  placeholder: 'Select an option',
   hint: '',
   error: '',
   disabled: false,
@@ -321,7 +321,7 @@ onBeforeUnmount(() => {
                   :value="searchQuery"
                   type="text"
                   class="ui-select__search-input"
-                  placeholder="Cerca..."
+                  placeholder="Search..."
                   autocomplete="off"
                   @input="onSearchInput"
                   @keydown="onSearchKeydown"
@@ -381,10 +381,10 @@ onBeforeUnmount(() => {
 
               <div v-if="loading" class="ui-select__empty">
                 <span class="ui-select__spinner ui-select__spinner--lg" aria-hidden="true" />
-                <span>Caricamento...</span>
+                <span>Loading...</span>
               </div>
               <div v-else-if="!flatOptions.length" class="ui-select__empty">
-                Nessun risultato
+                No results found
               </div>
             </div>
           </div>
@@ -616,13 +616,11 @@ onBeforeUnmount(() => {
 
 .ui-select-dropdown-enter-active,
 .ui-select-dropdown-leave-active {
-  transition: opacity 160ms ease, transform 160ms ease;
-  transform-origin: top;
+  transition: opacity 160ms ease;
 }
 
 .ui-select-dropdown-enter-from,
 .ui-select-dropdown-leave-to {
   opacity: 0;
-  transform: translateY(-6px) scale(0.98);
 }
 </style>

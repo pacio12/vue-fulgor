@@ -40,7 +40,7 @@ const endRow = computed(() => {
 
 const pageSizeOptionsNormalized = computed(() =>
     props.pageSizeOptions.map((value) => ({
-      label: `${value} / pagina`,
+      label: `${value} / page`,
       value,
     }))
 )
@@ -96,7 +96,7 @@ function onPageSizeChange(value: Primitive | Primitive[] | null) {
   <div class="ui-table-pagination">
     <div class="ui-table-pagination__summary">
       <span class="ui-table-pagination__text">
-        {{ startRow }}-{{ endRow }} di {{ totalRows }}
+        {{ startRow }}-{{ endRow }} of {{ totalRows }}
       </span>
     </div>
 
@@ -111,7 +111,7 @@ function onPageSizeChange(value: Primitive | Primitive[] | null) {
       </div>
 
       <div class="ui-table-pagination__page-jump">
-        <span class="ui-table-pagination__label">Pagina</span>
+        <span class="ui-table-pagination__label">Page</span>
         <input
             v-model="goToPageInput"
             type="number"
@@ -121,7 +121,7 @@ function onPageSizeChange(value: Primitive | Primitive[] | null) {
             @blur="commitGoToPage"
             @keydown.enter.prevent="commitGoToPage"
         >
-        <span class="ui-table-pagination__label">di {{ Math.max(pageCount, 1) }}</span>
+        <span class="ui-table-pagination__label">of {{ Math.max(pageCount, 1) }}</span>
       </div>
 
       <div class="ui-table-pagination__nav">
@@ -129,7 +129,7 @@ function onPageSizeChange(value: Primitive | Primitive[] | null) {
             variant="ghost"
             size="sm"
             :disabled="!canPreviousPage"
-            aria-label="Vai alla prima pagina"
+            aria-label="Go to first page"
             @click="goToFirstPage"
         >
           <UiIcon name="chevronsLeft" :size="16" />
@@ -139,7 +139,7 @@ function onPageSizeChange(value: Primitive | Primitive[] | null) {
             variant="ghost"
             size="sm"
             :disabled="!canPreviousPage"
-            aria-label="Vai alla pagina precedente"
+            aria-label="Go to previous page"
             @click="goToPreviousPage"
         >
           <UiIcon name="chevronLeft" :size="16" />
@@ -149,7 +149,7 @@ function onPageSizeChange(value: Primitive | Primitive[] | null) {
             variant="ghost"
             size="sm"
             :disabled="!canNextPage"
-            aria-label="Vai alla pagina successiva"
+            aria-label="Go to next page"
             @click="goToNextPage"
         >
           <UiIcon name="chevronRight" :size="16" />
@@ -159,7 +159,7 @@ function onPageSizeChange(value: Primitive | Primitive[] | null) {
             variant="ghost"
             size="sm"
             :disabled="!canNextPage"
-            aria-label="Vai all’ultima pagina"
+            aria-label="Go to last page"
             @click="goToLastPage"
         >
           <UiIcon name="chevronsRight" :size="16" />

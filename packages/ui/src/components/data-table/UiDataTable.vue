@@ -20,11 +20,11 @@ import type { DataTableProps } from './types'
 const props = withDefaults(defineProps<DataTableProps<TData>>(), {
   loading: false,
   selectable: false,
-  searchPlaceholder: 'Cerca...',
+  searchPlaceholder: 'Search...',
   pageSizeOptions: () => [10, 25, 50, 100],
   initialPageSize: 10,
-  emptyTitle: 'Nessun dato disponibile',
-  emptyText: 'Non ci sono elementi da mostrare in questa tabella.',
+  emptyTitle: 'No data available',
+  emptyText: 'There are no items to display in this table.',
   manual: false,
   rowCount: undefined,
   pageCount: undefined,
@@ -87,7 +87,7 @@ const table = useVueTable<TData>({
     return props.columns
   },
 
-  // rowCount reattivo tramite getter
+  // Keep rowCount reactive through a getter.
   get rowCount() {
     if (!props.manual) return undefined
     return props.rowCount
@@ -261,7 +261,7 @@ function refresh() {
   width: 100%;
   min-width: 0;
   border: 1px solid var(--color-border);
-  border-radius: calc(var(--radius) + var(--space-4));
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   overflow: hidden;
 }

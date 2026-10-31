@@ -13,8 +13,8 @@ withDefaults(defineProps<{
   loading?: boolean
 }>(), {
   message: '',
-  confirmText: 'Conferma',
-  cancelText: 'Annulla',
+  confirmText: 'Confirm',
+  cancelText: 'Cancel',
   variant: 'default',
   loading: false,
 })

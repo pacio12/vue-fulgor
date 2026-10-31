@@ -8,7 +8,7 @@ const router = useRouter()
 <template>
   <div class="nf-shell">
 
-    <!-- Blobs decorativi — stessa tecnica della LoginPage -->
+    <!-- Decorative blobs — same technique as the login page -->
     <div class="nf-blob nf-blob--1" />
     <div class="nf-blob nf-blob--2" />
 
@@ -23,7 +23,7 @@ const router = useRouter()
         The page you're looking for doesn't exist or has been moved.
       </p>
 
-      <!-- Azioni -->
+      <!-- Actions -->
       <div class="nf-actions">
         <UiButton variant="primary" icon="house" @click="router.push('/')">
           Back to home
@@ -48,7 +48,7 @@ const router = useRouter()
   background: var(--color-bg);
 }
 
-/* Blobs — stessa tecnica della LoginPage */
+/* Blobs — same technique as the login page */
 .nf-blob {
   position: absolute;
   border-radius: 50%;
