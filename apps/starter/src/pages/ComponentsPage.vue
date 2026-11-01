@@ -7,9 +7,11 @@ import {
   UiDropdown, UiDropdownTrigger, UiDropdownContent, UiDropdownItem, UiDropdownDivider,
   useToast, useConfirm,
 } from '@vue-fulgor/ui'
+import uiPackage from '../../../../packages/ui/package.json'
 
 const toast = useToast()
 const confirm = useConfirm()
+const uiVersion = uiPackage.version
 
 // Buttons
 const loadingBtn = ref(false)
@@ -74,7 +76,7 @@ function onDropdownAction(label: string) {
         <p class="ui-subtitle">Reference showcase for the <code>@vue-fulgor/ui</code> component library</p>
       </div>
       <div class="comp-header-badges">
-        <UiBadge variant="primary">v1.0</UiBadge>
+        <UiBadge variant="primary">v{{ uiVersion }}</UiBadge>
         <UiBadge variant="neutral">Vue 3</UiBadge>
         <UiBadge variant="neutral">TypeScript</UiBadge>
       </div>

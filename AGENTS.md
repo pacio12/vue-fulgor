@@ -1,0 +1,333 @@
+# VueFulgor UI agent reference
+
+This file is the API and usage reference for `@vue-fulgor/ui`. Use it when
+writing or changing VueFulgor UI code.
+
+## Rules for agents
+
+- Import public components and types from `@vue-fulgor/ui`; do not import
+  component internals by file path.
+- Use the component names, props, events, slots, and type values documented
+  here. If an API detail is unclear or may have changed, check
+  `packages/ui/src/index.ts` and the component source before using it.
+- Prefer typed props and `v-model` for controlled form state. Do not invent
+  props or event names to make an example compile.
+- Preserve semantic HTML and accessible labels, keyboard behavior, and focus
+  states. In particular, do not put a button inside `UiDropdownTrigger`,
+  because the trigger itself renders a button.
+- Use the shared UI components and design tokens rather than duplicating
+  component styles.
+
+## Setup and imports
+
+Install the workspace package in the consuming app, then import the public
+stylesheet once from the app entry point:
+
+```ts
+import '@vue-fulgor/ui/tailwind.css'
+```
+
+Import components and types by name:
+
+```ts
+import {
+  UiButton,
+  UiDataTable,
+  UiInput,
+  type DataTableColumn,
+} from '@vue-fulgor/ui'
+```
+
+In the monorepo, the package is already linked to `apps/starter`. The stylesheet
+loads the UI tokens and component styles.
+
+## Component catalog
+
+All components listed below are exported by `packages/ui/src/index.ts`.
+`UiBaseTable` and `UiConfirmDialogHost` are also exported, but are generally
+used as supporting components rather than as the primary API.
+
+### Base components
+
+| Component | Props | Events, model, and slots |
+| --- | --- | --- |
+| `UiButton` | `variant`: `primary` (default), `secondary`, `ghost`, `success`, `info`, `warning`, `danger`; `size`: `sm`, `md` (default), `lg`, `block`; `disabled=false`; `loading=false`; `icon?: IconName` | Default slot for button content. Native button attributes and listeners, including `type` and `@click`, are forwarded. Loading disables the button. |
+| `UiBadge` | `variant`: `primary`, `secondary`, `success`, `warning`, `error`, `info`, `neutral`, `danger` | Default slot. |
+| `UiIcon` | `name: IconName`; `size=18`; `strokeWidth=2` | Icon names are case-sensitive camelCase. See [Icon names](#icon-names). |
+| `UiCard` | `title?`; `subtitle?`; `titleIcon?: IconProps` | Default slot for body. Optional `header` slot replaces the generated title/subtitle header. `titleIcon` accepts `name`, `size?`, `strokeWidth?`. |
+| `UiCheckbox` | `id?`; `label?`; `hint?`; `error?`; `disabled=false`; `indeterminate=false` | `v-model: boolean`, defaults to `false`. |
+| `UiSwitch` | `id?`; `label?`; `hint?`; `error?`; `disabled=false` | `v-model: boolean`, defaults to `false`. |
+| `UiRadio` | `id?`; `name` (required); `value: string \| number` (required); `label?`; `hint?`; `error?`; `disabled=false` | `v-model: string \| number \| null`. Use multiple radios with the same `name` and model. |
+
+### Form components
+
+| Component | Props | Events, model, and notes |
+| --- | --- | --- |
+| `UiInput` | `id?`; `label?`; `hint?`; `error?`; `success?`; `type`: `text` (default), `password`, `number`, `email`, `date`, `url`, `tel` | `v-model: string \| number`. Supports `prepend`, `prefix`, `suffix`, and `append` slots. Native input attributes such as `placeholder`, `autocomplete`, `min`, and `max` are forwarded. |
+| `UiTextArea` | `id?`; `label?`; `hint?`; `error?`; `rows=4`; `resize`: `none`, `vertical` (default), `horizontal`, `both`; `autosize=false`; `maxLength?`; `showCounter=false` | `v-model: string`, defaults to `''`. Native textarea attributes such as `placeholder` are forwarded. |
+| `UiSelect` | `options` (required); `label?`; `placeholder='Select an option'`; `hint?`; `error?`; `disabled=false`; `searchable=false`; `multiple=false`; `remote=false`; `loading=false`; `debounce=300` ms | `v-model: string \| number \| (string \| number)[] \| null`; emits `search:query` with a debounced query in remote mode. Local search filters options. `options` may be flat or grouped: `{ label, value, disabled? }` or `{ label, options: [...] }`. |
+
+Example:
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { UiInput, UiSelect } from '@vue-fulgor/ui'
+
+const name = ref('')
+const department = ref<number | null>(null)
+const departments = [
+  { label: 'Design', value: 1 },
+  { label: 'Engineering', value: 2 },
+]
+</script>
+
+<template>
+  <UiInput v-model="name" label="Name" placeholder="Ada Lovelace" />
+  <UiSelect
+    v-model="department"
+    label="Department"
+    :options="departments"
+    searchable
+  />
+</template>
+```
+
+### Feedback and dialogs
+
+| Component | Props | Events, model, and slots |
+| --- | --- | --- |
+| `UiAlert` | `variant`: `info` (default), `success`, `warning`, `danger`; `title?`; `dismissible=false` | Default slot for message; emits `dismiss` when the close button is pressed. |
+| `UiToastViewport` | None | Mount once near the application root to display notifications created with `useToast()`. |
+| `UiModal` | `modelValue` (required); `title?`; `description?`; `size`: `sm`, `md` (default), `lg`, `xl`, `fullscreen`; `closeOnBackdrop=true`; `closeOnEsc=true`; `resizable=false`; `initialFocus`: `close` (default), `dialog`, or a CSS selector | Use `v-model` for open state; emits `close`. Default slot is modal content; optional `footer` slot. |
+| `UiConfirmDialog` | `modelValue` and `title` (required); `message=''`; `confirmText='Confirm'`; `cancelText='Cancel'`; `variant`: `default`, `danger`; `loading=false` | Use `v-model`; emits `confirm` and `cancel`. For promise-based confirmation, prefer `useConfirm()` instead. |
+| `UiMessageDialog` | `modelValue` and `title` (required); `message=''`; `buttonText='OK'`; `variant`: `info`, `success`, `warning`, `danger` | Use `v-model`; emits `close`. |
+| `UiConfirmDialogHost` | None | Mount once in the app when using `useConfirm()`. It renders the dialog from the composable's shared state. |
+
+Composable usage:
+
+```vue
+<script setup lang="ts">
+import { useConfirm, useToast } from '@vue-fulgor/ui'
+
+const confirm = useConfirm()
+const toast = useToast()
+
+async function deleteItem() {
+  const accepted = await confirm.confirm({
+    title: 'Delete item',
+    message: 'This action cannot be undone.',
+    variant: 'danger',
+    confirmText: 'Delete',
+  })
+
+  if (accepted) toast.success('Item deleted')
+}
+</script>
+
+<template>
+  <UiButton variant="danger" @click="deleteItem">Delete</UiButton>
+  <UiToastViewport />
+  <UiConfirmDialogHost />
+</template>
+```
+
+`useToast()` provides `success(message, title?)`, `info(message, title?)`,
+`warning(message, title?)`, and `danger(message, title?)`. Its generic
+`show({ message?, title?, variant, dismissible?, duration? }, duration?,
+dismissible?)` returns an ID; `remove(id)` removes a toast. The default toast
+duration is 4000 ms.
+
+`useConfirm().confirm(options)` returns `Promise<boolean>`. Options are
+`title` (required), `message?`, `confirmText?`, `cancelText?`,
+`variant?: 'default' | 'danger'`, `closeOnBackdrop?`, and `closeOnEsc?`.
+Both close options default to `true`.
+
+### Tabs
+
+| Component | Props | Events, model, and slots |
+| --- | --- | --- |
+| `UiTabs` | `modelValue?`; `defaultValue?`; `variant`: `line` (default), `pills`; `size`: `sm`, `md` (default) | Use `v-model` for controlled tabs or `defaultValue` for internal state; emits `update:modelValue`. Default slot contains the tab components. |
+| `UiTabsList` | None | Default slot contains `UiTabsTrigger` items. |
+| `UiTabsTrigger` | `value` (required); `disabled=false` | Default slot is the visible tab label. Must be inside `UiTabs`. |
+| `UiTabsContent` | `value` (required); `unmountOnHide=true` | Default slot is panel content. Must be inside `UiTabs`; use the same `value` as its trigger. |
+
+```vue
+<UiTabs default-value="overview" variant="pills">
+  <UiTabsList>
+    <UiTabsTrigger value="overview">Overview</UiTabsTrigger>
+    <UiTabsTrigger value="settings">Settings</UiTabsTrigger>
+  </UiTabsList>
+  <UiTabsContent value="overview">Overview content</UiTabsContent>
+  <UiTabsContent value="settings">Settings content</UiTabsContent>
+</UiTabs>
+```
+
+### Dropdown
+
+| Component | Props | Events, model, and slots |
+| --- | --- | --- |
+| `UiDropdown` | `modelValue?`; `defaultOpen=false` | Use `v-model` for controlled open state; emits `update:modelValue`. Default slot contains trigger and content. |
+| `UiDropdownTrigger` | None | Default slot is rendered inside the trigger button. Do not nest another button or `UiButton` inside it. |
+| `UiDropdownContent` | `align`: `start` (default), `end`; `side`: `top`, `bottom` (default); `offset=8` | Default slot contains menu items. Must be inside `UiDropdown`. |
+| `UiDropdownItem` | `disabled=false`; `tone`: `default`, `danger` | Default slot is item content; emits `select` when activated. Must be inside `UiDropdown`. |
+| `UiDropdownDivider` | None | Visual divider between menu items. |
+
+```vue
+<UiDropdown>
+  <UiDropdownTrigger>Actions</UiDropdownTrigger>
+  <UiDropdownContent>
+    <UiDropdownItem @select="editItem">Edit</UiDropdownItem>
+    <UiDropdownDivider />
+    <UiDropdownItem tone="danger" @select="deleteItem">Delete</UiDropdownItem>
+  </UiDropdownContent>
+</UiDropdown>
+```
+
+### Tables
+
+Prefer `UiDataTable` for feature-rich tables. `UiTable` is a simpler table
+component for basic data display. `UiBaseTable`, `UiTableToolbar`, and
+`UiTablePagination` are lower-level supporting components; their contracts are
+implementation-oriented, so prefer the higher-level components for app pages.
+
+#### `UiDataTable`
+
+Required props:
+
+- `data: TData[]`, where `TData extends Record<string, unknown>`.
+- `columns: DataTableColumn<TData>[]`; `DataTableColumn<T>` is TanStack
+  Table's `ColumnDef<T, unknown>`.
+
+Optional props:
+
+| Prop | Default | Description |
+| --- | --- | --- |
+| `loading` | `false` | Displays the loading state. |
+| `selectable` | `false` | Enables row selection. |
+| `searchPlaceholder` | `'Search...'` | Search field placeholder. |
+| `pageSizeOptions` | `[10, 25, 50, 100]` | Page-size choices. |
+| `initialPageSize` | `10` | Initial page size when pagination is uncontrolled. |
+| `emptyTitle` | `'No data available'` | Empty state heading. |
+| `emptyText` | `'There are no items to display in this table.'` | Empty state text. |
+| `stickyHeader` | `true` | Keeps the table header sticky while scrolling. |
+| `selectPageOnly` | `true` | Selects only rows on the current page when using the header checkbox. |
+| `manual` | `false` | Enables manual (server-side) pagination, filtering, and sorting behavior. |
+| `rowCount` | — | Total rows available in manual mode. |
+| `pageCount` | — | Total pages available in manual mode. |
+| `search` | `''` | Controlled global-search value. |
+| `sorting` | `[]` | Controlled TanStack sorting state. |
+| `pagination` | — | Controlled pagination state `{ pageIndex, pageSize }`; `pageIndex` is zero-based. |
+
+Emits `update:search`, `update:sorting`, `update:pagination`,
+`update:selection` (selected row objects), `update:filter` (TanStack
+`ColumnFiltersState`), and `refresh`. Use `actions` slot for toolbar actions;
+it receives `{ refresh }`. Use `bulk-actions` for selected-row actions; it
+receives `{ selectedCount, rows }`.
+
+Column definitions use TanStack Table's `ColumnDef`. To enable a column filter,
+set `filterable` in `columnDef.meta`; optional filter metadata is
+`filterType: 'text' | 'select'` and `filterOptions: { label, value }[]`.
+Alignment and width can also be set in `meta` as `align: 'left' | 'center' |
+'right'` and `width: string`.
+
+Example:
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { UiDataTable, type DataTableColumn } from '@vue-fulgor/ui'
+
+interface User extends Record<string, unknown> {
+  id: number
+  name: string
+  role: 'Admin' | 'Editor'
+}
+
+const users = ref<User[]>([])
+const columns: DataTableColumn<User>[] = [
+  { accessorKey: 'name', header: 'Name' },
+  {
+    accessorKey: 'role',
+    header: 'Role',
+    meta: {
+      filterable: true,
+      filterType: 'select',
+      filterOptions: [
+        { label: 'Admin', value: 'Admin' },
+        { label: 'Editor', value: 'Editor' },
+      ],
+    },
+  },
+]
+</script>
+
+<template>
+  <UiDataTable
+    :data="users"
+    :columns="columns"
+    selectable
+    @update:selection="selectedUsers => console.log(selectedUsers)"
+  />
+</template>
+```
+
+For server-side behavior, set `manual`, control `search`, `sorting`, and
+`pagination`, and handle their `update:*` events to fetch data. Pass `rowCount`
+or `pageCount` from the backend. `refresh` is emitted when a consumer invokes
+the `refresh` function supplied to the `actions` slot.
+
+#### `UiTable`
+
+Props: `columns: UiTableColumn[]` and `rows: Record<string, unknown>[]`
+(required); `rowKey='id'`; `loading=false`; `selectable=false`;
+`emptyTitle='No data available'`; `emptyText='There are no items to display in
+this table.'`.
+
+`UiTableColumn` is `{ key: string; label: string; sortable?: boolean;
+align?: 'left' | 'center' | 'right'; width?: string }`. Supports
+`v-model:selectedRows` with an array of selected row keys. Named slots are
+`header-${column.key}` (receives `{ column }`), `cell-${column.key}` (receives
+`{ row, value, column }`), and `empty` for a custom empty state.
+
+#### `UiBaseTable`
+
+Low-level renderer used by `UiDataTable`. Props: `table` (TanStack table
+instance, required); `loading=false`; `selectable=false`;
+`emptyTitle='No data available'`;
+`emptyText='There are no items to display in this table.'`;
+`stickyHeader=true`; `selectPageOnly=true`. Prefer `UiDataTable` unless the
+application is deliberately composing its own table controls.
+
+## Icon names
+
+`IconName` is the union of the names supported by `UiIcon` and `UiButton`:
+
+`house`, `users`, `settings`, `package`, `blocks`, `check`, `chevronDown`,
+`x`, `search`, `moon`, `sun`, `circleAlert`, `triangleAlert`, `form`,
+`scaling`, `minimize`, `circleCheck`, `circleX`, `minus`, `arrowDown`,
+`arrowUp`, `arrowUpDown`, `tableProperties`, `chevronLeft`, `chevronsLeft`,
+`chevronRight`, `chevronsRight`, `logIn`, `logOut`, `gear`, `userGear`,
+`listFilter`, `bookUser`, `mousePointer`, `tag`, `forms`, `toggleLeft`,
+`bell`, `plus`, `download`, `layoutTemplate`, `menu`, `trash`, `pencil`,
+`copy`, `dotsVertical`, `fileText`, `table`, `presentation`, `monitor`,
+`userCircle`, `layers`, `dollar`, `at`, `info`, `userPlus`, `mail`,
+`moreVertical`, `moreHorizontal`, `server`, `activity`, `cpu`, `filter`.
+
+## Exported types
+
+- `IconName`, `IconProps`
+- `UiTableColumn`
+- `DataTableColumn`
+- TanStack types: `ColumnDef`, `PaginationState`, `SortingState`,
+  `ColumnFiltersState`
+- `TabsVariant`, `TabsSize`
+- `DropdownAlign`, `DropdownSide`, `DropdownItemTone`
+
+`getIconFromName` is also exported. `useDataTable` is exported as a lower-level
+alternative to `UiDataTable`. Its options accept Vue refs for `data` and
+`columns`, plus optional `total`, `serverSide`, `rowIdKey`, `initialPageSize`,
+`initialSearch`, `initialSorting`, `initialColumnVisibility`, and
+`enableRowSelection`. Prefer `UiDataTable` for standard page tables; use the
+composable only when an application needs direct access to the TanStack table
+instance.
