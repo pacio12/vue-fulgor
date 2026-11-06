@@ -61,8 +61,8 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import AppBreadcrumbs from './AppBreadcrumbs.vue'
-import { useUiStore } from '@vue-fulgor/admin-core'
-import { ThemeToggle } from '@vue-fulgor/admin-core'
+import { useUiStore } from '../../../stores/ui'
+import ThemeToggle from '../../base/ThemeToggle.vue'
 
 defineProps<{
   title: string

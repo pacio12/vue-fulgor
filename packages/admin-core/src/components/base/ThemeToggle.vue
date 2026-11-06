@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useUiStore } from '@vue-fulgor/admin-core'
+import { useUiStore } from '../../stores/ui'
 
 const ui = useUiStore()
 

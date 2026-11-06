@@ -194,7 +194,8 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { useAdminCore, useUiStore } from '@vue-fulgor/admin-core'
+import { useAdminCore } from '../../../composables/useAdminCore'
+import { useUiStore } from '../../../stores/ui'
 import { UiIcon } from '@vue-fulgor/ui'
 import type { Route } from '../../../router/types'
 
