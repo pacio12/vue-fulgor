@@ -13,7 +13,7 @@ export default defineConfig({
       formats: ['es']
     },
     rollupOptions: {
-      external: ['vue']
+      external: ['vue', '@tanstack/vue-table', '@floating-ui/vue', '@lucide/vue']
     }
   }
 })

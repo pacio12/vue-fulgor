@@ -25,6 +25,7 @@ stylesheet once from the app entry point:
 
 ```ts
 import '@vue-fulgor/ui/tailwind.css'
+import '@vue-fulgor/ui/style.css'
 ```
 
 Import components and types by name:
@@ -38,8 +39,10 @@ import {
 } from '@vue-fulgor/ui'
 ```
 
-In the monorepo, the package is already linked to `apps/starter`. The stylesheet
-loads the UI tokens and component styles.
+The consuming application needs Tailwind CSS 4 configured. `tailwind.css` loads
+the UI tokens and scans package utility classes; `style.css` loads the compiled
+component styles. In the monorepo, the package is already linked to
+`apps/starter`.
 
 ## Component catalog
 

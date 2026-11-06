@@ -3,13 +3,33 @@
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
-  "main": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "files": [
+    "dist",
+    "src/**/*.vue",
+    "src/assets/**",
+    "tailwind.css",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/index.css",
     "./tailwind.css": "./tailwind.css"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && vue-tsc -p tsconfig.build.json",
+    "prepack": "pnpm run build",
     "lint": "eslint . --ext .ts,.vue",
     "typecheck": "vue-tsc --noEmit"
   },
