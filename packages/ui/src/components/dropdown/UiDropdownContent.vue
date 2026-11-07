@@ -86,6 +86,36 @@ function onEscape(event: KeyboardEvent) {
   }
 }
 
+function onMenuKeydown(event: KeyboardEvent) {
+  const items = Array.from(
+    contentRef.value?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [],
+  )
+  if (!items.length) return
+
+  const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement)
+  let nextIndex: number | undefined
+
+  switch (event.key) {
+    case 'ArrowDown':
+      nextIndex = (currentIndex + 1) % items.length
+      break
+    case 'ArrowUp':
+      nextIndex = (currentIndex - 1 + items.length) % items.length
+      break
+    case 'Home':
+      nextIndex = 0
+      break
+    case 'End':
+      nextIndex = items.length - 1
+      break
+    default:
+      return
+  }
+
+  event.preventDefault()
+  items[nextIndex]?.focus()
+}
+
 watch(
   () => dropdown.open.value,
   async (open) => {
@@ -93,6 +123,7 @@ watch(
       await nextTick()
       dropdown.setContentRef(contentRef.value)
       updatePosition()
+      contentRef.value?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus()
       window.addEventListener('mousedown', onPointerDown)
       window.addEventListener('keydown', onEscape)
       window.addEventListener('resize', updatePosition)
@@ -126,6 +157,7 @@ onBeforeUnmount(() => {
       :style="contentStyle"
       role="menu"
       :aria-labelledby="dropdown.triggerId"
+      @keydown="onMenuKeydown"
     >
       <slot />
     </div>

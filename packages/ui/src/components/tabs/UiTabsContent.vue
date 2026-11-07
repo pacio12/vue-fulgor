@@ -18,15 +18,15 @@ const isActive = computed(() => tabs.activeTab === props.value)
 <template>
   <Transition name="ui-tab-panel" mode="out-in">
     <div
-      v-if="isActive || !unmountOnHide"
       v-show="isActive"
       :key="value"
-      :id="`tabpanel-${value}`"
+      :id="`${tabs.id}-tabpanel-${value}`"
       role="tabpanel"
-      :aria-labelledby="`tab-${value}`"
+      :aria-labelledby="`${tabs.id}-tab-${value}`"
+      tabindex="0"
       class="ui-tabs-content"
     >
-      <slot />
+      <slot v-if="isActive || !unmountOnHide" />
     </div>
   </Transition>
 </template>

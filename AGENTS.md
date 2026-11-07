@@ -68,7 +68,7 @@ used as supporting components rather than as the primary API.
 | --- | --- | --- |
 | `UiInput` | `id?`; `label?`; `hint?`; `error?`; `success?`; `type`: `text` (default), `password`, `number`, `email`, `date`, `url`, `tel` | `v-model: string \| number`. Supports `prepend`, `prefix`, `suffix`, and `append` slots. Native input attributes such as `placeholder`, `autocomplete`, `min`, and `max` are forwarded. |
 | `UiTextArea` | `id?`; `label?`; `hint?`; `error?`; `rows=4`; `resize`: `none`, `vertical` (default), `horizontal`, `both`; `autosize=false`; `maxLength?`; `showCounter=false` | `v-model: string`, defaults to `''`. Native textarea attributes such as `placeholder` are forwarded. |
-| `UiSelect` | `options` (required); `label?`; `placeholder='Select an option'`; `hint?`; `error?`; `disabled=false`; `searchable=false`; `multiple=false`; `remote=false`; `loading=false`; `debounce=300` ms | `v-model: string \| number \| (string \| number)[] \| null`; emits `search:query` with a debounced query in remote mode. Local search filters options. `options` may be flat or grouped: `{ label, value, disabled? }` or `{ label, options: [...] }`. |
+| `UiSelect` | `id?`; `options` (required); `label?`; `placeholder='Select an option'`; `hint?`; `error?`; `disabled=false`; `searchable=false`; `multiple=false`; `remote=false`; `loading=false`; `debounce=300` ms | `v-model: string \| number \| (string \| number)[] \| null`; emits `search:query` with a debounced query in remote mode. Local search filters options; remote mode displays the supplied results without filtering them again. `options` may be flat or grouped: `{ label, value, disabled? }` or `{ label, options: [...] }`. |
 
 Example:
 
@@ -186,6 +186,9 @@ Both close options default to `true`.
   </UiDropdownContent>
 </UiDropdown>
 ```
+
+`UiDropdownTrigger` renders a native button. Put its label and decorative icons
+directly in the slot; do not nest `UiButton` or another button inside it.
 
 ### Tables
 

@@ -51,6 +51,9 @@ const admin = createAdminCore({
       path: "not-found",
       name: "Not Found",
       component: () => NotFoundPage,
+      meta: {
+        masterLayout: false
+      }
     },
   ],
 });

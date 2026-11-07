@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 export type Primitive = string | number
 
@@ -15,6 +15,10 @@ export interface SelectGroup {
 
 export type InputOption = SelectOption | SelectGroup
 
+function isGroup(item: InputOption): item is SelectGroup {
+    return 'options' in item
+}
+
 export function useSelect(
     options: () => InputOption[],
     modelValue: () => Primitive | Primitive[] | null | undefined,
@@ -25,10 +29,7 @@ export function useSelect(
     const isOpen = ref(false)
     const highlightedIndex = ref(-1)
     const searchQuery = ref('')
-
-    function isGroup(item: InputOption): item is SelectGroup {
-        return 'options' in item
-    }
+    const selectedOptionCache = new Map<Primitive, SelectOption>()
 
     const normalizedGroups = computed(() => {
         const groups: SelectGroup[] = []
@@ -80,8 +81,27 @@ export function useSelect(
         return modelValue() != null ? [modelValue() as Primitive] : []
     })
 
+    watch(
+        [selectedValues, flatOptions],
+        ([values, options]) => {
+            const selected = new Set(values)
+            for (const value of selectedOptionCache.keys()) {
+                if (!selected.has(value)) selectedOptionCache.delete(value)
+            }
+            for (const option of options) {
+                if (selected.has(option.value)) selectedOptionCache.set(option.value, option)
+            }
+        },
+        { immediate: true },
+    )
+
     const selectedOptions = computed(() =>
-        flatOptions.value.filter((option) => selectedValues.value.includes(option.value))
+        selectedValues.value
+            .map((value) =>
+                flatOptions.value.find((option) => option.value === value)
+                ?? selectedOptionCache.get(value),
+            )
+            .filter((option): option is SelectOption => option !== undefined),
     )
 
     function isSelected(value: Primitive) {

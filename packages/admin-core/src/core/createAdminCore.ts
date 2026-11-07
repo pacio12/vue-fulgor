@@ -3,6 +3,7 @@ import { createRouter, type RouteRecordRaw, type RouterOptions } from "vue-route
 
 import { adminCoreKey, type AdminCoreContext } from "./context";
 import { normalizeRoutes } from "../router";
+import NotFoundPage from "../pages/NotFoundPage.vue";
 
 export type AdminCoreRouterOptions = {
   includeNotFoundRoute?: boolean;
@@ -31,8 +32,10 @@ export function createAdminCore(options: AdminCoreOptions): AdminCoreInstance {
     ...routerOptions
   } = options;
 
-  const normalized = normalizeRoutes([...inputRoutes]);
-  const layoutChildren: RouteRecordRaw[] = [...inputRoutes];
+  let tempRoutes = [...inputRoutes];
+  tempRoutes = tempRoutes.filter(r => !r.meta?.masterLayout);
+  const normalized = normalizeRoutes(tempRoutes);
+  const layoutChildren: RouteRecordRaw[] = tempRoutes;
   let routes = layoutChildren;
 
   if (options.masterLayout) {
@@ -50,7 +53,7 @@ export function createAdminCore(options: AdminCoreOptions): AdminCoreInstance {
     routes.push({
       path: "/:pathMatch(.*)*",
       name: "not-found",
-      component: () => import("../pages/NotFoundPage.vue"),
+      component: NotFoundPage,
       meta: { title: "404" },
     });
   }
