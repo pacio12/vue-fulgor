@@ -4,6 +4,8 @@
   <img src="./packages/admin-core/src/assets/logo-complete.svg" alt="VueFulgor" width="360" />
 </p>
 
+> **Beta:** VueFulgor is under active development. Features and public APIs may change between releases. Please report bugs and share feedback through [GitHub Issues](https://github.com/pacio12/vue-fulgor/issues).
+
 **A Vue 3 admin starter and component library for building clear, responsive interfaces.**
 
 VueFulgor is a pnpm monorepo with a reusable UI package, admin layout and navigation, and a starter application that demonstrates them in a working dashboard.
