@@ -1,12 +1,15 @@
 {
-//  "extends": "../../tsconfig.base.json",
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
   "compilerOptions": {
-    "composite": true,
-    "declaration": true,
+    "noEmit": true,
+    "types": ["vite/client"]
   },
   "include": [
     "src/**/*.ts",
     "src/**/*.d.ts",
-    "src/**/*.vue"
+    "src/**/*.vue",
+    "../ui/src/**/*.ts",
+    "../ui/src/**/*.d.ts",
+    "../ui/src/**/*.vue"
   ]
 }

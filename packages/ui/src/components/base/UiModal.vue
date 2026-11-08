@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, Teleport, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import UiIcon from './UiIcon.vue'
 
 const props = withDefaults(defineProps<{
@@ -33,6 +33,7 @@ const currentSize = ref(props.size)
 const isResizing = ref(false)
 const previousActiveElement = ref<HTMLElement | null>(null)
 const scrollY = ref(0)
+const bodyScrollLocked = ref(false)
 
 const titleId = `ui-modal-title-${Math.random().toString(36).slice(2, 9)}`
 const descriptionId = `ui-modal-description-${Math.random().toString(36).slice(2, 9)}`
@@ -65,6 +66,7 @@ function getFocusableElements() {
 }
 
 function lockBodyScroll() {
+  if (bodyScrollLocked.value) return
   scrollY.value = window.scrollY
   document.body.style.position = 'fixed'
   document.body.style.top = `-${scrollY.value}px`
@@ -72,9 +74,11 @@ function lockBodyScroll() {
   document.body.style.right = '0'
   document.body.style.width = '100%'
   document.body.style.overflow = 'hidden'
+  bodyScrollLocked.value = true
 }
 
 function unlockBodyScroll() {
+  if (!bodyScrollLocked.value) return
   document.body.style.position = ''
   document.body.style.top = ''
   document.body.style.left = ''
@@ -82,6 +86,7 @@ function unlockBodyScroll() {
   document.body.style.width = ''
   document.body.style.overflow = ''
   window.scrollTo(0, scrollY.value)
+  bodyScrollLocked.value = false
 }
 
 function closeModal() {
@@ -198,6 +203,7 @@ watch(
         unlockBodyScroll()
         await nextTick()
         previousActiveElement.value?.focus?.()
+        previousActiveElement.value = null
       }
     }
 )
@@ -205,6 +211,12 @@ watch(
 onMounted(() => {
   currentSize.value = props.size
   initialSize.value = props.size
+  if (props.modelValue) {
+    previousActiveElement.value = document.activeElement as HTMLElement | null
+    lockBodyScroll()
+    focusInitialElement()
+    document.addEventListener('keydown', onKeydown)
+  }
 })
 
 onBeforeUnmount(() => {
@@ -230,6 +242,7 @@ onBeforeUnmount(() => {
               :class="[sizeClass, { 'ui-modal--resizing': isResizing }]"
               role="dialog"
               aria-modal="true"
+              :aria-label="title ? undefined : 'Dialog'"
               :aria-labelledby="title ? titleId : undefined"
               :aria-describedby="description ? descriptionId : undefined"
               tabindex="-1"
@@ -249,7 +262,7 @@ onBeforeUnmount(() => {
                     v-if="resizable"
                     type="button"
                     class="ui-modal__close"
-                    :aria-label="isFullscreen ? 'Riduci finestra' : 'Espandi a schermo intero'"
+                    :aria-label="isFullscreen ? 'Exit full screen' : 'Enter full screen'"
                     @click="toggleResizeModal"
                 >
                   <UiIcon :name="isFullscreen ? 'minimize' : 'scaling'" :size="18" />
@@ -259,7 +272,7 @@ onBeforeUnmount(() => {
                     ref="closeButtonRef"
                     type="button"
                     class="ui-modal__close"
-                    aria-label="Chiudi finestra"
+                    aria-label="Close dialog"
                     @click="closeModal"
                 >
                   <UiIcon name="x" :size="18" />

@@ -52,12 +52,8 @@ onMounted(() => {
   window.addEventListener('resize', updateIndicator)
 })
 
-function handleResize() {
-  updateIndicator()
-}
-
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', handleResize)
+  window.removeEventListener('resize', updateIndicator)
 })
 </script>
 

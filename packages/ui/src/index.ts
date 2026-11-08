@@ -1,5 +1,4 @@
 // Base
-// @ts-ignore
 export { default as UiButton } from "./components/base/UiButton.vue";
 export { default as UiBadge } from "./components/base/UiBadge.vue";
 export { default as UiIcon } from "./components/base/UiIcon.vue";
@@ -33,6 +32,7 @@ export { default as UiTable } from "./components/data/UiTable.vue";
 export { type UiTableColumn } from "./components/data/UiTable.vue";
 export { default as UiBaseTable } from "./components/data-table/UiBaseTable.vue";
 export { default as UiDataTable } from "./components/data-table/UiDataTable.vue";
+export type { DataTableColumn } from "./components/data-table/types";
 export { useDataTable } from './composables/useDataTable.js'
 export {
   type ColumnDef,

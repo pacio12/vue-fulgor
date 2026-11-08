@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Teleport } from 'vue'
 import { autoUpdate, flip, offset, shift, size, useFloating } from '@floating-ui/vue'
 import UiIcon from '../base/UiIcon.vue'
 import {
@@ -10,6 +9,7 @@ import {
 } from '../../composables/useSelect'
 
 interface Props {
+  id?: string
   modelValue?: Primitive | Primitive[] | null
   options: InputOption[]
   label?: string
@@ -28,7 +28,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  placeholder: 'Seleziona un’opzione',
+  placeholder: 'Select an option',
   hint: '',
   error: '',
   disabled: false,
@@ -51,6 +51,24 @@ const menuRef = ref<HTMLElement | null>(null)
 const searchRef = ref<HTMLInputElement | null>(null)
 const listboxRef = ref<HTMLElement | null>(null)
 
+const generatedId = `ui-select-${Math.random().toString(36).slice(2, 9)}`
+const selectId = computed(() => props.id ?? generatedId)
+const labelId = computed(() => `${selectId.value}-label`)
+const hintId = computed(() => `${selectId.value}-hint`)
+const errorId = computed(() => `${selectId.value}-error`)
+const listboxId = computed(() => `${selectId.value}-listbox`)
+const optionId = (value: Primitive) => `${selectId.value}-option-${encodeURIComponent(String(value))}`
+const activeDescendantId = computed(() => {
+  const option = flatOptions.value[highlightedIndex.value]
+  return option ? optionId(option.value) : undefined
+})
+const describedBy = computed(() => {
+  const ids: string[] = []
+  if (props.error) ids.push(errorId.value)
+  else if (props.hint) ids.push(hintId.value)
+  return ids.length ? ids.join(' ') : undefined
+})
+
 const {
   isOpen,
   highlightedIndex,
@@ -62,7 +80,6 @@ const {
   isSelected,
   open,
   close,
-  toggle,
   moveHighlight,
 } = useSelect(
     () => props.options,
@@ -75,16 +92,40 @@ const {
 // ── Remote search debounce ──────────────────────────────────────────
 let debounceTimer: ReturnType<typeof setTimeout> | null = null
 
+function clearDebounceTimer() {
+  if (debounceTimer) {
+    clearTimeout(debounceTimer)
+    debounceTimer = null
+  }
+}
+
+function closeSelect() {
+  clearDebounceTimer()
+  close()
+}
+
+function toggleSelect() {
+  if (isOpen.value) closeSelect()
+  else open()
+}
+
 function onSearchInput(e: Event) {
   const query = (e.target as HTMLInputElement).value
   searchQuery.value = query
 
   if (!props.remote) return
 
-  if (debounceTimer) clearTimeout(debounceTimer)
+  clearDebounceTimer()
   debounceTimer = setTimeout(() => {
+    debounceTimer = null
     emit('search:query', query)
-  }, props.debounce)
+  }, Math.max(0, props.debounce))
+}
+
+function clearSearch() {
+  clearDebounceTimer()
+  searchQuery.value = ''
+  if (props.remote) emit('search:query', '')
 }
 
 const displayLabel = computed(() => {
@@ -111,7 +152,7 @@ function selectValue(value: Primitive) {
   }
 
   emit('update:modelValue', value)
-  close()
+  closeSelect()
 }
 
 function removeTag(value: Primitive) {
@@ -141,7 +182,7 @@ function onTriggerKeydown(event: KeyboardEvent) {
       else confirmHighlighted()
       break
     case 'Escape':
-      close()
+      closeSelect()
       break
   }
 }
@@ -162,8 +203,11 @@ function onSearchKeydown(event: KeyboardEvent) {
       break
     case 'Escape':
       event.preventDefault()
-      close()
+      closeSelect()
       triggerRef.value?.focus()
+      break
+    case 'Tab':
+      closeSelect()
       break
   }
 }
@@ -185,11 +229,11 @@ function onListKeydown(event: KeyboardEvent) {
       break
     case 'Escape':
       event.preventDefault()
-      close()
+      closeSelect()
       triggerRef.value?.focus()
       break
     case 'Tab':
-      close()
+      closeSelect()
       break
   }
 }
@@ -207,7 +251,7 @@ function handleClickOutside(event: MouseEvent) {
       menuRef.value?.contains(target)
   ) return
 
-  close()
+  closeSelect()
 }
 
 const { floatingStyles, update } = useFloating(triggerRef, menuRef, {
@@ -242,21 +286,35 @@ watch(isOpen, async (value) => {
   }
 })
 
+watch(flatOptions, (options) => {
+  if (!isOpen.value) return
+  highlightedIndex.value = options.findIndex((option) => !option.disabled)
+})
+
+watch(
+  () => props.remote,
+  (remote) => {
+    if (!remote) clearDebounceTimer()
+  },
+)
+
 onMounted(() => {
   document.addEventListener('mousedown', handleClickOutside)
 })
 
 onBeforeUnmount(() => {
+  clearDebounceTimer()
   document.removeEventListener('mousedown', handleClickOutside)
 })
 </script>
 
 <template>
   <div ref="rootRef" class="ui-select">
-    <label v-if="label" class="ui-select__label">{{ label }}</label>
+    <label v-if="label" :id="labelId" :for="selectId" class="ui-select__label">{{ label }}</label>
 
     <button
         ref="triggerRef"
+        :id="selectId"
         type="button"
         class="ui-select__trigger"
         :class="{
@@ -267,7 +325,10 @@ onBeforeUnmount(() => {
         :disabled="disabled"
         :aria-expanded="isOpen"
         aria-haspopup="listbox"
-        @click="toggle"
+        :aria-controls="isOpen ? listboxId : undefined"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="describedBy"
+        @click="toggleSelect"
         @keydown="onTriggerKeydown"
     >
       <span
@@ -291,6 +352,7 @@ onBeforeUnmount(() => {
           :key="option.value"
           type="button"
           class="ui-select__tag"
+          :aria-label="`Remove ${option.label}`"
           @click="removeTag(option.value)"
       >
         <span>{{ option.label }}</span>
@@ -298,21 +360,21 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <p v-if="error" class="ui-select__message ui-select__message--error">
+    <p v-if="error" :id="errorId" class="ui-select__message ui-select__message--error">
       {{ error }}
     </p>
-    <p v-else-if="hint" class="ui-select__message ui-select__message--hint">
+    <p v-else-if="hint" :id="hintId" class="ui-select__message ui-select__message--hint">
       {{ hint }}
     </p>
 
     <Teleport to="body">
-      <div
+      <transition name="ui-select-dropdown">
+        <div
           v-if="isOpen"
           ref="menuRef"
           :style="floatingStyles"
           class="ui-select__floating"
-      >
-        <transition name="ui-select-dropdown">
+        >
           <div class="ui-select__menu">
             <div v-if="searchable" class="ui-select__search">
               <UiIcon v-if="!loading" name="search" :size="16" class="ui-select__search-icon" />
@@ -322,7 +384,10 @@ onBeforeUnmount(() => {
                   :value="searchQuery"
                   type="text"
                   class="ui-select__search-input"
-                  placeholder="Cerca..."
+                  placeholder="Search..."
+                  :aria-label="`Search ${label || 'options'}`"
+                  :aria-controls="listboxId"
+                  :aria-activedescendant="activeDescendantId"
                   autocomplete="off"
                   @input="onSearchInput"
                   @keydown="onSearchKeydown"
@@ -331,8 +396,8 @@ onBeforeUnmount(() => {
                   v-if="searchQuery"
                   type="button"
                   class="ui-select__search-clear"
-                  tabindex="-1"
-                  @click="searchQuery = ''; emit('search:query', '')"
+                  aria-label="Clear search"
+                  @click="clearSearch"
               >
                 <UiIcon name="x" :size="14" />
               </button>
@@ -340,10 +405,15 @@ onBeforeUnmount(() => {
 
             <div
                 ref="listboxRef"
+                :id="listboxId"
                 class="ui-select__list"
                 role="listbox"
+                :aria-labelledby="label ? labelId : undefined"
+                :aria-label="label ? undefined : 'Options'"
                 :aria-multiselectable="multiple ? 'true' : 'false'"
-                tabindex="0"
+                :aria-busy="loading ? 'true' : 'false'"
+                :aria-activedescendant="searchable ? undefined : activeDescendantId"
+                :tabindex="searchable ? -1 : 0"
                 @keydown="onListKeydown"
             >
               <template
@@ -357,7 +427,9 @@ onBeforeUnmount(() => {
                 <button
                     v-for="option in group.options"
                     :key="option.value"
+                    :id="optionId(option.value)"
                     type="button"
+                    tabindex="-1"
                     class="ui-select__option"
                     :class="{
                     'ui-select__option--selected': isSelected(option.value),
@@ -379,18 +451,17 @@ onBeforeUnmount(() => {
                   <UiIcon v-if="isSelected(option.value)" name="check" :size="16" />
                 </button>
               </template>
-
-              <div v-if="loading" class="ui-select__empty">
-                <span class="ui-select__spinner ui-select__spinner--lg" aria-hidden="true" />
-                <span>Caricamento...</span>
-              </div>
-              <div v-else-if="!flatOptions.length" class="ui-select__empty">
-                Nessun risultato
-              </div>
+            </div>
+            <div v-if="loading" class="ui-select__empty" role="status" aria-live="polite">
+              <span class="ui-select__spinner ui-select__spinner--lg" aria-hidden="true" />
+              <span>Loading...</span>
+            </div>
+            <div v-else-if="!flatOptions.length" class="ui-select__empty" role="status" aria-live="polite">
+              No results found
             </div>
           </div>
-        </transition>
-      </div>
+        </div>
+      </transition>
     </Teleport>
   </div>
 </template>
@@ -428,6 +499,11 @@ onBeforeUnmount(() => {
   color: var(--color-text);
   box-shadow: var(--shadow-sm);
   transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.ui-select__trigger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .ui-select__trigger--open {
@@ -617,13 +693,11 @@ onBeforeUnmount(() => {
 
 .ui-select-dropdown-enter-active,
 .ui-select-dropdown-leave-active {
-  transition: opacity 160ms ease, transform 160ms ease;
-  transform-origin: top;
+  transition: opacity 160ms ease;
 }
 
 .ui-select-dropdown-enter-from,
 .ui-select-dropdown-leave-to {
   opacity: 0;
-  transform: translateY(-6px) scale(0.98);
 }
 </style>

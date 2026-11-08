@@ -75,7 +75,7 @@ import {
   UiIcon,
   UiDropdown, UiDropdownTrigger, UiDropdownContent, UiDropdownItem,
 } from '@vue-fulgor/ui'
-import { useBreadcrumbs } from '@vue-fulgor/admin-core'
+import { useBreadcrumbs } from '../../../composables/useBreadcrumbs'
 
 const { items } = useBreadcrumbs()
 </script>

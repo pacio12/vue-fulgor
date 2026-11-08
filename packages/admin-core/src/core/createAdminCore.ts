@@ -3,7 +3,7 @@ import { createRouter, type RouteRecordRaw, type RouterOptions } from "vue-route
 
 import { adminCoreKey, type AdminCoreContext } from "./context";
 import { normalizeRoutes } from "../router";
-import { AdminLayout } from "..";
+import NotFoundPage from "../pages/NotFoundPage.vue";
 
 export type AdminCoreRouterOptions = {
   includeNotFoundRoute?: boolean;
@@ -29,23 +29,21 @@ export type AdminCoreInstance = AdminCoreContext & Plugin;
 export function createAdminCore(options: AdminCoreOptions): AdminCoreInstance {
   const {
     routes: inputRoutes,
-    masterLayout = AdminLayout,
-    includeNotFoundRoute = false,
-    homePath = '/pippo',
-    showBreadcrumbs,
     ...routerOptions
   } = options;
 
-  const normalized = normalizeRoutes([...inputRoutes]);
-  const layoutChildren: RouteRecordRaw[] = [...inputRoutes];
-  var routes = layoutChildren;
+  let tempRoutes = [...inputRoutes];
+  tempRoutes = tempRoutes.filter(r => !r.meta?.masterLayout);
+  const normalized = normalizeRoutes(tempRoutes);
+  const layoutChildren: RouteRecordRaw[] = tempRoutes;
+  let routes = layoutChildren;
 
   if (options.masterLayout) {
     const routerRoutes: RouteRecordRaw[] = [
       {
         path: "/",
         redirect: options.homePath,
-        component: masterLayout,
+        component: options.masterLayout,
         children: layoutChildren,
       },
     ];
@@ -55,7 +53,7 @@ export function createAdminCore(options: AdminCoreOptions): AdminCoreInstance {
     routes.push({
       path: "/:pathMatch(.*)*",
       name: "not-found",
-      component: () => import("../pages/NotFoundPage.vue"),
+      component: NotFoundPage,
       meta: { title: "404" },
     });
   }

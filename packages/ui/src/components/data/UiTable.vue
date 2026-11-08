@@ -13,7 +13,7 @@ export interface UiTableColumn {
 
 interface UiTableProps {
   columns: UiTableColumn[]
-  rows: Record<string, any>[]
+  rows: Record<string, unknown>[]
   rowKey?: string
   loading?: boolean
   selectable?: boolean
@@ -25,8 +25,8 @@ const props = withDefaults(defineProps<UiTableProps>(), {
   rowKey: 'id',
   loading: false,
   selectable: false,
-  emptyTitle: 'Nessun dato disponibile',
-  emptyText: 'Non ci sono elementi da mostrare in questa tabella.',
+  emptyTitle: 'No data available',
+  emptyText: 'There are no items to display in this table.',
 })
 
 const selectedRows = defineModel<Array<string | number>>('selectedRows', {default: () => []});
@@ -41,8 +41,8 @@ const sortState = ref<{
 
 const allVisibleRowIds = computed(() =>
     props.rows
-        .map((row) => row[resolvedRowKey.value])
-        .filter((value): value is string | number => value !== undefined && value !== null)
+        .map(getRowId)
+        .filter((value): value is string | number => value !== undefined)
 )
 
 const isAllSelected = computed(() => {
@@ -56,6 +56,11 @@ const isPartiallySelected = computed(() => {
 })
 
 const resolvedRowKey = computed(() => props.rowKey ?? 'id')
+
+function getRowId(row: Record<string, unknown>): string | number | undefined {
+  const value = row[resolvedRowKey.value]
+  return typeof value === 'string' || typeof value === 'number' ? value : undefined
+}
 
 const sortedRows = computed(() => {
   if (!sortState.value.key) return props.rows
@@ -129,6 +134,16 @@ function isSelected(rowId: string | number) {
   return selectedRows.value.includes(rowId)
 }
 
+function isRowSelected(row: Record<string, unknown>) {
+  const rowId = getRowId(row)
+  return rowId !== undefined && isSelected(rowId)
+}
+
+function toggleRowSelectionForRow(row: Record<string, unknown>, checked: boolean) {
+  const rowId = getRowId(row)
+  if (rowId !== undefined) toggleRowSelection(rowId, checked)
+}
+
 watch(
     () => props.rows,
     () => {
@@ -147,7 +162,7 @@ watch(
             <UiCheckbox
                 :model-value="isAllSelected"
                 :indeterminate="isPartiallySelected"
-                aria-label="Seleziona tutte le righe"
+                aria-label="Select all rows"
                 @update:modelValue="toggleAllRows"
             />
           </th>
@@ -199,15 +214,16 @@ watch(
 
         <tbody v-if="!loading && sortedRows.length" class="ui-table__body">
         <tr
-            v-for="row in sortedRows"
-            :key="row[resolvedRowKey]"
+            v-for="(row, rowIndex) in sortedRows"
+            :key="getRowId(row) ?? rowIndex"
             class="ui-table__row"
         >
           <td v-if="selectable" class="ui-table__td ui-table__td--checkbox">
             <UiCheckbox
-                :model-value="isSelected(row[resolvedRowKey])"
-                :aria-label="`Seleziona riga ${row[resolvedRowKey]}`"
-                @update:modelValue="(checked) => toggleRowSelection(row[resolvedRowKey], checked)"
+                :model-value="isRowSelected(row)"
+                :disabled="getRowId(row) === undefined"
+                :aria-label="`Select row ${getRowId(row) ?? rowIndex + 1}`"
+                @update:modelValue="(checked) => toggleRowSelectionForRow(row, checked)"
             />
           </td>
 

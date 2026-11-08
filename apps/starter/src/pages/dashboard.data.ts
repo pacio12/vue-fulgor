@@ -21,65 +21,65 @@ interface Metric {
 }
 
 export const siteOptions = [
-  { label: 'Tutti i siti', value: 'all' },
+  { label: 'All sites', value: 'all' },
   { label: 'Varese Plant', value: 'varese' },
   { label: 'Milano Warehouse', value: 'milano' },
   { label: 'Como Office', value: 'como' },
 ]
 
 export const periodOptions = [
-  { label: 'Oggi', value: 'today' },
-  { label: 'Ultimi 7 giorni', value: '7d' },
-  { label: 'Ultimi 30 giorni', value: '30d' },
+  { label: 'Today', value: 'today' },
+  { label: 'Last 7 days', value: '7d' },
+  { label: 'Last 30 days', value: '30d' },
 ]
 
 export const metrics: Metric[] = [
   {
     id: 'devices',
-    label: 'Dispositivi online',
+    label: 'Devices online',
     value: '86 / 100',
-    change: '+3,2%',
-    comparison: 'rispetto a ieri',
+    change: '+3.2%',
+    comparison: 'compared to yesterday',
     icon: 'server',
     variant: 'success',
   },
   {
     id: 'alerts',
-    label: 'Allarmi attivi',
+    label: 'Active alerts',
     value: '14',
-    change: '3 critici',
-    comparison: 'richiedono attenzione',
+    change: '3 critical',
+    comparison: 'require attention',
     icon: 'bell',
     variant: 'danger',
   },
   {
     id: 'energy',
-    label: 'Consumo energetico',
-    value: '12.842 kWh',
-    change: '−8,4%',
-    comparison: 'rispetto al periodo precedente',
+    label: 'Energy consumption',
+    value: '12,842 kWh',
+    change: '−8.4%',
+    comparison: 'compared to the previous period',
     icon: 'activity',
     variant: 'success',
   },
   {
     id: 'maintenance',
-    label: 'Manutenzioni',
+    label: 'Maintenance',
     value: '6',
-    change: '2 imminenti',
-    comparison: 'nei prossimi 7 giorni',
+    change: '2 upcoming',
+    comparison: 'over the next 7 days',
     icon: 'settings',
     variant: 'info',
   },
 ]
 
 export const energySeries = [
-  { label: 'Lun', value: 1740 },
-  { label: 'Mar', value: 1890 },
-  { label: 'Mer', value: 1650 },
-  { label: 'Gio', value: 2020 },
-  { label: 'Ven', value: 1840 },
-  { label: 'Sab', value: 1410 },
-  { label: 'Dom', value: 1292 },
+  { label: 'Mon', value: 1740 },
+  { label: 'Tue', value: 1890 },
+  { label: 'Wed', value: 1650 },
+  { label: 'Thu', value: 2020 },
+  { label: 'Fri', value: 1840 },
+  { label: 'Sat', value: 1410 },
+  { label: 'Sun', value: 1292 },
 ]
 
 export const statusBreakdown = [
@@ -92,31 +92,31 @@ export const alerts = [
   {
     id: 1,
     severity: 'critical',
-    title: 'Soglia di temperatura superata',
+    title: 'Temperature threshold exceeded',
     device: 'Sensor A-12',
     area: 'Production Line 2',
     status: 'open',
-    statusLabel: 'Aperto',
+    statusLabel: 'Open',
     time: '10:42',
   },
   {
     id: 2,
     severity: 'warning',
-    title: 'Connessione instabile',
+    title: 'Unstable connection',
     device: 'Gateway G-04',
     area: 'Warehouse',
     status: 'acknowledged',
-    statusLabel: 'Preso in carico',
+    statusLabel: 'Acknowledged',
     time: '09:18',
   },
   {
     id: 3,
     severity: 'info',
-    title: 'Manutenzione completata',
+    title: 'Maintenance completed',
     device: 'Pump P-03',
     area: 'Utilities',
     status: 'resolved',
-    statusLabel: 'Risolto',
+    statusLabel: 'Resolved',
     time: '08:35',
   },
 ]
@@ -131,7 +131,7 @@ export const devices = [
     area: 'Production Line 2',
     status: 'warning',
     statusLabel: 'Warning',
-    lastUpdate: '12 secondi fa',
+    lastUpdate: '12 seconds ago',
     icon: 'activity' as IconName,
   },
   {
@@ -143,7 +143,7 @@ export const devices = [
     area: 'Utilities',
     status: 'online',
     statusLabel: 'Online',
-    lastUpdate: '28 secondi fa',
+    lastUpdate: '28 seconds ago',
     icon: 'settings' as IconName,
   },
   {
@@ -155,7 +155,7 @@ export const devices = [
     area: 'Warehouse',
     status: 'offline',
     statusLabel: 'Offline',
-    lastUpdate: '18 minuti fa',
+    lastUpdate: '18 minutes ago',
     icon: 'server' as IconName,
   },
   {
@@ -167,7 +167,7 @@ export const devices = [
     area: 'Main switchboard',
     status: 'online',
     statusLabel: 'Online',
-    lastUpdate: '43 secondi fa',
+    lastUpdate: '43 seconds ago',
     icon: 'activity' as IconName,
   },
 ]

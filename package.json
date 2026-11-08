@@ -5,12 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm --filter @vue-fulgor/starter dev",
-    "build": "pnpm --filter @vue-fulgor/ui build && pnpm --filter @vue-fulgor/admin-core build && pnpm --filter @vue-fulgor/starter build",
     "build:ui": "pnpm --filter @vue-fulgor/ui build",
     "build:core": "pnpm --filter @vue-fulgor/admin-core build",
+    "build:libs": "pnpm run build:ui && pnpm run build:core",
     "build:starter": "pnpm --filter @vue-fulgor/starter build",
-    "lint": "pnpm -r lint",
-    "preview": "pnpm --filter @vue-fulgor/starter preview"
+    "build": "pnpm run build:libs && pnpm run build:starter",
+    "lint": "eslint . --ext .js,.mjs,.cjs,.ts,.tsx,.vue",
+    "preview": "pnpm --filter @vue-fulgor/starter preview",
+    "typecheck": "pnpm -r typecheck",
+    "prod": "pnpm run lint && pnpm run build:libs && pnpm run typecheck && pnpm --filter @vue-fulgor/starter build"
   },
   "engines": {
     "node": ">=18.0.0",
@@ -25,14 +28,19 @@
   },
   "devDependencies": {
     "@clack/prompts": "^1.5.1",
+    "@eslint/js": "^9.39.5",
     "@storybook/vue3-vite": "^10.4.0",
     "@types/node": "^24.12.3",
     "@vitejs/plugin-vue": "^6.0.6",
     "@vitest/ui": "^5.0.5",
     "@vue/tsconfig": "^0.9.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-vue": "^10.11.1",
+    "globals": "^17.13.0",
     "storybook": "^10.4.0",
     "tsx": "^4.22.4",
     "typescript": "~6.0.2",
+    "typescript-eslint": "^8.72.0",
     "vite": "^8.0.12",
     "vue-tsc": "^3.2.8"
   }

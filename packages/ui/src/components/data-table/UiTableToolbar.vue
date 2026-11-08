@@ -13,7 +13,7 @@ interface TableToolbarProps {
 
 const props = withDefaults(defineProps<TableToolbarProps>(), {
   search: '',
-  searchPlaceholder: 'Cerca...',
+  searchPlaceholder: 'Search...',
   selectedCount: 0,
   hasActiveFilters: false,
 })
@@ -62,7 +62,7 @@ function onSearchInput(value: string | number | undefined) {
           class="ui-table-toolbar__bulk"
       >
         <span class="ui-table-toolbar__selected">
-          {{ selectedCount }} selezionat{{ selectedCount === 1 ? 'o' : 'i' }}
+          {{ selectedCount }} selected
         </span>
 
         <slot name="bulk-actions" />

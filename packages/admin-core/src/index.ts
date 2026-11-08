@@ -10,7 +10,12 @@ export { default as ThemeToggle} from './components/base/ThemeToggle.vue'
 export { useUiStore }  from './stores/ui.js'
 
 //Composables
-export { useBreadcrumbs } from './composables/useBreadcrumbs'
+export { crudLabel, useBreadcrumbs } from './composables/useBreadcrumbs'
+export type {
+  BreadcrumbItem,
+  BreadcrumbMeta,
+  ExtraBreadcrumb,
+} from './composables/useBreadcrumbs'
 
 //Not found page
 export { default as NotFoundPage } from './pages/NotFoundPage.vue'

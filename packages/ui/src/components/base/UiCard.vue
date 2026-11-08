@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { type IconProps, UiIcon } from '@vue-fulgor/ui';
+import type { IconProps } from '../../icons'
+import UiIcon from './UiIcon.vue'
 
 
 interface UiCardProps {

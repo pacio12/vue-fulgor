@@ -51,7 +51,7 @@ const describedBy = computed(() => {
       {{ label }}
     </label>
 
-    <!-- NUOVO: wrapper esterno che contiene prepend + inner + append -->
+    <!-- Outer wrapper containing the prepend, inner, and append elements. -->
     <div class="ui-input-group">
 
       <div v-if="$slots.prepend" class="ui-input-prepend">
@@ -123,7 +123,7 @@ const describedBy = computed(() => {
   color: var(--color-text-muted);
 }
 
-/* === gruppo esterno === */
+/* === outer group === */
 .ui-input-group {
   display: flex;
   align-items: stretch;
@@ -155,7 +155,7 @@ const describedBy = computed(() => {
   border-radius: 0 var(--radius) var(--radius) 0;
 }
 
-/* === inner: gestione dei border-radius quando ci sono prepend/append === */
+/* === inner: manage border radii when prepend/append elements are present === */
 .ui-input-inner {
   flex: 1;
   display: flex;
@@ -185,7 +185,7 @@ const describedBy = computed(() => {
 .ui-input-inner:focus-within {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 15%, transparent);
-  /* Il focus-ring non deve "scomparire" dietro prepend/append */
+  /* Keep the focus ring visible in front of prepend/append elements. */
   z-index: 1;
   position: relative;
 }
@@ -234,7 +234,7 @@ const describedBy = computed(() => {
   color: var(--color-text-muted);
 }
 
-/* === prefix / suffix (dentro il bordo) === */
+/* === prefix / suffix (inside the border) === */
 .ui-input-prefix,
 .ui-input-suffix {
   display: inline-flex;

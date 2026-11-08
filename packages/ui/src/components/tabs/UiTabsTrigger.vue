@@ -16,6 +16,42 @@ const triggerRef = ref<HTMLElement | null>(null)
 
 const isActive = computed(() => tabs.activeTab === props.value)
 
+function onKeydown(event: KeyboardEvent) {
+  const triggers = Array.from(
+    event.currentTarget instanceof HTMLElement
+      ? event.currentTarget
+          .closest('[role="tablist"]')
+          ?.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)') ?? []
+      : [],
+  )
+  const currentIndex = triggers.indexOf(event.currentTarget as HTMLButtonElement)
+  if (currentIndex < 0 || !triggers.length) return
+
+  let nextIndex: number | undefined
+  switch (event.key) {
+    case 'ArrowRight':
+      nextIndex = (currentIndex + 1) % triggers.length
+      break
+    case 'ArrowLeft':
+      nextIndex = (currentIndex - 1 + triggers.length) % triggers.length
+      break
+    case 'Home':
+      nextIndex = 0
+      break
+    case 'End':
+      nextIndex = triggers.length - 1
+      break
+    default:
+      return
+  }
+
+  event.preventDefault()
+  const nextTrigger = triggers[nextIndex]
+  nextTrigger?.focus()
+  const value = nextTrigger?.dataset.tabValue
+  if (value !== undefined) tabs.setActiveTab(value)
+}
+
 onMounted(() => {
   tabs.registerTrigger(props.value, triggerRef.value)
 })
@@ -31,8 +67,10 @@ watch(triggerRef, (el) => {
     type="button"
     role="tab"
     :aria-selected="isActive"
-    :aria-controls="`tabpanel-${value}`"
-    :id="`tab-${value}`"
+    :tabindex="isActive ? 0 : -1"
+    :aria-controls="`${tabs.id}-tabpanel-${value}`"
+    :id="`${tabs.id}-tab-${value}`"
+    :data-tab-value="value"
     :disabled="disabled"
     class="ui-tabs-trigger"
     :class="[
@@ -44,6 +82,7 @@ watch(triggerRef, (el) => {
       }
     ]"
     @click="!disabled && tabs.setActiveTab(value)"
+    @keydown="onKeydown"
   >
     <span class="ui-tabs-trigger__inner">
       <slot />

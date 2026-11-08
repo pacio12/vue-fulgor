@@ -9,7 +9,7 @@
           v-show="!isDesktop"
           class="topbar-icon-btn"
           @click="ui.toggleMobileSidebar()"
-          aria-label="Apri menu"
+          aria-label="Open menu"
       >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -21,7 +21,7 @@
         {{ title }}
       </h1>
 
-      <!-- Azioni destra -->
+      <!-- Right-side actions -->
       <div class="flex items-center gap-2 flex-shrink-0">
 
         <!-- Search -->
@@ -30,7 +30,7 @@
             <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4"/>
             <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
           </svg>
-          <span class="text-xs">Cerca</span>
+          <span class="text-xs">Search</span>
           <kbd class="topbar-kbd">⌘K</kbd>
         </button>
 
@@ -39,8 +39,8 @@
         <!-- Theme toggle -->
         <ThemeToggle />
 
-        <!-- Notifiche -->
-        <button class="topbar-icon-btn topbar-notif-btn" aria-label="Notifiche">
+        <!-- Notifications -->
+        <button class="topbar-icon-btn topbar-notif-btn" aria-label="Notifications">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M9 2a5 5 0 0 1 5 5v2.5l1.5 2H2.5L4 9.5V7a5 5 0 0 1 5-5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
             <path d="M7 14.5a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
@@ -61,8 +61,8 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import AppBreadcrumbs from './AppBreadcrumbs.vue'
-import { useUiStore } from '@vue-fulgor/admin-core'
-import { ThemeToggle } from '@vue-fulgor/admin-core'
+import { useUiStore } from '../../../stores/ui'
+import ThemeToggle from '../../base/ThemeToggle.vue'
 
 defineProps<{
   title: string

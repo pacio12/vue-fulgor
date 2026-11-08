@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useUiStore } from '@vue-fulgor/admin-core'
+import { useUiStore } from '../../stores/ui'
 
 const ui = useUiStore()
 
 const label = computed(() => {
-  if (ui.theme === 'light')  return 'Passa a tema scuro'
-  if (ui.theme === 'dark')   return 'Usa tema del dispositivo'
-  return 'Passa a tema chiaro'
+  if (ui.theme === 'light')  return 'Switch to dark theme'
+  if (ui.theme === 'dark')   return 'Use system theme'
+  return 'Switch to light theme'
 })
 </script>
 
@@ -86,14 +86,14 @@ const label = computed(() => {
   transform: scale(0.94);
 }
 
-/* Track — stack delle icone sovrapposte */
+/* Track — overlapping icon stack */
 .theme-toggle__track {
   position: relative;
   width: 18px;
   height: 18px;
 }
 
-/* Icone — sempre sovrapposte, animate su tre stati */
+/* Icons — always overlapped, animated across three states */
 .theme-toggle__icon {
   position: absolute;
   inset: 0;
@@ -106,20 +106,20 @@ const label = computed(() => {
   will-change: transform, opacity;
 }
 
-/* Attiva — centrata, visibile */
+/* Active — centered and visible */
 .theme-toggle__icon.is-active {
   opacity: 1;
   transform: translateY(0) scale(1);
 }
 
-/* Precedente — esce verso il basso */
+/* Previous — exits downward */
 .theme-toggle__icon.is-prev {
   opacity: 0;
   transform: translateY(8px) scale(0.6);
   pointer-events: none;
 }
 
-/* Prossima — entra dall'alto */
+/* Next — enters from above */
 .theme-toggle__icon.is-next {
   opacity: 0;
   transform: translateY(-8px) scale(0.6);

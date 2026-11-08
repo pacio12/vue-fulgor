@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import {
   UiAlert, UiBadge, UiButton, UiCard, UiCheckbox, UiIcon,
   UiInput, UiModal, UiRadio, UiSelect, UiSwitch, UiTextArea,
@@ -7,9 +7,11 @@ import {
   UiDropdown, UiDropdownTrigger, UiDropdownContent, UiDropdownItem, UiDropdownDivider,
   useToast, useConfirm,
 } from '@vue-fulgor/ui'
+import uiPackage from '../../../../packages/ui/package.json'
 
 const toast = useToast()
 const confirm = useConfirm()
+const uiVersion = uiPackage.version
 
 // Buttons
 const loadingBtn = ref(false)
@@ -31,6 +33,36 @@ const selectOptions = [
   { label: 'Product', value: 4 },
 ]
 
+const remoteDepartmentCatalog = [
+  { label: 'Design', value: 'design' },
+  { label: 'Engineering', value: 'engineering' },
+  { label: 'Marketing', value: 'marketing' },
+  { label: 'Product', value: 'product' },
+]
+const remoteDepartmentOptions = ref<typeof remoteDepartmentCatalog>([])
+const remoteDepartment = ref<string | null>(null)
+const remoteDepartmentLoading = ref(false)
+let remoteSearchTimer: ReturnType<typeof setTimeout> | null = null
+let remoteSearchSequence = 0
+
+function searchDepartments(query: string) {
+  if (remoteSearchTimer) clearTimeout(remoteSearchTimer)
+  const sequence = ++remoteSearchSequence
+  remoteDepartmentLoading.value = true
+  remoteSearchTimer = setTimeout(() => {
+    if (sequence !== remoteSearchSequence) return
+    const normalizedQuery = query.trim().toLowerCase()
+    remoteDepartmentOptions.value = remoteDepartmentCatalog.filter((option) =>
+      option.label.toLowerCase().includes(normalizedQuery),
+    )
+    remoteDepartmentLoading.value = false
+    remoteSearchTimer = null
+  }, 250)
+}
+
+onBeforeUnmount(() => {
+  if (remoteSearchTimer) clearTimeout(remoteSearchTimer)
+})
 
 // Toggles
 const switchA = ref(true)
@@ -68,13 +100,13 @@ function onDropdownAction(label: string) {
   <div class="comp-page">
 
     <!-- Header -->
-    <div class="comp-header">
+    <div class="ui-header">
       <div>
-        <h1 class="comp-title">UI Components</h1>
-        <p class="comp-subtitle">Reference showcase for the <code>@vue-fulgor/ui</code> component library</p>
+        <h1 class="ui-title">UI Components</h1>
+        <p class="ui-subtitle">Reference showcase for the <code>@vue-fulgor/ui</code> component library</p>
       </div>
       <div class="comp-header-badges">
-        <UiBadge variant="primary">v1.0</UiBadge>
+        <UiBadge variant="primary">v{{ uiVersion }}</UiBadge>
         <UiBadge variant="neutral">Vue 3</UiBadge>
         <UiBadge variant="neutral">TypeScript</UiBadge>
       </div>
@@ -216,11 +248,26 @@ function onDropdownAction(label: string) {
             <UiInput v-model="passwordValue" label="Password" type="password" placeholder="••••••••" />
           </div>
           <div class="comp-form-cols">
-            <UiInput v-model="searchValue" label="Search" placeholder="Search…" icon="search" />
+            <UiInput v-model="searchValue" label="Search" placeholder="Search…">
+              <template #prefix>
+                <UiIcon name="search" :size="16" />
+              </template>
+            </UiInput>
             <UiInput label="Email" type="email" value="john@example.com" error="This email is already in use" />
           </div>
           <UiSelect v-model="selectValue" label="Department" :options="selectOptions" :searchable="true"
             placeholder="Select a department…" />
+          <UiSelect
+            v-model="remoteDepartment"
+            label="Remote department search"
+            :options="remoteDepartmentOptions"
+            :loading="remoteDepartmentLoading"
+            :debounce="250"
+            searchable
+            remote
+            placeholder="Search departments…"
+            @search:query="searchDepartments"
+          />
           <UiTextArea v-model="textareaValue" label="Notes" placeholder="Write something…" hint="Max 500 characters"
             :rows="3" />
         </div>
@@ -328,8 +375,9 @@ function onDropdownAction(label: string) {
           <p class="comp-label">Actions menu</p>
           <div class="comp-row">
             <UiDropdown>
-              <UiDropdownTrigger>
-                <UiButton variant="secondary" icon="dotsVertical">Actions</UiButton>
+              <UiDropdownTrigger class="comp-dropdown-trigger">
+                <UiIcon name="dotsVertical" :size="16" />
+                <span>Actions</span>
               </UiDropdownTrigger>
               <UiDropdownContent align="start" side="bottom">
                 <UiDropdownItem @select="onDropdownAction('Edit')">
@@ -342,15 +390,16 @@ function onDropdownAction(label: string) {
                   <UiIcon name="download" :size="15" /> Export
                 </UiDropdownItem>
                 <UiDropdownDivider />
-                <UiDropdownItem variant="danger" @select="onDropdownAction('Delete')">
+                <UiDropdownItem tone="danger" @select="onDropdownAction('Delete')">
                   <UiIcon name="trash" :size="15" /> Delete
                 </UiDropdownItem>
               </UiDropdownContent>
             </UiDropdown>
 
             <UiDropdown>
-              <UiDropdownTrigger>
-                <UiButton variant="primary" icon="plus">New item</UiButton>
+              <UiDropdownTrigger class="comp-dropdown-trigger comp-dropdown-trigger--primary">
+                <UiIcon name="plus" :size="16" />
+                <span>New item</span>
               </UiDropdownTrigger>
               <UiDropdownContent align="start" side="bottom">
                 <UiDropdownItem @select="onDropdownAction('Document')">
@@ -438,28 +487,7 @@ function onDropdownAction(label: string) {
   }
 }
 
-.comp-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  flex-wrap: wrap;
-}
-
-.comp-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--color-text);
-  margin-bottom: 0.25rem;
-}
-
-.comp-subtitle {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.comp-subtitle code {
+.ui-subtitle code {
   font-family: ui-monospace, monospace;
   font-size: 0.8em;
   background: var(--color-surface-offset);
@@ -556,6 +584,24 @@ function onDropdownAction(label: string) {
 
 .comp-row--justify-end {
   justify-content: flex-end;
+}
+
+.comp-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.comp-dropdown-trigger--primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
 }
 
 /* Inline list (badges in context) */

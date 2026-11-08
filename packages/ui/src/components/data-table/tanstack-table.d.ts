@@ -5,5 +5,8 @@ declare module '@tanstack/vue-table' {
     interface ColumnMeta<TData extends RowData, TValue> {
         align?: 'left' | 'center' | 'right'
         width?: string
+        filterable?: boolean
+        filterType?: 'text' | 'select'
+        filterOptions?: { label: string; value: string }[]
     }
 }

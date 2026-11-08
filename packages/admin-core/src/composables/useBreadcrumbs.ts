@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { type IconProps } from '../../../ui/src/icons'
+import type { IconProps } from '@vue-fulgor/ui'
 import { useAdminCore } from './useAdminCore'
 
 
@@ -29,6 +29,9 @@ export interface ExtraBreadcrumb {
   path?: string | ((route: ReturnType<typeof useRoute>) => string)
   icon?: IconProps
 }
+
+/** String entries are shorthand for breadcrumb segments with only a label. */
+export type BreadcrumbMeta = Array<string | ExtraBreadcrumb>
 
 /**
  * Helper for the common CRUD pattern: a single route used for both
@@ -64,13 +67,22 @@ export function crudLabel(
 function findTrail(items: BreadcrumbTrail, targetPath: string, trail: BreadcrumbTrail = []): BreadcrumbTrail | null {
   for (const item of items) {
     const nextTrail = [...trail, item]
-    if (item.path === targetPath) return nextTrail
+    if (item.path !== undefined && normalizePath(item.path) === targetPath) return nextTrail
     if (item.children) {
       const found = findTrail(item.children, targetPath, nextTrail)
       if (found) return found
     }
   }
   return null
+}
+
+function normalizePath(path?: string): string {
+  return (path ?? '').replace(/^\/+|\/+$/g, '')
+}
+
+function toRoutePath(path?: string): string {
+  const normalized = normalizePath(path)
+  return normalized ? `/${normalized}` : '/'
 }
 
 /**
@@ -100,21 +112,24 @@ export function useBreadcrumbs() {
   const adminCoreContext = useAdminCore();
   const routes = adminCoreContext.routes;
   const adminCoreOptions = adminCoreContext.options
-  const HOME_PATH = adminCoreOptions.homePath
+  const homePath = normalizePath(adminCoreOptions.homePath)
 
 
 
   const items = computed<BreadcrumbItem[]>(() => {
-    const currentPath = route.path.replace(/^\//, '')
+    const currentPath = normalizePath(route.path)
 
     // Extra segments declared on the route, if any
-    const extra = (route.meta.breadcrumb as ExtraBreadcrumb[] | undefined) ?? []
+    const breadcrumbMeta = route.meta.breadcrumb as BreadcrumbMeta | undefined
+    const extra = (breadcrumbMeta ?? []).map((segment) =>
+      typeof segment === 'string' ? { label: segment } : segment,
+    )
 
     // Find the closest ancestor in the sidebar tree.
     // For a CRUD page like 'users/42/edit', walk up the path segments
     // until we find a match (e.g. 'users').
     let trail: BreadcrumbItem[] | null = null
-    const segments = currentPath.split('/')
+    const segments = currentPath ? currentPath.split('/') : []
     for (let i = segments.length; i > 0; i--) {
       trail = findTrail(routes, segments.slice(0, i).join('/'))
       if (trail) break
@@ -122,14 +137,14 @@ export function useBreadcrumbs() {
     trail ??= []
 
     const result: BreadcrumbItem[] = [
-      { label: 'Home', path: `/${HOME_PATH}`, icon: { name: 'house' }, children: routes },
+      { label: 'Home', path: toRoutePath(homePath), icon: { name: 'house' }, children: routes },
     ]
 
     trail.forEach((item) => {
-      if (item.path === HOME_PATH) return
+      if (item.path !== undefined && normalizePath(item.path) === homePath) return
       result.push({
         label: item.label,
-        path: item.path ? `/${item.path}` : undefined,
+        path: item.path ? toRoutePath(item.path) : undefined,
         icon: item.icon,
         children: item.children,
       })
@@ -137,15 +152,16 @@ export function useBreadcrumbs() {
 
     // Append extra (non-sidebar) segments — e.g. CRUD edit pages
     extra.forEach((seg) => {
+      const path = typeof seg.path === 'function' ? seg.path(route) : seg.path
       result.push({
         label: typeof seg.label === 'function' ? seg.label(route) : seg.label,
-        path: typeof seg.path === 'function' ? seg.path(route) : seg.path,
+        path: path !== undefined ? toRoutePath(path) : undefined,
         icon: seg.icon,
       })
     })
 
     // Fallback: route not in sidebar and no extra breadcrumb declared
-    if (trail.length === 0 && extra.length === 0 && currentPath && currentPath !== HOME_PATH) {
+    if (trail.length === 0 && extra.length === 0 && currentPath && currentPath !== homePath) {
       const title = typeof route.meta.title === 'string' ? route.meta.title : currentPath
       result.push({ label: title })
     }

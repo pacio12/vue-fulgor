@@ -6,7 +6,7 @@
         ui.sidebarCollapsed ? 'w-[68px]' : 'w-[240px]'
       ]"
   >
-    <!-- Logo espanso -->
+    <!-- Expanded logo -->
     <div
         v-if="!ui.sidebarCollapsed"
         class="flex h-16 items-center gap-3 px-4 border-b border-[var(--color-border)] flex-shrink-0"
@@ -36,7 +36,7 @@
           v-show="isDesktop"
           class="sidebar-collapse-btn rounded-lg p-1.5 text-[var(--color-text-muted)] hover:bg-[var(--color-bg)] hover:text-[var(--color-text)] transition-colors flex-shrink-0"
           @click="ui.toggleSidebar()"
-          aria-label="Collassa sidebar"
+          aria-label="Collapse sidebar"
       >
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
           <path
@@ -50,7 +50,7 @@
       </button>
     </div>
 
-    <!-- Logo collassato -->
+    <!-- Collapsed logo -->
     <div
         v-else
         class="flex h-16 flex-col items-center justify-center gap-1 border-b border-[var(--color-border)] flex-shrink-0"
@@ -71,7 +71,7 @@
           v-show="isDesktop"
           class="sidebar-collapse-btn rounded-md p-0.5 text-[var(--color-text-muted)] hover:bg-[var(--color-bg)] hover:text-[var(--color-text)] transition-colors"
           @click="ui.toggleSidebar()"
-          aria-label="Espandi sidebar"
+          aria-label="Expand sidebar"
       >
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
           <path
@@ -194,7 +194,8 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { useAdminCore, useUiStore } from '@vue-fulgor/admin-core'
+import { useAdminCore } from '../../../composables/useAdminCore'
+import { useUiStore } from '../../../stores/ui'
 import { UiIcon } from '@vue-fulgor/ui'
 import type { Route } from '../../../router/types'
 
@@ -223,8 +224,8 @@ onUnmounted(() => {
 })
 
 const SECTIONS: Record<string, string> = {
-  dashboard: 'Principale',
-  'UI Library': 'Sistema',
+  dashboard: 'Main',
+  'UI Library': 'System',
 }
 
 type SectionItem = { type: 'section'; label: string }

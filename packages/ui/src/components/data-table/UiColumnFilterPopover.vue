@@ -32,7 +32,7 @@ watch(() => props.modelValue, (v) => {
   localValue.value = v ?? ''
 })
 
-// Posiziona il popover sotto la cella header
+// Position the popover below the header cell.
 watch(() => props.anchorEl, async (el) => {
   if (!el || !popoverRef.value) return
   await nextTick()
@@ -91,10 +91,10 @@ watch(popoverRef, (el) => {
 
 <template>
   <Teleport to="body">
-    <div ref="popoverRef" class="ui-col-filter" role="dialog" :aria-label="`Filtra colonna`">
+    <div ref="popoverRef" class="ui-col-filter" role="dialog" aria-label="Filter column">
       <div class="ui-col-filter__header">
-        <span class="ui-col-filter__title">Filtra</span>
-        <button class="ui-col-filter__close" @click="$emit('close')" aria-label="Chiudi">
+        <span class="ui-col-filter__title">Filter</span>
+        <button class="ui-col-filter__close" @click="$emit('close')" aria-label="Close">
           <UiIcon name="x" :size="14" />
         </button>
       </div>
@@ -106,15 +106,15 @@ watch(popoverRef, (el) => {
           v-model="localValue"
           class="ui-col-filter__input"
           type="text"
-          placeholder="Valore..."
+          placeholder="Value..."
           @keydown="onKeydown"
         />
         <div class="ui-col-filter__actions">
           <button class="ui-col-filter__btn ui-col-filter__btn--ghost" @click="clearFilter">
-            Cancella
+            Clear
           </button>
           <button class="ui-col-filter__btn ui-col-filter__btn--primary" @click="applyFilter">
-            Applica
+            Apply
           </button>
         </div>
       </div>
@@ -134,7 +134,7 @@ watch(popoverRef, (el) => {
         <div class="ui-col-filter__sep" />
         <button class="ui-col-filter__option ui-col-filter__option--clear" @click="clearFilter">
           <UiIcon name="x" :size="13" />
-          <span>Rimuovi filtro</span>
+          <span>Remove filter</span>
         </button>
       </div>
     </div>
