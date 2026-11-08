@@ -4,6 +4,14 @@
 node_modules/
 .pnpm-store/
 
+# npm
+package-lock.json
+npm-shrinkwrap.json
+
+# pnpm
+pnpm-lock.yaml
+pnpm-lock.*.yaml
+
 # --------------------------------------------------
 # build output
 # --------------------------------------------------
