@@ -5,14 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm --filter @vue-fulgor/starter dev",
-    "build": "pnpm --filter @vue-fulgor/ui build && pnpm --filter @vue-fulgor/admin-core build && pnpm --filter @vue-fulgor/starter build",
     "build:ui": "pnpm --filter @vue-fulgor/ui build",
     "build:core": "pnpm --filter @vue-fulgor/admin-core build",
+    "build:libs": "pnpm run build:ui && pnpm run build:core",
     "build:starter": "pnpm --filter @vue-fulgor/starter build",
+    "build": "pnpm run build:libs && pnpm run build:starter",
     "lint": "eslint . --ext .js,.mjs,.cjs,.ts,.tsx,.vue",
     "preview": "pnpm --filter @vue-fulgor/starter preview",
     "typecheck": "pnpm -r typecheck",
-    "prod": "pnpm run lint && pnpm run typecheck && pnpm run build"
+    "prod": "pnpm run lint && pnpm run build:libs && pnpm run typecheck && pnpm --filter @vue-fulgor/starter build"
   },
   "engines": {
     "node": ">=18.0.0",
