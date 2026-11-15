@@ -295,4 +295,10 @@ const describedBy = computed(() => {
   font-size: var(--text-xs);
   color: var(--color-success);
 }
+
+@media (max-width: 768px) {
+  .ui-input {
+    font-size: 16px;
+  }
+}
 </style>

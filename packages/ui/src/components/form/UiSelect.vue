@@ -700,4 +700,10 @@ onBeforeUnmount(() => {
 .ui-select-dropdown-leave-to {
   opacity: 0;
 }
+
+@media (max-width: 768px) {
+  .ui-select__search-input {
+    font-size: 16px;
+  }
+}
 </style>

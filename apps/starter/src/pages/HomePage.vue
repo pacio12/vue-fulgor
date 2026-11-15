@@ -349,7 +349,12 @@ function badgeVariant(
         </UiButton>
       </div>
 
-      <div class="device-table-wrapper">
+      <div
+        class="device-table-wrapper"
+        role="region"
+        aria-label="Devices table, scroll horizontally to view all columns"
+        tabindex="0"
+      >
         <table class="device-table">
           <thead>
             <tr>
@@ -413,8 +418,13 @@ function badgeVariant(
 <style scoped>
 .dashboard {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   padding-bottom: var(--space-8);
+}
+
+.dashboard > * {
+  min-width: 0;
 }
 
 .dashboard__header {
@@ -719,7 +729,17 @@ function badgeVariant(
 }
 
 .device-table-wrapper {
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  contain: paint;
+}
+
+.device-table-wrapper:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .device-table {
@@ -764,7 +784,7 @@ function badgeVariant(
 
   .dashboard-grid,
   .dashboard-grid--secondary {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .dashboard__header {
