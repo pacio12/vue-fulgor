@@ -20,6 +20,12 @@ The starter also includes a component showcase and a user-management table with 
   <img src="./docs/img/components.png" alt="VueFulgor UI components showcase" />
 </p>
 
+The Projects page shows a practical in-memory workspace for filtering, editing, exporting, selecting, and bulk-updating project activities.
+
+<p align="center">
+  <img src="./docs/img/projects.png" alt="VueFulgor projects and activities workspace" />
+</p>
+
 ## Features
 
 - **Reusable UI components** — Typed form controls, buttons, badges, cards, dialogs, dropdowns, tabs, feedback components, and more.
