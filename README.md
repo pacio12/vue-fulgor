@@ -71,6 +71,7 @@ The starter app in `apps/starter` is a working reference for the workspace packa
 - **Home** — An operations dashboard with metrics, charts, alerts, maintenance, and device status.
 - **Components** — An interactive showcase of the `@vue-fulgor/ui` components.
 - **Tables** — A user-management example with search, role filtering, row selection, and pagination.
+- **Projects** — A project-activity workspace with filters, row selection, bulk updates, editing, export, and resettable sample data in a separate module.
 
 ## Workspace structure
 

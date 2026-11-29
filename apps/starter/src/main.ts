@@ -48,6 +48,17 @@ const admin = createAdminCore({
       }
     },
     {
+      path: 'projects',
+      name: 'projects',
+      component: () => import('./pages/ProjectsPage.vue'),
+      meta: {
+        icon: {
+          name: 'layers'
+        } as IconProps,
+        title: 'Projects',
+      }
+    },
+    {
       path: "not-found",
       name: "Not Found",
       component: () => NotFoundPage,
