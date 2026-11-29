@@ -230,4 +230,10 @@ onMounted(async () => {
   font-size: var(--text-xs);
   color: var(--color-error);
 }
+
+@media (max-width: 768px) {
+  .ui-textarea {
+    font-size: 16px;
+  }
+}
 </style>
