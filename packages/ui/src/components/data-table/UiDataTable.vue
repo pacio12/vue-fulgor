@@ -18,6 +18,7 @@ import TableToolbar from './UiTableToolbar.vue'
 import type { DataTableProps } from './types'
 
 const props = withDefaults(defineProps<DataTableProps<TData>>(), {
+  rowKey: undefined,
   loading: false,
   selectable: false,
   searchPlaceholder: 'Search...',
@@ -71,15 +72,27 @@ watch(
 )
 
 watch(
-  () => props.pagination,
-  (value) => {
-    if (!value) return
-    localPagination.value = value
-  },
-  { deep: true }
+  // Compare the values: an equal object from a re-render must not undo a page correction.
+  [() => props.pagination?.pageIndex, () => props.pagination?.pageSize],
+  () => {
+    if (!props.pagination) return
+    localPagination.value = { ...props.pagination }
+  }
 )
 
+// Read once: the table keeps the ids of its rows until the data changes.
+const rowKey = props.rowKey ?? 'id'
+
+function getRowId(row: TData, index: number): string {
+  const value = typeof rowKey === 'function' ? rowKey(row) : row[rowKey]
+  // The selection is a plain object keyed by id. The prefixes keep ids from matching
+  // its built-in members, such as "constructor", and positions from matching ids.
+  return value === undefined || value === null ? `index:${index}` : `key:${String(value)}`
+}
+
 const table = useVueTable<TData>({
+  getRowId: (row, index) => getRowId(row, index),
+
   get data() {
     return props.data
   },
@@ -144,6 +157,7 @@ const table = useVueTable<TData>({
     localPagination.value = nextPagination
 
     emit('update:filter', nextValue)
+    emit('update:pagination', nextPagination)
   },
 
   onSortingChange: (updater) => {
@@ -175,10 +189,7 @@ const table = useVueTable<TData>({
     rowSelection.value =
       typeof updater === 'function' ? updater(rowSelection.value) : updater
 
-    emit(
-      'update:selection',
-      table.getSelectedRowModel().rows.map((row) => row.original)
-    )
+    emitSelection()
   },
 
   manualPagination: props.manual,
@@ -191,6 +202,30 @@ const table = useVueTable<TData>({
   getSortedRowModel: getSortedRowModel(),
   getPaginationRowModel: getPaginationRowModel(),
 })
+
+function emitSelection() {
+  emit(
+    'update:selection',
+    table.getSelectedRowModel().rows.map((row) => row.original)
+  )
+}
+
+// Records that leave the data leave the selection too, so bulk actions never
+// reach rows the user cannot see. Data may be empty while loading: wait for it.
+watch(
+  () => [props.data, props.loading] as const,
+  ([data, loading]) => {
+    if (loading) return
+
+    const ids = new Set(data.map(getRowId))
+    const selected = Object.entries(rowSelection.value)
+    const remaining = selected.filter(([id]) => ids.has(id))
+    if (remaining.length === selected.length) return
+
+    rowSelection.value = Object.fromEntries(remaining)
+    emitSelection()
+  }
+)
 
 const selectedCount = computed(() => table.getSelectedRowModel().rows.length)
 
@@ -205,6 +240,28 @@ const totalRows = computed(() => {
 
   return table.getFilteredRowModel().rows.length
 })
+
+// Go back to the last page with rows when the current one no longer exists.
+// Until rows arrive or loading ends the total is unknown, so the requested page is kept.
+let isTotalKnown = false
+
+watch(
+  () => [totalRows.value, props.loading, localPagination.value] as const,
+  ([total, loading, pagination], previous) => {
+    if (total > 0 || (previous?.[1] && !loading)) isTotalKnown = true
+    if (loading || !isTotalKnown) return
+
+    // In manual mode without a total, the number of pages is not known.
+    if (props.manual && props.rowCount === undefined) return
+
+    const lastPageIndex = Math.max(Math.ceil(total / pagination.pageSize) - 1, 0)
+    if (pagination.pageIndex <= lastPageIndex) return
+
+    localPagination.value = { ...pagination, pageIndex: lastPageIndex }
+    emit('update:pagination', localPagination.value)
+  },
+  { immediate: true }
+)
 
 function resetFilters() {
   localSearch.value = ''

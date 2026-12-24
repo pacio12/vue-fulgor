@@ -209,6 +209,7 @@ Optional props:
 
 | Prop | Default | Description |
 | --- | --- | --- |
+| `rowKey` | `'id'` | Unique field name, or `(row) => string \| number`, that identifies a record; read once, when the table is created. Set it when records have no unique `id`: without a key, rows are identified by position and the selection can move to another record. |
 | `loading` | `false` | Displays the loading state. |
 | `selectable` | `false` | Enables row selection. |
 | `searchPlaceholder` | `'Search...'` | Search field placeholder. |
@@ -227,7 +228,12 @@ Optional props:
 
 Emits `update:search`, `update:sorting`, `update:pagination`,
 `update:selection` (selected row objects), `update:filter` (TanStack
-`ColumnFiltersState`), and `refresh`. Use `actions` slot for toolbar actions;
+`ColumnFiltersState`), and `refresh`. Selection only covers records in `data`:
+when a selected record leaves it, it is deselected and `update:selection` is
+emitted again. In `manual` mode this means that changing page clears the
+selection. The table also emits `update:pagination` when `data` or `rowCount`
+shrinks and the current page no longer exists. Neither happens while `loading`.
+Use `actions` slot for toolbar actions;
 it receives `{ refresh }`. Use `bulk-actions` for selected-row actions; it
 receives `{ selectedCount, rows }`.
 
@@ -324,7 +330,7 @@ application is deliberately composing its own table controls.
 
 - `IconName`, `IconProps`
 - `UiTableColumn`
-- `DataTableColumn`
+- `DataTableColumn`, `DataTableRowKey`
 - TanStack types: `ColumnDef`, `PaginationState`, `SortingState`,
   `ColumnFiltersState`
 - `TabsVariant`, `TabsSize`

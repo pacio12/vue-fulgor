@@ -219,7 +219,7 @@ function hasActiveFilter(columnId: string): boolean {
               <UiCheckbox
                 :model-value="row.getIsSelected?.()"
                 :indeterminate="row.getIsSomeSelected?.() && !row.getIsSelected?.()"
-                :aria-label="`Select row ${row.id}`"
+                :aria-label="`Select row ${row.index + 1}`"
                 @update:modelValue="(value) => row.toggleSelected?.(value)"
               />
             </td>

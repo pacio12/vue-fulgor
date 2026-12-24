@@ -6,5 +6,6 @@
     "noEmit": false,
     "declarationDir": "./dist/types",
     "rootDir": "./src"
-  }
+  },
+  "exclude": ["src/**/*.test.ts"]
 }

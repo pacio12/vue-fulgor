@@ -33,6 +33,20 @@ export const periodOptions = [
   { label: 'Last 30 days', value: '30d' },
 ]
 
+export const energySeries = [
+  { label: 'Mon', value: 1740 },
+  { label: 'Tue', value: 1890 },
+  { label: 'Wed', value: 1650 },
+  { label: 'Thu', value: 2020 },
+  { label: 'Fri', value: 1840 },
+  { label: 'Sat', value: 1410 },
+  { label: 'Sun', value: 1292 },
+]
+
+const energyTotal = energySeries.reduce((total, day) => total + day.value, 0)
+
+export const energyTotalLabel = `${energyTotal.toLocaleString('en')} kWh`
+
 export const metrics: Metric[] = [
   {
     id: 'devices',
@@ -55,7 +69,7 @@ export const metrics: Metric[] = [
   {
     id: 'energy',
     label: 'Energy consumption',
-    value: '12,842 kWh',
+    value: energyTotalLabel,
     change: '−8.4%',
     comparison: 'compared to the previous period',
     icon: 'activity',
@@ -70,16 +84,6 @@ export const metrics: Metric[] = [
     icon: 'settings',
     variant: 'info',
   },
-]
-
-export const energySeries = [
-  { label: 'Mon', value: 1740 },
-  { label: 'Tue', value: 1890 },
-  { label: 'Wed', value: 1650 },
-  { label: 'Thu', value: 2020 },
-  { label: 'Fri', value: 1840 },
-  { label: 'Sat', value: 1410 },
-  { label: 'Sun', value: 1292 },
 ]
 
 export const statusBreakdown = [

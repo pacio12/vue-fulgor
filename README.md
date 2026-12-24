@@ -56,7 +56,7 @@ The guide is written in Markdown and is not tied to a specific AI provider. An a
 
 ### Requirements
 
-- Node.js 20.19+ or 22.12+
+- Node.js 22.13+, 24, or 26+
 - pnpm 8+
 
 ### Install and run
@@ -136,7 +136,8 @@ Run commands from the repository root.
 | `pnpm preview` | Preview the production build of the starter app |
 | `pnpm lint` | Run ESLint across the workspace |
 | `pnpm typecheck` | Run TypeScript checks across the workspace |
-| `pnpm prod` | Run lint, type checks, and production builds |
+| `pnpm test` | Run the unit tests of the packages |
+| `pnpm prod` | Run lint, type checks, unit tests, and production builds |
 
 ## Feedback
 

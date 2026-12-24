@@ -80,7 +80,7 @@ function commitGoToPage() {
     return
   }
 
-  const normalized = Math.min(Math.max(raw, 1), Math.max(props.pageCount, 1))
+  const normalized = Math.min(Math.max(Math.trunc(raw), 1), Math.max(props.pageCount, 1))
   emit('update:pageIndex', normalized - 1)
   goToPageInput.value = String(normalized)
 }

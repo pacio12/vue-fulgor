@@ -14,12 +14,13 @@ Run from the repository root with pnpm (CI uses pnpm 11 and Node 22).
 pnpm install
 pnpm build:libs   # build ui, then admin-core; required before the first `pnpm dev`
 pnpm dev          # starter app on http://localhost:5173
-pnpm prod         # exactly what CI runs: lint, build:libs, typecheck, starter build
+pnpm prod         # exactly what CI runs: lint, build:libs, typecheck, test, starter build
 ```
 
-- One package: `pnpm --filter @vue-fulgor/ui typecheck` (also `lint`, `build`; the other packages are `@vue-fulgor/admin-core` and `@vue-fulgor/starter`).
+- One package: `pnpm --filter @vue-fulgor/ui typecheck` (also `lint`, `build`, `test`; the other packages are `@vue-fulgor/admin-core` and `@vue-fulgor/starter`).
 - One file: `pnpm exec eslint path/to/File.vue`.
-- There are no tests or stories. Vitest and Storybook packages are installed, but nothing is configured and there is no `test` script.
+- Unit tests use Vitest with jsdom in `packages/ui` and `packages/admin-core`, as `*.test.ts` files next to the source. One file: `pnpm --filter @vue-fulgor/ui exec vitest run src/path/File.test.ts`. The starter has no tests.
+- There are no stories: Storybook is installed but not configured.
 
 ## Architecture
 

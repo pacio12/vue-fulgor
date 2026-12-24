@@ -12,6 +12,7 @@ import {
   alerts,
   devices,
   energySeries,
+  energyTotalLabel,
   metrics,
   periodOptions,
   siteOptions,
@@ -142,7 +143,7 @@ function badgeVariant(
               Total consumption
             </span>
 
-            <strong>12,842 kWh</strong>
+            <strong>{{ energyTotalLabel }}</strong>
           </div>
 
           <UiBadge variant="success">
