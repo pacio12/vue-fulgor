@@ -28,6 +28,21 @@ Configure Tailwind CSS 4 in the consuming app, install Pinia with
 `app.use(createPinia())`, and register the admin plugin returned by
 `createAdminCore()` with `app.use(admin)`.
 
+### Layout and sidebar
+
+Set these `meta` fields on a route to control where it appears:
+
+| Field | Effect |
+| --- | --- |
+| `sidebar: false` | Leaves the route out of the sidebar and breadcrumb menus. The page stays reachable; give it a `meta.breadcrumb` if it sits under a listed route. |
+| `masterLayout: false` | On a top-level route, renders the page outside `masterLayout`, for example a login page. Omit it to render inside the layout. |
+
+Routes whose path contains a parameter, such as `users/:id/edit`, are never
+listed in the sidebar. The two fields are independent: set both to hide a
+standalone page from the sidebar. `AdminLayout` applies the saved theme and
+mounts the toast and confirm hosts, so a standalone page that needs them must
+call `useUiStore().initTheme()` and mount the hosts itself.
+
 ### Routes and breadcrumbs
 
 Route paths and `homePath` are normalized for breadcrumb matching, so leading
