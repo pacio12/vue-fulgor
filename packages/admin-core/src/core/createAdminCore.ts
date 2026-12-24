@@ -26,28 +26,44 @@ export type AdminCoreOptions = Omit<RouterOptions, "routes"> &
 
 export type AdminCoreInstance = AdminCoreContext & Plugin;
 
+const withLeadingSlash = (path: string) => path.startsWith("/") ? path : `/${path}`;
+
+/** Top-level router records need a leading slash; layout children do not. */
+function toTopLevelRoute(route: RouteRecordRaw): RouteRecordRaw {
+  const { path, alias } = route;
+  return {
+    ...route,
+    path: withLeadingSlash(path),
+    ...(alias !== undefined && {
+      alias: typeof alias === "string" ? withLeadingSlash(alias) : alias.map(withLeadingSlash),
+    }),
+  };
+}
+
 export function createAdminCore(options: AdminCoreOptions): AdminCoreInstance {
   const {
     routes: inputRoutes,
     ...routerOptions
   } = options;
 
-  let tempRoutes = [...inputRoutes];
-  tempRoutes = tempRoutes.filter(r => !r.meta?.masterLayout);
-  const normalized = normalizeRoutes(tempRoutes);
-  const layoutChildren: RouteRecordRaw[] = tempRoutes;
-  let routes = layoutChildren;
+  const normalized = normalizeRoutes([...inputRoutes]);
+  let routes: RouteRecordRaw[];
 
   if (options.masterLayout) {
-    const routerRoutes: RouteRecordRaw[] = [
+    // Routes render inside the master layout unless they opt out explicitly.
+    const isStandalone = (r: RouteRecordRaw) => r.meta?.masterLayout === false;
+    routes = [
+      // First, so that a standalone page at "/" wins over the layout redirect.
+      ...inputRoutes.filter(isStandalone).map(toTopLevelRoute),
       {
         path: "/",
         redirect: options.homePath,
         component: options.masterLayout,
-        children: layoutChildren,
+        children: inputRoutes.filter((r) => !isStandalone(r)),
       },
     ];
-    routes = routerRoutes;
+  } else {
+    routes = inputRoutes.map(toTopLevelRoute);
   }
   if (options.includeNotFoundRoute) {
     routes.push({

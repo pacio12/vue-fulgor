@@ -65,8 +65,11 @@ The guide is written in Markdown and is not tied to a specific AI provider. An a
 git clone https://github.com/pacio12/vue-fulgor.git
 cd vue-fulgor
 pnpm install
+pnpm build:libs
 pnpm dev
 ```
+
+`pnpm build:libs` generates the package stylesheets that the starter imports. Run it before the first `pnpm dev`.
 
 Open the local URL printed by Vite, usually [http://localhost:5173](http://localhost:5173).
 
