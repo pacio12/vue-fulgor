@@ -124,10 +124,10 @@ with these `meta` fields:
 
 | Field | Effect |
 | --- | --- |
-| `title` | Label in the sidebar and breadcrumbs, and title of the document. Without it the route name is used as label. |
+| `title` | Label in the sidebar and breadcrumbs, and title of the document. Without it the route name is used as label. Pass a ref or a getter to follow a change of language. |
 | `icon` | An icon name of `@vue-fulgor/ui`, its props (`{ name, size?, strokeWidth? }`), or any component. |
-| `section` | Heading of the sidebar for a top-level route. Routes that name the same one are listed together. |
-| `sidebar: false` | Leaves the route and its children out of the sidebar and breadcrumb menus. The page stays reachable; give it a `breadcrumb` if it sits under a listed route. |
+| `section` | Heading of the sidebar for a top-level route. Routes that name the same one are listed together. Accepts a ref or a getter, like `title`. |
+| `sidebar: false` | Leaves the route and its children out of the sidebar and breadcrumb menus. Pass a ref or a getter to [change it later](#entries-that-depend-on-the-user). The page stays reachable; give it a `breadcrumb` if it sits under a listed route. |
 | `masterLayout: false` | Renders a top-level route outside `masterLayout`, for example a login page. |
 | `breadcrumb` | Segments added after those of the sidebar tree. |
 
@@ -150,6 +150,41 @@ a link: to list a page at its own path, add a child with an empty path.
 }
 ```
 
+### Entries that depend on the user
+
+With a ref or a getter in `sidebar`, an entry appears and disappears while the application
+runs. A group left without entries goes away too, unless it has a `component`. An empty
+answer, such as the role of a user still loading, hides the entry.
+
+Hiding an entry does not protect its page: add a guard to the router, before mounting the
+application, and check the permissions on the server.
+
+```ts
+const isAdmin = computed(() => session.user?.role === 'admin')
+
+const admin = createAdminCore({
+  // ...
+  routes: [
+    {
+      path: 'audit',
+      name: 'audit',
+      component: () => import('./pages/AuditPage.vue'),
+      meta: { title: () => t('audit'), icon: 'fileText', sidebar: isAdmin },
+    },
+  ],
+})
+
+admin.router.beforeEach((to) => {
+  if (to.name === 'audit' && !isAdmin.value) return '/home'
+})
+```
+
+Here `session` is the reactive state of your application and `t` the function of your
+translation library. A Pinia store can be read inside a getter, which first runs after
+Pinia is installed: `sidebar: () => useSessionStore().isAdmin`.
+
+`useAdminCore().routes` is the resulting tree, as a computed ref.
+
 ### Breadcrumbs
 
 They start from the home page and follow the sidebar tree. Use `meta.breadcrumb` for the
@@ -167,7 +202,8 @@ import { crudLabel } from '@vue-fulgor/admin-core'
 ```
 
 It accepts label strings or `ExtraBreadcrumb` objects, with a `label` and an optional
-`path`, static or computed from the route. Omit `path` for the current page. A page that
+`path`, static or computed from the route: with a function, a `label` also follows a change
+of language. Omit `path` for the current page. A page that
 is not listed and has no `breadcrumb` ends with its `title`.
 
 ## Theme and sidebar state

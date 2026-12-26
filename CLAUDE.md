@@ -42,6 +42,7 @@ Anything a consumer needs must be exported from the package's `src/index.ts`. Ne
 Behaviors to know when adding routes:
 
 - Routes with a `component` appear in the sidebar, labelled by `meta.title` with `meta.icon`, unless they set `meta.sidebar: false` or have a parameter in their path. Excluded routes, and their children, are also absent from the breadcrumb tree.
+- `meta.title`, `meta.section` and `meta.sidebar` can be refs or getters: read them with `toValue()`, inside something reactive. The tree is a computed ref, rebuilt when they change, so its entries are new objects: use `AdminRoute.id` as key, not the position.
 - A route with listed children is a group, at any depth: it opens them and is not a link itself. It can do without a `component`. To list the page at its own path, give it a child with an empty path.
 - Paths are joined as the router does, and `AdminRoute.path` is always the full one. `findTrail()` (`src/router/index.ts`) gives the entries that lead to the current page: a page out of the tree belongs to its closest ancestor in it. The active entry and the breadcrumbs both use it.
 - `meta.section` is the sidebar heading of a top-level route; routes naming the same one are listed together.

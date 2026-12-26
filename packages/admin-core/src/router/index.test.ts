@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { computed, ref } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 import { findTrail, normalizeRoutes } from './index'
 
@@ -67,6 +68,31 @@ describe('normalizeRoutes', () => {
     ])
 
     expect(users).toMatchObject({ path: '/users', children: undefined })
+  })
+
+  it('follows the refs and getters of the routes, and keeps the ids', () => {
+    const isAdmin = ref(false)
+    const title = ref('Users')
+    const tree = computed(() =>
+      normalizeRoutes([
+        { path: 'audit', component, meta: { title: 'Audit', sidebar: () => isAdmin.value } },
+        { path: 'users', component, meta: { title, section: () => `${title.value}!` } },
+        { path: 'admin', children: [{ path: 'logs', component, meta: { title: 'Logs', sidebar: isAdmin } }] },
+      ]),
+    )
+    expect(tree.value).toMatchObject([{ label: 'Users', section: 'Users!' }])
+    const { id } = tree.value[0]!
+
+    isAdmin.value = true
+    title.value = 'Utenti'
+    expect(labels(tree.value)).toEqual(['Audit', 'Utenti', ''])
+    expect(tree.value[1]).toMatchObject({ id, section: 'Utenti!' })
+  })
+
+  it('hides an entry whose condition has no answer yet', () => {
+    const user: { isAdmin?: boolean } = {}
+    const sidebar = () => user.isAdmin as boolean
+    expect(normalizeRoutes([{ path: 'audit', component, meta: { sidebar } }])).toEqual([])
   })
 })
 

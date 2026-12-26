@@ -73,6 +73,59 @@ describe('sidebar', () => {
     expect(button('Settings')!.getAttribute('aria-expanded')).toBe('true')
   })
 
+  it('shows and hides entries while the application runs', async () => {
+    const isAdmin = ref(false)
+    const page = { render: () => h('h1', 'Page') }
+    const group = (path: string) => ({
+      path,
+      meta: { title: path },
+      children: [{ path: 'list', component: page, meta: { title: `${path} list` } }],
+    })
+    const audit = group('audit')
+    await mountAdmin('/home', {
+      routes: [
+        { path: 'home', component: page, meta: { title: 'Home' } },
+        { ...audit, meta: { ...audit.meta, sidebar: () => isAdmin.value } },
+        group('orders'),
+        group('stock'),
+      ],
+    })
+    expect(button('audit')).toBeUndefined()
+    await click(button('orders'))
+
+    isAdmin.value = true
+    await settle()
+    // The groups the user opened are still the same ones.
+    const expanded = ['audit', 'orders', 'stock'].map((name) => button(name)!.getAttribute('aria-expanded'))
+    expect(expanded).toEqual(['false', 'true', 'false'])
+
+    isAdmin.value = false
+    await settle()
+    expect(button('audit')).toBeUndefined()
+    expect(button('orders')!.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('follows the language of titles and sections, without closing the groups', async () => {
+    const italian = ref(false)
+    const page = { render: () => h('h1', 'Page') }
+    await mountAdmin('/home', {
+      routes: [
+        { path: 'home', component: page, meta: { title: 'Home' } },
+        {
+          path: 'settings',
+          meta: { title: () => (italian.value ? 'Impostazioni' : 'Settings'), section: () => (italian.value ? 'Sistema' : 'System') },
+          children: [{ path: 'team', component: page, meta: { title: 'Team' } }],
+        },
+      ],
+    })
+    await click(button('Settings'))
+
+    italian.value = true
+    await settle()
+    expect(texts('aside .app-nav__heading')).toEqual(['Sistema'])
+    expect(button('Impostazioni')!.getAttribute('aria-expanded')).toBe('true')
+  })
+
   it('accepts names, props and components as icons', async () => {
     const Custom = { name: 'house', render: () => h('svg', { class: 'custom' }) }
     await mountAdmin('/home', {
