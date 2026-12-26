@@ -1,4 +1,3 @@
-// packages/ui/src/components/data-table/useDataTable.ts
 import { computed, ref, watch, type Ref } from 'vue'
 import {
     FlexRender,
@@ -7,14 +6,16 @@ import {
     getPaginationRowModel,
     getSortedRowModel,
     useVueTable,
+    type ColumnFiltersState,
     type PaginationState,
     type RowSelectionState,
     type SortingState,
     type VisibilityState,
 } from '@tanstack/vue-table'
+import { withColumnFilters } from '../components/data-table/columnFilters'
 import type { DataTableColumn } from '../components/data-table/types'
 
-export interface UseDataTableOptions<T extends Record<string, unknown>> {
+export interface UseDataTableOptions<T extends object> {
     data: Ref<T[]>
     columns: Ref<DataTableColumn<T>[]>
     total?: Ref<number>
@@ -27,11 +28,12 @@ export interface UseDataTableOptions<T extends Record<string, unknown>> {
     enableRowSelection?: boolean
 }
 
-export function useDataTable<T extends Record<string, unknown>>(
+export function useDataTable<T extends object>(
     options: UseDataTableOptions<T>
 ) {
     const sorting = ref<SortingState>(options.initialSorting ?? [])
     const globalFilter = ref(options.initialSearch ?? '')
+    const columnFilters = ref<ColumnFiltersState>([])
     const rowSelection = ref<RowSelectionState>({})
     const columnVisibility = ref<VisibilityState>(
         options.initialColumnVisibility ?? {}
@@ -45,35 +47,38 @@ export function useDataTable<T extends Record<string, unknown>>(
     const serverSide = computed(() => options.serverSide?.value ?? false)
     const totalRows = computed(() => options.total?.value ?? options.data.value.length)
 
-    // const tanstackColumns = computed<ColumnDef<T>[]>(() =>
-    //     options.columns.value.map((column) => ({
-    //         id: column.id,
-    //         accessorKey: column.accessorKey as string | undefined,
-    //         header: column.header,
-    //         enableSorting: column.sortable ?? false,
-    //         enableHiding: true,
-    //         meta: {
-    //             align: column.align ?? 'left',
-    //             width: column.width,
-    //         },
-    //     }))
-    // )
+    const columns = computed(() => withColumnFilters(options.columns.value))
+
+    // TanStack Table only notices a new array: the copy also follows `push` and `splice`.
+    const rows = computed(() => [...options.data.value])
 
     const table = useVueTable({
         get data() {
-            return options.data.value
+            return rows.value
         },
         get columns() {
-            return options.columns.value//tanstackColumns.value
+            return columns.value
         },
-        get state() {
-            return {
-                sorting: sorting.value,
-                globalFilter: globalFilter.value,
-                pagination: pagination.value,
-                rowSelection: rowSelection.value,
-                columnVisibility: columnVisibility.value,
-            }
+        // One getter each, so that a computed that reads the table follows its state.
+        state: {
+            get sorting() {
+                return sorting.value
+            },
+            get globalFilter() {
+                return globalFilter.value
+            },
+            get columnFilters() {
+                return columnFilters.value
+            },
+            get pagination() {
+                return pagination.value
+            },
+            get rowSelection() {
+                return rowSelection.value
+            },
+            get columnVisibility() {
+                return columnVisibility.value
+            },
         },
         get manualSorting() {
             return serverSide.value
@@ -92,7 +97,8 @@ export function useDataTable<T extends Record<string, unknown>>(
         },
         enableRowSelection: options.enableRowSelection ?? false,
         autoResetPageIndex: false,
-        // autoResetRowSelection: false,
+        // By default a column is searched only if it has a value in the first row.
+        getColumnCanGlobalFilter: () => true,
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
         getFilteredRowModel: getFilteredRowModel(),
@@ -104,6 +110,10 @@ export function useDataTable<T extends Record<string, unknown>>(
         onGlobalFilterChange: (updater) => {
             globalFilter.value =
                 typeof updater === 'function' ? updater(globalFilter.value) : updater
+        },
+        onColumnFiltersChange: (updater) => {
+            columnFilters.value =
+                typeof updater === 'function' ? updater(columnFilters.value) : updater
         },
         onPaginationChange: (updater) => {
             pagination.value =
@@ -120,7 +130,7 @@ export function useDataTable<T extends Record<string, unknown>>(
                     : updater
         },
         getRowId: (row, index) => {
-            const value = row[rowIdKey.value]
+            const value = (row as Record<string, unknown>)[rowIdKey.value]
             return value != null ? String(value) : String(index)
         },
     })
@@ -135,10 +145,7 @@ export function useDataTable<T extends Record<string, unknown>>(
 
     const selectedCount = computed(() => selectedRows.value.length)
 
-    const pageCount = computed(() => {
-        if (!pagination.value.pageSize) return 0
-        return Math.ceil(totalRows.value / pagination.value.pageSize)
-    })
+    const pageCount = computed(() => table.getPageCount())
 
     const canPreviousPage = computed(() => pagination.value.pageIndex > 0)
     const canNextPage = computed(() => pagination.value.pageIndex + 1 < pageCount.value)
@@ -189,7 +196,7 @@ export function useDataTable<T extends Record<string, unknown>>(
     }
 
     watch(
-        () => [globalFilter.value, sorting.value],
+        () => [globalFilter.value, columnFilters.value, sorting.value],
         () => {
             pagination.value = {
                 ...pagination.value,
@@ -205,6 +212,7 @@ export function useDataTable<T extends Record<string, unknown>>(
 
         sorting,
         globalFilter,
+        columnFilters,
         pagination,
         rowSelection,
         columnVisibility,

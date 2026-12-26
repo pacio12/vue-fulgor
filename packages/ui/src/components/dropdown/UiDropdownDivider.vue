@@ -6,8 +6,8 @@
 @layer components {
   .ui-dropdown-divider {
     height: 1px;
-    margin: var(--space-1) 0;
-    background: var(--color-border);
+    margin: 0.25rem 0;
+    background: var(--vf-color-border);
   }
 }
 </style>

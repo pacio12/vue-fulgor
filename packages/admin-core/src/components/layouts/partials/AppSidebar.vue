@@ -1,6 +1,6 @@
 <template>
   <aside
-      class="fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 flex h-screen flex-col bg-[var(--color-surface)] border-r border-[var(--color-border)] transition-all duration-300 lg:z-auto"
+      class="fixed lg:sticky lg:top-0 inset-y-0 left-0 z-vf-drawer flex h-screen flex-col bg-[var(--color-surface)] border-r border-[var(--color-border)] transition-all duration-300 lg:z-auto"
       :class="[
         ui.mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
         ui.sidebarCollapsed ? 'w-[68px]' : 'w-[240px]'

@@ -2,10 +2,8 @@ import type { IconName } from '@vue-fulgor/ui'
 
 type BadgeVariant =
   | 'primary'
-  | 'secondary'
   | 'success'
   | 'warning'
-  | 'error'
   | 'info'
   | 'neutral'
   | 'danger'

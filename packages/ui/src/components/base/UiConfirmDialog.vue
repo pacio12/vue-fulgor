@@ -1,23 +1,30 @@
 <script setup lang="ts">
-import UiModal from './UiModal.vue'
 import UiButton from './UiButton.vue'
-import UiIcon from './UiIcon.vue'
+import UiDialogIcon from './UiDialogIcon.vue'
+import UiModal, { type ModalLabels } from './UiModal.vue'
 
-withDefaults(defineProps<{
-  modelValue: boolean
-  title: string
-  message?: string
-  confirmText?: string
-  cancelText?: string
-  variant?: 'default' | 'danger'
-  loading?: boolean
-}>(), {
-  message: '',
-  confirmText: 'Confirm',
-  cancelText: 'Cancel',
-  variant: 'default',
-  loading: false,
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue: boolean
+    title: string
+    message?: string
+    confirmText?: string
+    cancelText?: string
+    variant?: 'default' | 'danger'
+    /** While true the dialog cannot be closed. */
+    loading?: boolean
+    closeOnBackdrop?: boolean
+    closeOnEsc?: boolean
+    labels?: Partial<ModalLabels>
+  }>(),
+  {
+    confirmText: 'Confirm',
+    cancelText: 'Cancel',
+    variant: 'default',
+    closeOnBackdrop: true,
+    closeOnEsc: true,
+  },
+)
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: boolean): void
@@ -25,89 +32,52 @@ const emit = defineEmits<{
   (e: 'cancel'): void
 }>()
 
-function close() {
+// The buttons can still be pressed while the dialog fades out: a double click must not
+// confirm twice.
+function confirm() {
+  if (props.modelValue) emit('confirm')
+}
+
+function cancel() {
+  if (!props.modelValue) return
   emit('update:modelValue', false)
-}
-
-function onCancel() {
   emit('cancel')
-  close()
-}
-
-function onConfirm() {
-  emit('confirm')
 }
 </script>
 
 <template>
   <UiModal
-      :model-value="modelValue"
-      :title="title"
-      :description="message"
-      size="sm"
-      initial-focus=".ui-confirm-dialog__cancel"
-      @update:modelValue="emit('update:modelValue', $event)"
-      @close="emit('cancel')"
+    :model-value="modelValue"
+    role="alertdialog"
+    :title="title"
+    :description="message"
+    size="sm"
+    initial-focus=".ui-confirm-dialog__cancel"
+    :close-on-backdrop="closeOnBackdrop && !loading"
+    :close-on-esc="closeOnEsc && !loading"
+    :labels="labels"
+    @close="!loading && cancel()"
   >
-    <div class="ui-confirm-dialog">
-      <div
-          class="ui-confirm-dialog__icon"
-          :class="`ui-confirm-dialog__icon--${variant}`"
-          aria-hidden="true"
-      >
-        <UiIcon
-            :name="variant === 'danger' ? 'triangleAlert' : 'circleAlert'"
-            :size="20"
-        />
-      </div>
-    </div>
+    <template #icon>
+      <UiDialogIcon :variant="variant === 'danger' ? 'danger' : 'primary'" />
+    </template>
 
     <template #footer>
       <UiButton
-          class="ui-confirm-dialog__cancel"
-          variant="ghost"
-          @click="onCancel"
+        class="ui-confirm-dialog__cancel"
+        variant="secondary"
+        :disabled="loading"
+        @click="cancel"
       >
         {{ cancelText }}
       </UiButton>
-
       <UiButton
-          :variant="variant === 'danger' ? 'danger' : 'primary'"
-          :loading="loading"
-          @click="onConfirm"
+        :variant="variant === 'danger' ? 'danger' : 'primary'"
+        :loading="loading"
+        @click="confirm"
       >
         {{ confirmText }}
       </UiButton>
     </template>
   </UiModal>
 </template>
-
-<style scoped>
-@layer components {
-  .ui-confirm-dialog {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-
-  .ui-confirm-dialog__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: var(--radius-full);
-    flex-shrink: 0;
-  }
-
-  .ui-confirm-dialog__icon--default {
-    background: color-mix(in oklch, var(--color-primary) 12%, transparent);
-    color: var(--color-primary);
-  }
-
-  .ui-confirm-dialog__icon--danger {
-    background: color-mix(in oklch, var(--color-error) 12%, transparent);
-    color: var(--color-error);
-  }
-}
-</style>

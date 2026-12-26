@@ -24,6 +24,7 @@ function simulateLoading() {
 const textValue = ref('')
 const passwordValue = ref('')
 const searchValue = ref('')
+const emailValue = ref('john@example.com')
 const textareaValue = ref('')
 const selectValue = ref<number | null>(null)
 const selectOptions = [
@@ -253,7 +254,7 @@ function onDropdownAction(label: string) {
                 <UiIcon name="search" :size="16" />
               </template>
             </UiInput>
-            <UiInput label="Email" type="email" value="john@example.com" error="This email is already in use" />
+            <UiInput label="Email" v-model="emailValue" type="email" error="This email is already in use" />
           </div>
           <UiSelect v-model="selectValue" label="Department" :options="selectOptions" :searchable="true"
             placeholder="Select a department…" />
@@ -390,7 +391,7 @@ function onDropdownAction(label: string) {
                   <UiIcon name="download" :size="15" /> Export
                 </UiDropdownItem>
                 <UiDropdownDivider />
-                <UiDropdownItem tone="danger" @select="onDropdownAction('Delete')">
+                <UiDropdownItem variant="danger" @select="onDropdownAction('Delete')">
                   <UiIcon name="trash" :size="15" /> Delete
                 </UiDropdownItem>
               </UiDropdownContent>

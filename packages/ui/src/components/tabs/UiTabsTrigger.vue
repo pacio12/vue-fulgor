@@ -1,169 +1,103 @@
 <script setup lang="ts">
-import { computed, inject, onMounted, ref, watch } from 'vue'
-import type { TabsContext } from './types'
+import { computed, inject, onBeforeUnmount, shallowReactive, watchEffect } from 'vue'
+import { panelId, tabId, tabsKey } from './types'
 
-interface UiTabsTriggerProps {
+const props = defineProps<{
   value: string
   disabled?: boolean
-}
+}>()
 
-const props = withDefaults(defineProps<UiTabsTriggerProps>(), {
-  disabled: false,
+const tabs = inject(tabsKey)
+if (!tabs) throw new Error('UiTabsTrigger must be used inside UiTabs')
+
+const tab = shallowReactive({ value: props.value, disabled: props.disabled })
+watchEffect(() => {
+  tab.value = props.value
+  tab.disabled = props.disabled
 })
-
-const tabs = inject<TabsContext>('tabs')!
-const triggerRef = ref<HTMLElement | null>(null)
+onBeforeUnmount(tabs.registerTab(tab))
 
 const isActive = computed(() => tabs.activeTab === props.value)
-
-function onKeydown(event: KeyboardEvent) {
-  const triggers = Array.from(
-    event.currentTarget instanceof HTMLElement
-      ? event.currentTarget
-          .closest('[role="tablist"]')
-          ?.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)') ?? []
-      : [],
-  )
-  const currentIndex = triggers.indexOf(event.currentTarget as HTMLButtonElement)
-  if (currentIndex < 0 || !triggers.length) return
-
-  let nextIndex: number | undefined
-  switch (event.key) {
-    case 'ArrowRight':
-      nextIndex = (currentIndex + 1) % triggers.length
-      break
-    case 'ArrowLeft':
-      nextIndex = (currentIndex - 1 + triggers.length) % triggers.length
-      break
-    case 'Home':
-      nextIndex = 0
-      break
-    case 'End':
-      nextIndex = triggers.length - 1
-      break
-    default:
-      return
-  }
-
-  event.preventDefault()
-  const nextTrigger = triggers[nextIndex]
-  nextTrigger?.focus()
-  const value = nextTrigger?.dataset.tabValue
-  if (value !== undefined) tabs.setActiveTab(value)
-}
-
-onMounted(() => {
-  tabs.registerTrigger(props.value, triggerRef.value)
-})
-
-watch(triggerRef, (el) => {
-  tabs.registerTrigger(props.value, el)
-})
 </script>
 
 <template>
   <button
-    ref="triggerRef"
+    :id="tabId(tabs, value)"
     type="button"
     role="tab"
-    :aria-selected="isActive"
-    :tabindex="isActive ? 0 : -1"
-    :aria-controls="`${tabs.id}-tabpanel-${value}`"
-    :id="`${tabs.id}-tab-${value}`"
-    :data-tab-value="value"
-    :disabled="disabled"
     class="ui-tabs-trigger"
     :class="[
       `ui-tabs-trigger--${tabs.variant}`,
       `ui-tabs-trigger--${tabs.size}`,
-      {
-        'ui-tabs-trigger--active': isActive,
-        'ui-tabs-trigger--disabled': disabled,
-      }
+      { 'ui-tabs-trigger--active': isActive },
     ]"
-    @click="!disabled && tabs.setActiveTab(value)"
-    @keydown="onKeydown"
+    :aria-selected="isActive"
+    :aria-controls="panelId(tabs, value)"
+    :tabindex="tabs.focusableTab === value ? 0 : -1"
+    :data-value="value"
+    :disabled="disabled"
+    @click="tabs.setActiveTab(value)"
   >
-    <span class="ui-tabs-trigger__inner">
-      <slot />
-    </span>
+    <slot />
   </button>
 </template>
 
 <style scoped>
 @layer components {
   .ui-tabs-trigger {
-    position: relative;
-    z-index: 1;
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    flex-shrink: 0;
+    gap: 0.5rem;
+    border-radius: var(--vf-radius-sm);
+    color: var(--vf-color-text-muted);
+    font-weight: var(--vf-font-weight-medium);
     white-space: nowrap;
-    font-weight: 500;
     cursor: pointer;
-    border: none;
-    background: none;
-    color: var(--color-text-muted);
     transition:
-      color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .ui-tabs-trigger__inner {
-    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .ui-tabs-trigger:hover:not(.ui-tabs-trigger--disabled) .ui-tabs-trigger__inner {
-    transform: translateY(-1px);
-  }
-
-  .ui-tabs-trigger:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-    border-radius: var(--radius-sm);
-  }
-
-  .ui-tabs-trigger--disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    pointer-events: none;
+      background-color var(--vf-duration-fast) var(--vf-ease),
+      box-shadow var(--vf-duration-fast) var(--vf-ease),
+      color var(--vf-duration-fast) var(--vf-ease);
   }
 
   .ui-tabs-trigger--sm {
-    font-size: var(--text-xs);
-    padding: var(--space-1) var(--space-3);
+    min-height: var(--vf-control-height-sm);
+    padding-inline: 0.625rem;
+    font-size: var(--vf-text-sm);
   }
 
   .ui-tabs-trigger--md {
-    font-size: var(--text-sm);
-    padding: var(--space-2) var(--space-4);
+    min-height: var(--vf-control-height-md);
+    padding-inline: 0.875rem;
+    font-size: var(--vf-text-md);
   }
 
-  .ui-tabs-trigger--line {
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    padding-bottom: calc(var(--space-2) + 2px);
+  .ui-tabs-trigger:hover:not(:disabled) { color: var(--vf-color-text); }
+
+  /* Inside, because the list clips what goes out of it */
+  .ui-tabs-trigger:focus-visible {
+    outline: var(--vf-focus-width) solid var(--vf-color-focus);
+    outline-offset: calc(-1 * var(--vf-focus-width));
   }
 
-  .ui-tabs-trigger--line:hover:not(.ui-tabs-trigger--disabled) {
-    color: var(--color-text);
-  }
+  .ui-tabs-trigger:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  .ui-tabs-trigger--line.ui-tabs-trigger--active {
-    color: var(--color-primary);
-  }
+  .ui-tabs-trigger--line { border-radius: var(--vf-radius-sm) var(--vf-radius-sm) 0 0; }
 
-  .ui-tabs-trigger--pills {
-    border-radius: var(--radius-md);
-  }
-
-  .ui-tabs-trigger--pills:hover:not(.ui-tabs-trigger--disabled) {
-    color: var(--color-text);
+  .ui-tabs-trigger--line.ui-tabs-trigger--active,
+  .ui-tabs-trigger--line.ui-tabs-trigger--active:hover {
+    box-shadow: inset 0 -2px var(--vf-color-primary);
+    color: var(--vf-color-primary-text);
   }
 
   .ui-tabs-trigger--pills.ui-tabs-trigger--active {
-    color: var(--color-text);
+    background: var(--vf-color-surface);
+    box-shadow: 0 0 0 1px var(--vf-color-border);
+    color: var(--vf-color-text);
+  }
+
+  @media (forced-colors: active) {
+    .ui-tabs-trigger--active { text-decoration: underline; }
   }
 }
 </style>

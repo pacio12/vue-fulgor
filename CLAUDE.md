@@ -52,14 +52,20 @@ Behaviors to know when adding routes:
 ### Styling and theming
 
 - Components use Tailwind 4 utilities together with CSS variables. Tokens are in `packages/ui/src/assets/tokens.css`, all prefixed with `--vf-`: a new color needs light and dark values, an entry in `tailwind-theme.css`, and its pairs in `tokens.test.ts`, which checks contrast.
-- `tokens.legacy.css` holds the old unprefixed names until every component is migrated; the starter overrides many of them in `apps/starter/src/assets/theme.css`. Do not use them in new code.
+- `tokens.legacy.css` holds the old unprefixed names for admin-core and the starter, which are not migrated yet (`variables.test.ts` keeps them out of `packages/ui`); the starter overrides many of them in `apps/starter/src/assets/theme.css`. Do not use them in new code.
 - Styles are layered as `properties, theme, base, components, utilities`. Every `<style>` block of the libraries is wrapped in `@layer components` (checked by `layers.test.ts`), so a utility on the same element always wins, including over a modifier class. `layers.css` must stay the first import of each `src/index.ts`: it fixes the layer order.
 - Dark mode is the `data-theme` attribute on `<html>`, set by `useUiStore` (light, dark or system, persisted in `localStorage`). Tailwind's `dark:` variant is not wired to it; use tokens or `[data-theme="dark"]` selectors.
 - Each package's `tailwind.css` declares `@source "./src"` so consumers generate the utilities used in library components. admin-core's file imports ui's.
 
+### Fields and overlays
+
+- Form controls share `useField` (ids, messages, where attributes go), `UiFieldMessage` and the classes in `assets/field.css`. Checkbox, radio and switch also share `UiChoice`.
+- Everything that opens above the page uses `useOverlay` (order, Escape, scroll lock, focus) and, when anchored to a button, `useFloatingPanel`. Bind the returned `zIndex`; do not write z-index values, use the `--vf-z-*` tokens.
+- Template refs of an overlay are empty while its leave transition runs, and tests stub transitions by default: test focus with `stubs: { transition: false }` too.
+
 ### Data tables
 
-`UiDataTable` composes the toolbar, `UiBaseTable` and pagination around a TanStack Table instance. Column `meta` typings (`filterable`, `filterType`, `align`, ...) are module augmentation in `packages/ui/src/components/data-table/tanstack-table.d.ts`.
+`UiDataTable` composes the toolbar, `UiBaseTable` and pagination around a TanStack Table instance. Column `meta` typings (`filterable`, `filterType`, `align`, ...) are a module augmentation in `types.ts`, not in a `.d.ts` file, which would not reach the published types. `UiTable` is the light alternative with cell slots; both share `assets/table.css`.
 
 ## Conventions
 

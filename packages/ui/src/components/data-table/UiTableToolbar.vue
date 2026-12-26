@@ -1,73 +1,49 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import UiInput from '../form/UiInput.vue'
 import UiButton from '../base/UiButton.vue'
 import UiIcon from '../base/UiIcon.vue'
+import UiInput from '../form/UiInput.vue'
+import type { DataTableLabels } from './types'
 
-interface TableToolbarProps {
-  search?: string
+defineProps<{
+  search: string
   searchPlaceholder?: string
-  selectedCount?: number
-  hasActiveFilters?: boolean
-}
-
-const props = withDefaults(defineProps<TableToolbarProps>(), {
-  search: '',
-  searchPlaceholder: 'Search...',
-  selectedCount: 0,
-  hasActiveFilters: false,
-})
+  selectedCount: number
+  hasActiveFilters: boolean
+  labels: DataTableLabels
+}>()
 
 const emit = defineEmits<{
   (e: 'update:search', value: string): void
   (e: 'reset'): void
 }>()
-
-const showBulkActions = computed(() => props.selectedCount > 0)
-
-function onSearchInput(value: string | number | undefined) {
-  emit('update:search', value == null ? '' : String(value))
-}
 </script>
 
 <template>
   <div class="ui-table-toolbar">
-    <div class="ui-table-toolbar__left">
-      <div class="ui-table-toolbar__search">
-        <UiInput
-            :model-value="search"
-            :placeholder="searchPlaceholder"
-            @update:modelValue="onSearchInput"
-        >
-          <template #leading>
-            <UiIcon name="search" :size="16" />
-          </template>
-        </UiInput>
-      </div>
-
-      <UiButton
-          v-if="hasActiveFilters"
-          variant="ghost"
-          size="sm"
-          @click="$emit('reset')"
+    <div class="ui-table-toolbar__group ui-table-toolbar__group--search">
+      <UiInput
+        class="ui-table-toolbar__search"
+        type="search"
+        :model-value="search"
+        :placeholder="searchPlaceholder ?? labels.search"
+        :aria-label="searchPlaceholder ?? labels.search"
+        @update:model-value="emit('update:search', String($event ?? ''))"
       >
-        <UiIcon name="x" :size="16" />
-        <span>Reset</span>
+        <template #prefix>
+          <UiIcon name="search" :size="16" />
+        </template>
+      </UiInput>
+
+      <UiButton v-if="hasActiveFilters" variant="ghost" icon="x" @click="emit('reset')">
+        {{ labels.reset }}
       </UiButton>
     </div>
 
-    <div class="ui-table-toolbar__right">
-      <div
-          v-if="showBulkActions"
-          class="ui-table-toolbar__bulk"
-      >
-        <span class="ui-table-toolbar__selected">
-          {{ selectedCount }} selected
-        </span>
-
+    <div v-if="selectedCount || $slots.actions" class="ui-table-toolbar__group">
+      <template v-if="selectedCount">
+        <span class="ui-table-toolbar__selected" role="status">{{ labels.selected(selectedCount) }}</span>
         <slot name="bulk-actions" />
-      </div>
-
+      </template>
       <slot name="actions" />
     </div>
   </div>
@@ -77,59 +53,34 @@ function onSearchInput(value: string | number | undefined) {
 @layer components {
   .ui-table-toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
-    padding: var(--space-4) var(--space-5);
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-surface);
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--vf-color-border);
   }
 
-  .ui-table-toolbar__left,
-  .ui-table-toolbar__right {
+  .ui-table-toolbar__group {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3);
+    gap: 0.75rem;
     min-width: 0;
   }
 
-  .ui-table-toolbar__left {
-    flex: 1;
-  }
+  .ui-table-toolbar__group--search { flex: 1 1 18rem; }
 
-  .ui-table-toolbar__search {
-    width: min(100%, 22rem);
-  }
-
-  .ui-table-toolbar__bulk {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: 0 var(--space-2);
-  }
+  .ui-table-toolbar .ui-table-toolbar__search { flex: 0 1 20rem; }
 
   .ui-table-toolbar__selected {
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-text-sm);
     white-space: nowrap;
   }
 
-  @media (max-width: 768px) {
-    .ui-table-toolbar {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .ui-table-toolbar__left,
-    .ui-table-toolbar__right {
-      width: 100%;
-      justify-content: space-between;
-      flex-wrap: wrap;
-    }
-
-    .ui-table-toolbar__search {
-      width: 100%;
-    }
+  @media (max-width: 40rem) {
+    .ui-table-toolbar .ui-table-toolbar__search { flex: 1 1 12rem; }
   }
 }
 </style>

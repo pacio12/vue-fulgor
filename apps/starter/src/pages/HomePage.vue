@@ -82,12 +82,14 @@ function badgeVariant(
       <div class="dashboard__actions">
         <UiSelect
           v-model="selectedSite"
+          aria-label="Site"
           :options="siteOptions"
           placeholder="Select a site"
         />
 
         <UiSelect
           v-model="selectedPeriod"
+          aria-label="Period"
           :options="periodOptions"
           placeholder="Period"
         />
@@ -287,7 +289,7 @@ function badgeVariant(
 
         <UiButton
           variant="ghost"
-          size="block"
+          block
         >
           View all alerts
         </UiButton>
@@ -471,10 +473,6 @@ function badgeVariant(
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-4);
-}
-
-.metric-card :deep(.ui-card__header) {
-  display: none;
 }
 
 .metric-card__header,

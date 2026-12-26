@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="TData extends Record<string, unknown>">
+<script setup lang="ts" generic="TData extends object">
 import { computed, ref, watch } from 'vue'
 import {
   getCoreRowModel,
@@ -15,23 +15,16 @@ import {
 import UiBaseTable from './UiBaseTable.vue'
 import TablePagination from './UiTablePagination.vue'
 import TableToolbar from './UiTableToolbar.vue'
-import type { DataTableProps } from './types'
+import { withColumnFilters } from './columnFilters'
+import { defaultLabels, type DataTableProps } from './types'
 
 const props = withDefaults(defineProps<DataTableProps<TData>>(), {
-  rowKey: undefined,
-  loading: false,
-  selectable: false,
-  searchPlaceholder: 'Search...',
   pageSizeOptions: () => [10, 25, 50, 100],
   initialPageSize: 10,
   emptyTitle: 'No data available',
   emptyText: 'There are no items to display in this table.',
-  manual: false,
-  rowCount: undefined,
-  pageCount: undefined,
   search: '',
   sorting: () => [],
-  pagination: undefined,
   stickyHeader: true,
   selectPageOnly: true,
 })
@@ -44,6 +37,8 @@ const emit = defineEmits<{
   (e: 'update:filter', filterState: ColumnFiltersState): void
   (e: 'refresh'): void
 }>()
+
+const texts = computed(() => ({ ...defaultLabels, ...props.labels }))
 
 const localSearch = ref(props.search ?? '')
 const localSorting = ref<SortingState>(props.sorting ?? [])
@@ -84,26 +79,50 @@ watch(
 const rowKey = props.rowKey ?? 'id'
 
 function getRowId(row: TData, index: number): string {
-  const value = typeof rowKey === 'function' ? rowKey(row) : row[rowKey]
+  const value = typeof rowKey === 'function' ? rowKey(row) : (row as Record<string, unknown>)[rowKey]
   // The selection is a plain object keyed by id. The prefixes keep ids from matching
   // its built-in members, such as "constructor", and positions from matching ids.
   return value === undefined || value === null ? `index:${index}` : `key:${String(value)}`
 }
 
+// TanStack Table only notices a new array: the copy also follows `push` and `splice`.
+const rows = computed(() => [...props.data])
+const columns = computed(() => withColumnFilters(props.columns))
+
 const table = useVueTable<TData>({
   getRowId: (row, index) => getRowId(row, index),
 
   get data() {
-    return props.data
+    return rows.value
   },
   get columns() {
-    return props.columns
+    return columns.value
   },
 
-  // Keep rowCount reactive through a getter.
+  // By default every column is 150px wide: leave the unset ones to the browser.
+  defaultColumn: { size: undefined },
+
+  // By default a column is searched only if it has a value in the first row.
+  getColumnCanGlobalFilter: () => true,
+
+  // Getters keep the options reactive.
   get rowCount() {
-    if (!props.manual) return undefined
-    return props.rowCount
+    return props.manual ? props.rowCount : undefined
+  },
+  get pageCount() {
+    return props.manual ? props.pageCount : undefined
+  },
+  get enableRowSelection() {
+    return props.selectable
+  },
+  get manualPagination() {
+    return props.manual
+  },
+  get manualSorting() {
+    return props.manual
+  },
+  get manualFiltering() {
+    return props.manual
   },
 
   state: {
@@ -123,8 +142,6 @@ const table = useVueTable<TData>({
       return columnsFilter.value
     }
   },
-
-  enableRowSelection: props.selectable,
 
   onGlobalFilterChange: (updater) => {
     const nextValue =
@@ -192,9 +209,6 @@ const table = useVueTable<TData>({
     emitSelection()
   },
 
-  manualPagination: props.manual,
-  manualSorting: props.manual,
-  manualFiltering: props.manual,
   autoResetPageIndex: false,
 
   getCoreRowModel: getCoreRowModel(),
@@ -213,7 +227,7 @@ function emitSelection() {
 // Records that leave the data leave the selection too, so bulk actions never
 // reach rows the user cannot see. Data may be empty while loading: wait for it.
 watch(
-  () => [props.data, props.loading] as const,
+  () => [rows.value, props.loading] as const,
   ([data, loading]) => {
     if (loading) return
 
@@ -227,32 +241,38 @@ watch(
   }
 )
 
+watch(
+  () => props.selectable,
+  (selectable) => {
+    if (selectable || !Object.keys(rowSelection.value).length) return
+    rowSelection.value = {}
+    emitSelection()
+  }
+)
+
 const selectedCount = computed(() => table.getSelectedRowModel().rows.length)
 
 const hasActiveFilters = computed(() => {
   return localSearch.value.trim().length > 0 || localSorting.value.length > 0 || columnsFilter.value.length > 0
 })
 
-const totalRows = computed(() => {
-  if (props.manual) {
-    return props.rowCount ?? props.data.length
-  }
-
-  return table.getFilteredRowModel().rows.length
-})
+/** Undefined in manual mode when the parent does not provide it. */
+const totalRows = computed(() =>
+  props.manual ? props.rowCount : table.getFilteredRowModel().rows.length
+)
 
 // Go back to the last page with rows when the current one no longer exists.
 // Until rows arrive or loading ends the total is unknown, so the requested page is kept.
 let isTotalKnown = false
 
 watch(
-  () => [totalRows.value, props.loading, localPagination.value] as const,
+  () => [totalRows.value ?? props.data.length, props.loading, localPagination.value] as const,
   ([total, loading, pagination], previous) => {
     if (total > 0 || (previous?.[1] && !loading)) isTotalKnown = true
     if (loading || !isTotalKnown) return
 
     // In manual mode without a total, the number of pages is not known.
-    if (props.manual && props.rowCount === undefined) return
+    if (totalRows.value === undefined) return
 
     const lastPageIndex = Math.max(Math.ceil(total / pagination.pageSize) - 1, 0)
     if (pagination.pageIndex <= lastPageIndex) return
@@ -288,8 +308,15 @@ function refresh() {
 
 <template>
   <div class="ui-data-table">
-    <TableToolbar :search="localSearch" :search-placeholder="searchPlaceholder" :selected-count="selectedCount"
-      :has-active-filters="hasActiveFilters" @update:search="table.setGlobalFilter" @reset="resetFilters">
+    <TableToolbar
+      :search="localSearch"
+      :search-placeholder="searchPlaceholder"
+      :selected-count="selectedCount"
+      :has-active-filters="hasActiveFilters"
+      :labels="texts"
+      @update:search="table.setGlobalFilter"
+      @reset="resetFilters"
+    >
       <template v-if="$slots.actions" #actions>
         <slot name="actions" :refresh="refresh" />
       </template>
@@ -300,29 +327,43 @@ function refresh() {
       </template>
     </TableToolbar>
 
-    <UiBaseTable :table="table" :loading="loading" :selectable="selectable" :empty-title="emptyTitle"
-      :empty-text="emptyText" :sticky-header="stickyHeader" :select-page-only="selectPageOnly" />
+    <UiBaseTable
+      :table="table"
+      :loading="loading"
+      :selectable="selectable"
+      :empty-title="emptyTitle"
+      :empty-text="emptyText"
+      :max-height="maxHeight"
+      :sticky-header="stickyHeader"
+      :select-page-only="selectPageOnly"
+      :labels="texts"
+    />
 
-    <TablePagination :page-index="table.getState().pagination.pageIndex"
-      :page-size="table.getState().pagination.pageSize" :page-count="table.getPageCount()" :total-rows="totalRows"
-      :can-previous-page="table.getCanPreviousPage()" :can-next-page="table.getCanNextPage()"
-      :page-size-options="pageSizeOptions" @update:pageIndex="table.setPageIndex"
-      @update:pageSize="table.setPageSize" />
+    <TablePagination
+      :page-index="localPagination.pageIndex"
+      :page-size="localPagination.pageSize"
+      :page-count="table.getPageCount()"
+      :rows-in-page="table.getRowModel().rows.length"
+      :total-rows="totalRows"
+      :page-size-options="pageSizeOptions"
+      :labels="texts"
+      @update:page-index="table.setPageIndex"
+      @update:page-size="table.setPageSize"
+    />
   </div>
 </template>
 
 <style scoped>
 @layer components {
   .ui-data-table {
-    font-family: var(--vf-font-sans);
-    display: flex;
-    flex-direction: column;
     width: 100%;
     min-width: 0;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
     overflow: hidden;
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-lg);
+    background: var(--vf-color-surface);
+    color: var(--vf-color-text);
+    font-family: var(--vf-font-sans);
   }
 }
 </style>

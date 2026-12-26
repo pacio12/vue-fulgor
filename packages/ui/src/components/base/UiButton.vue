@@ -1,129 +1,138 @@
-<template>
-  <button
-      class="ui-btn"
-      :class="[`ui-btn--${variant}`, `ui-btn--${size}`, { 'ui-btn--loading': loading }]"
-      :disabled="disabled || loading"
-      v-bind="$attrs"
-  >
-    <span v-if="loading" class="ui-btn-spinner" aria-hidden="true"></span>
-    <UiIcon v-if="icon" :name="icon"></UiIcon>
-    <slot />
-  </button>
-</template>
-
 <script setup lang="ts">
-import type {IconName} from "../../icons";
-import UiIcon from "./UiIcon.vue";
+import type { IconName } from '../../icons'
+import UiIcon from './UiIcon.vue'
 
-type UiButtonProps = {
+interface UiButtonProps {
   variant?: 'primary' | 'secondary' | 'ghost' | 'success' | 'info' | 'warning' | 'danger'
-  size?: 'sm' | 'md' | 'lg' | 'block'
+  size?: 'sm' | 'md' | 'lg'
+  /** Takes the full width of the container. */
+  block?: boolean
   disabled?: boolean
   loading?: boolean
+  /** Without a label in the slot the button is square: pass `aria-label`. */
   icon?: IconName
 }
 
 withDefaults(defineProps<UiButtonProps>(), { variant: 'primary', size: 'md' })
 </script>
 
+<template>
+  <button
+    type="button"
+    class="ui-btn"
+    :class="[
+      `ui-btn--${variant}`,
+      `ui-btn--${size}`,
+      { 'ui-btn--block': block, 'ui-btn--icon-only': !$slots.default },
+    ]"
+    :disabled="disabled || loading"
+    :aria-busy="loading || undefined"
+  >
+    <span v-if="loading" class="ui-btn__spinner" aria-hidden="true" />
+    <UiIcon v-else-if="icon" :name="icon" :size="size === 'lg' ? 18 : 16" />
+    <slot />
+  </button>
+</template>
+
 <style scoped>
 @layer components {
   .ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: fit-content;
+    border: 1px solid transparent;
+    border-radius: var(--vf-radius-md);
     font-family: var(--vf-font-sans);
-    display: inline-flex; align-items: center; justify-content: center;
-    gap: 0.375rem; font-weight: 500; border-radius: var(--radius);
-    transition: background-color var(--transition-ui), box-shadow var(--transition-ui), opacity var(--transition-ui), border-color var(--transition-ui);
-    cursor: pointer; border: 1px solid transparent; width: fit-content;
-    letter-spacing: -0.01em; white-space: nowrap;
+    font-weight: var(--vf-font-weight-medium);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--vf-duration-fast) var(--vf-ease),
+      border-color var(--vf-duration-fast) var(--vf-ease),
+      color var(--vf-duration-fast) var(--vf-ease);
   }
-  .ui-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .ui-btn:active:not(:disabled) { opacity: 0.9; transform: translateY(0.5px); }
+
+  .ui-btn:focus-visible {
+    outline: var(--vf-focus-width) solid var(--vf-color-focus);
+    outline-offset: var(--vf-focus-offset);
+  }
+
+  .ui-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 
   /* Sizes */
-  .ui-btn--sm    { padding: 0.3rem 0.65rem;  font-size: var(--text-xs);   min-height: 2rem; }
-  .ui-btn--md    { padding: 0.45rem 0.875rem; font-size: var(--text-sm);  min-height: 2.25rem; }
-  .ui-btn--lg    { padding: 0.6rem 1.25rem;  font-size: var(--text-base); min-height: 2.75rem; }
-  .ui-btn--block { padding: 0.6rem 1.25rem;  font-size: var(--text-base); min-height: 2.75rem; width: 100%; }
-
-  /* Primary */
-  .ui-btn--primary {
-    background: var(--color-primary);
-    color: var(--color-primary-fg);
-    border-color: var(--color-primary);
-    box-shadow: 0 1px 2px color-mix(in oklch, var(--color-primary) 40%, transparent);
-  }
-  .ui-btn--primary:hover:not(:disabled) {
-    background: var(--color-primary-hover);
-    border-color: var(--color-primary-hover);
-    box-shadow: 0 2px 6px color-mix(in oklch, var(--color-primary) 35%, transparent);
+  .ui-btn--sm {
+    gap: 0.375rem;
+    min-height: var(--vf-control-height-sm);
+    padding-inline: 0.625rem;
+    font-size: var(--vf-text-sm);
   }
 
-  /* Secondary */
+  .ui-btn--md {
+    gap: 0.5rem;
+    min-height: var(--vf-control-height-md);
+    padding-inline: 0.875rem;
+    font-size: var(--vf-text-md);
+  }
+
+  .ui-btn--lg {
+    gap: 0.5rem;
+    min-height: var(--vf-control-height-lg);
+    padding-inline: 1.25rem;
+    font-size: var(--vf-text-lg);
+  }
+
+  .ui-btn--icon-only { padding-inline: 0; }
+  .ui-btn--icon-only.ui-btn--sm { width: var(--vf-control-height-sm); }
+  .ui-btn--icon-only.ui-btn--md { width: var(--vf-control-height-md); }
+  .ui-btn--icon-only.ui-btn--lg { width: var(--vf-control-height-lg); }
+
+  .ui-btn--block { width: 100%; }
+
+  /* Variants */
+  .ui-btn--primary { background: var(--vf-color-primary); color: var(--vf-color-on-primary); }
+  .ui-btn--primary:hover:not(:disabled) { background: var(--vf-color-primary-hover); }
+
   .ui-btn--secondary {
-    background: var(--color-secondary);
-    color: var(--color-primary-fg);
-    border-color: var(--color-border);
-    box-shadow: var(--shadow-sm);
+    border-color: var(--vf-color-border-control);
+    background: var(--vf-color-surface);
+    color: var(--vf-color-text);
   }
-  .ui-btn--secondary:hover:not(:disabled) {
-    background: var(--color-secondary-hover);
-    border-color: var(--color-surface-offset-2);
-  }
+  .ui-btn--secondary:hover:not(:disabled) { background: var(--vf-color-surface-muted); }
 
-  /* Ghost */
-  .ui-btn--ghost {
-    background: transparent;
-    color: var(--color-text-muted);
-    border-color: transparent;
-  }
+  .ui-btn--ghost { background: transparent; color: var(--vf-color-text-muted); }
   .ui-btn--ghost:hover:not(:disabled) {
-    background: var(--color-surface-offset);
-    color: var(--color-text);
+    background: var(--vf-color-surface-muted);
+    color: var(--vf-color-text);
   }
 
-  /* Semantic */
-  .ui-btn--success {
-    background: var(--color-success-light);
-    color: var(--color-success);
-    border-color: color-mix(in oklch, var(--color-success) 20%, transparent);
-  }
-  .ui-btn--success:hover:not(:disabled) {
-    background: color-mix(in oklch, var(--color-success-light) 70%, var(--color-success));
+  .ui-btn--success { background: var(--vf-color-success); color: var(--vf-color-on-success); }
+  .ui-btn--success:hover:not(:disabled) { background: var(--vf-color-success-hover); }
+
+  .ui-btn--warning { background: var(--vf-color-warning); color: var(--vf-color-on-warning); }
+  .ui-btn--warning:hover:not(:disabled) { background: var(--vf-color-warning-hover); }
+
+  .ui-btn--danger { background: var(--vf-color-danger); color: var(--vf-color-on-danger); }
+  .ui-btn--danger:hover:not(:disabled) { background: var(--vf-color-danger-hover); }
+
+  .ui-btn--info { background: var(--vf-color-info); color: var(--vf-color-on-info); }
+  .ui-btn--info:hover:not(:disabled) { background: var(--vf-color-info-hover); }
+
+  .ui-btn__spinner {
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: var(--vf-radius-full);
+    animation: ui-btn-spin 0.7s linear infinite;
   }
 
-  .ui-btn--warning {
-    background: var(--color-warning-light);
-    color: color-mix(in oklch, var(--color-warning) 85%, black);
-    border-color: color-mix(in oklch, var(--color-warning) 20%, transparent);
+  @keyframes ui-btn-spin {
+    to { transform: rotate(360deg); }
   }
-  .ui-btn--warning:hover:not(:disabled) {
-    background: color-mix(in oklch, var(--color-warning-light) 70%, var(--color-warning));
-  }
-
-  .ui-btn--info {
-    background: var(--color-info-light);
-    color: var(--color-info);
-    border-color: color-mix(in oklch, var(--color-info) 20%, transparent);
-  }
-  .ui-btn--info:hover:not(:disabled) {
-    background: color-mix(in oklch, var(--color-info-light) 70%, var(--color-info));
-  }
-
-  .ui-btn--danger {
-    background: var(--color-error-light);
-    color: var(--color-error);
-    border-color: color-mix(in oklch, var(--color-error) 20%, transparent);
-  }
-  .ui-btn--danger:hover:not(:disabled) {
-    background: color-mix(in oklch, var(--color-error-light) 70%, var(--color-error));
-  }
-
-  /* Spinner */
-  .ui-btn-spinner {
-    width: 13px; height: 13px; border: 1.5px solid currentColor;
-    border-top-color: transparent; border-radius: 50%;
-    animation: spin 0.7s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
 }
 </style>

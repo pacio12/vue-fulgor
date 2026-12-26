@@ -166,19 +166,19 @@ describe('UiDataTable selection', () => {
 describe('UiDataTable page', () => {
   it('goes back to the last page with rows when the data shrinks', async () => {
     const wrapper = mountTable({ initialPageSize: 1 })
-    await wrapper.find('[aria-label="Go to last page"]').trigger('click')
+    await wrapper.find('[aria-label="Last page"]').trigger('click')
     expect(rowNames(wrapper)).toEqual(['Luca'])
 
     await wrapper.setProps({ data: [giulia, marco] })
 
     expect(rowNames(wrapper)).toEqual(['Marco'])
-    expect(wrapper.text()).toContain('2-2 of 2')
+    expect(wrapper.text()).toContain('2–2 of 2')
     expect(lastEmitted(wrapper, 'update:pagination')).toEqual({ pageIndex: 1, pageSize: 1 })
   })
 
   it('goes back to the first page when an external filter leaves no rows', async () => {
     const wrapper = mountTable({ initialPageSize: 1 })
-    await wrapper.find('[aria-label="Go to last page"]').trigger('click')
+    await wrapper.find('[aria-label="Last page"]').trigger('click')
 
     await wrapper.setProps({ data: [] })
 
@@ -305,7 +305,7 @@ describe('UiDataTable page', () => {
 
   it('ignores the decimals typed in the page field', async () => {
     const wrapper = mountTable({ initialPageSize: 2 })
-    const input = wrapper.find('.ui-table-pagination__input')
+    const input = wrapper.find('input[aria-label="Page"]')
 
     await input.setValue('1.5')
     await input.trigger('blur')

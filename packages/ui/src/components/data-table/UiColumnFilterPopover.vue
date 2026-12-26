@@ -1,295 +1,160 @@
 <script setup lang="ts">
-import { ref, watch, nextTick } from 'vue'
+import { computed, ref, useId } from 'vue'
+import { useFloatingPanel } from '../../composables/useFloatingPanel'
+import { useOverlay } from '../../composables/useOverlay'
+import UiButton from '../base/UiButton.vue'
 import UiIcon from '../base/UiIcon.vue'
-import { type FilterOption } from './base-table.types.js'
+import UiInput from '../form/UiInput.vue'
+import type { DataTableLabels } from './types'
 
-
-
-interface Props {
-  columnId: string
-  filterType?: 'text' | 'select'
-  filterOptions?: FilterOption[]
-  modelValue?: string
-  anchorEl?: HTMLElement | null
-}
-
-const props = withDefaults(defineProps<Props>(), {
-  filterType: 'text',
-  filterOptions: () => [],
-  modelValue: '',
-})
+// Internal: opened by the filter button in a table header. It is open while it is mounted.
+const props = withDefaults(
+  defineProps<{
+    title: string
+    type?: 'text' | 'select'
+    options?: { label: string; value: string }[]
+    modelValue: string
+    anchor: HTMLElement | null
+    labels: DataTableLabels
+  }>(),
+  { type: 'text', options: () => [] },
+)
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void
   (e: 'close'): void
 }>()
 
-const popoverRef = ref<HTMLDivElement | null>(null)
-const inputRef = ref<HTMLInputElement | null>(null)
-const localValue = ref(props.modelValue)
+const popoverRef = ref<HTMLElement | null>(null)
+const anchorRef = computed(() => props.anchor)
+const titleId = `ui-filter-${useId()}`
+const text = ref(props.modelValue)
 
-watch(() => props.modelValue, (v) => {
-  localValue.value = v ?? ''
+const { floatingStyles } = useFloatingPanel(anchorRef, popoverRef, { open: true })
+const { zIndex } = useOverlay({
+  open: true,
+  container: popoverRef,
+  trigger: anchorRef,
+  trapFocus: true,
+  initialFocus: () =>
+    popoverRef.value?.querySelector<HTMLElement>('input') ??
+    popoverRef.value?.querySelector<HTMLElement>('[aria-pressed="true"]') ??
+    popoverRef.value?.querySelector<HTMLElement>('button') ??
+    popoverRef.value,
+  onClose: () => emit('close'),
 })
 
-// Position the popover below the header cell.
-watch(() => props.anchorEl, async (el) => {
-  if (!el || !popoverRef.value) return
-  await nextTick()
-  const rect = el.getBoundingClientRect()
-  const scrollTop = window.scrollY
-  const scrollLeft = window.scrollX
-  popoverRef.value.style.top = `${rect.bottom + scrollTop + 4}px`
-  popoverRef.value.style.left = `${rect.left + scrollLeft}px`
-}, { immediate: true })
-
-watch(popoverRef, async (el) => {
-  if (!el || !props.anchorEl) return
-  await nextTick()
-  const rect = props.anchorEl.getBoundingClientRect()
-  const scrollTop = window.scrollY
-  const scrollLeft = window.scrollX
-  el.style.top = `${rect.bottom + scrollTop + 4}px`
-  el.style.left = `${rect.left + scrollLeft}px`
-  if (props.filterType === 'text' && inputRef.value) {
-    inputRef.value.focus()
-  }
-})
-
-function applyFilter() {
-  emit('update:modelValue', localValue.value)
-  if (props.filterType === 'select') emit('close')
-}
-
-function clearFilter() {
-  localValue.value = ''
-  emit('update:modelValue', '')
+function apply(value: string) {
+  emit('update:modelValue', value)
   emit('close')
 }
-
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Enter') applyFilter()
-  if (e.key === 'Escape') emit('close')
-}
-
-function onClickOutside(e: MouseEvent) {
-  if (!popoverRef.value) return
-  if (!popoverRef.value.contains(e.target as Node) && e.target !== props.anchorEl && !props.anchorEl?.contains(e.target as Node)) {
-    emit('close')
-  }
-}
-
-// Attach/detach click-outside listener
-watch(popoverRef, (el) => {
-  if (el) {
-    setTimeout(() => document.addEventListener('click', onClickOutside), 0)
-  } else {
-    document.removeEventListener('click', onClickOutside)
-  }
-})
 </script>
 
 <template>
   <Teleport to="body">
-    <div ref="popoverRef" class="ui-col-filter" role="dialog" aria-label="Filter column">
-      <div class="ui-col-filter__header">
-        <span class="ui-col-filter__title">Filter</span>
-        <button class="ui-col-filter__close" @click="$emit('close')" aria-label="Close">
-          <UiIcon name="x" :size="14" />
-        </button>
-      </div>
+    <div
+      ref="popoverRef"
+      class="ui-column-filter"
+      :style="[floatingStyles, { zIndex }]"
+      role="dialog"
+      :aria-labelledby="titleId"
+      tabindex="-1"
+    >
+      <p :id="titleId" class="ui-column-filter__title">{{ title }}</p>
 
-      <!-- Text filter -->
-      <div v-if="filterType === 'text'" class="ui-col-filter__body">
-        <input
-          ref="inputRef"
-          v-model="localValue"
-          class="ui-col-filter__input"
-          type="text"
-          placeholder="Value..."
-          @keydown="onKeydown"
-        />
-        <div class="ui-col-filter__actions">
-          <button class="ui-col-filter__btn ui-col-filter__btn--ghost" @click="clearFilter">
-            Clear
-          </button>
-          <button class="ui-col-filter__btn ui-col-filter__btn--primary" @click="applyFilter">
-            Apply
-          </button>
+      <form v-if="type === 'text'" class="ui-column-filter__form" @submit.prevent="apply(text)">
+        <UiInput v-model="text" size="sm" :aria-label="labels.filterValue" :placeholder="labels.filterValue" />
+        <div class="ui-column-filter__actions">
+          <UiButton v-if="modelValue" variant="ghost" size="sm" @click="apply('')">
+            {{ labels.clearFilter }}
+          </UiButton>
+          <UiButton type="submit" size="sm">{{ labels.applyFilter }}</UiButton>
         </div>
-      </div>
+      </form>
 
-      <!-- Select filter -->
-      <div v-else-if="filterType === 'select'" class="ui-col-filter__body ui-col-filter__body--select">
+      <template v-else>
         <button
-          v-for="opt in filterOptions"
-          :key="opt.value"
-          class="ui-col-filter__option"
-          :class="{ 'ui-col-filter__option--active': localValue === opt.value }"
-          @click="localValue = opt.value; applyFilter()"
+          v-for="option in options"
+          :key="option.value"
+          type="button"
+          class="ui-column-filter__option"
+          :aria-pressed="modelValue === option.value"
+          @click="apply(option.value)"
         >
-          <span>{{ opt.label }}</span>
-          <UiIcon v-if="localValue === opt.value" name="check" :size="13" />
+          {{ option.label }}
+          <UiIcon v-if="modelValue === option.value" name="check" :size="16" />
         </button>
-        <div class="ui-col-filter__sep" />
-        <button class="ui-col-filter__option ui-col-filter__option--clear" @click="clearFilter">
-          <UiIcon name="x" :size="13" />
-          <span>Remove filter</span>
-        </button>
-      </div>
+        <UiButton v-if="modelValue" class="ui-column-filter__clear" variant="ghost" size="sm" block @click="apply('')">
+          {{ labels.clearFilter }}
+        </UiButton>
+      </template>
     </div>
   </Teleport>
 </template>
 
 <style scoped>
 @layer components {
-  .ui-col-filter {
+  .ui-column-filter {
+    width: max-content;
+    min-width: 13rem;
+    max-height: var(--vf-panel-max-height, none);
+    padding: 0.25rem;
+    overflow-y: auto;
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-md);
+    outline: none;
+    background: var(--vf-color-surface);
+    box-shadow: var(--vf-shadow-overlay);
+    color: var(--vf-color-text);
     font-family: var(--vf-font-sans);
-    position: absolute;
-    z-index: 100;
-    min-width: 200px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
-    overflow: hidden;
+    font-size: var(--vf-text-md);
   }
 
-  .ui-col-filter__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--color-border);
+  .ui-column-filter__title {
+    padding: 0.375rem 0.625rem;
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-text-xs);
+    font-weight: var(--vf-font-weight-medium);
   }
 
-  .ui-col-filter__title {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--color-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .ui-col-filter__close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: var(--radius-sm);
-    color: var(--color-text-muted);
-    cursor: pointer;
-    transition: background-color var(--transition-ui), color var(--transition-ui);
-  }
-  .ui-col-filter__close:hover {
-    background: var(--color-surface-offset);
-    color: var(--color-text);
-  }
-
-  .ui-col-filter__body {
-    padding: 0.625rem 0.75rem;
+  .ui-column-filter__form {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    padding: 0.25rem 0.625rem 0.5rem;
   }
 
-  .ui-col-filter__body--select {
-    padding: 0.375rem;
-    gap: 1px;
-  }
-
-  .ui-col-filter__input {
-    width: 100%;
-    padding: 0.4rem 0.6rem;
-    font-size: var(--text-sm);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-bg-input);
-    color: var(--color-text);
-    outline: none;
-    transition: border-color var(--transition-ui), box-shadow var(--transition-ui);
-  }
-  .ui-col-filter__input:focus {
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 15%, transparent);
-  }
-  .ui-col-filter__input::placeholder {
-    color: var(--color-text-muted);
-  }
-
-  .ui-col-filter__actions {
+  .ui-column-filter__actions {
     display: flex;
     justify-content: flex-end;
     gap: 0.375rem;
   }
 
-  .ui-col-filter__btn {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.3rem 0.65rem;
-    font-size: var(--text-xs);
-    font-weight: 500;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition: background-color var(--transition-ui), color var(--transition-ui);
-  }
-
-  .ui-col-filter__btn--ghost {
-    color: var(--color-text-muted);
-    background: transparent;
-  }
-  .ui-col-filter__btn--ghost:hover {
-    background: var(--color-surface-offset);
-    color: var(--color-text);
-  }
-
-  .ui-col-filter__btn--primary {
-    background: var(--color-primary);
-    color: var(--color-primary-fg);
-  }
-  .ui-col-filter__btn--primary:hover {
-    background: var(--color-primary-hover);
-  }
-
-  .ui-col-filter__option {
+  .ui-column-filter__option {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: 0.75rem;
     width: 100%;
-    padding: 0.45rem 0.625rem;
-    font-size: var(--text-sm);
-    border-radius: var(--radius-md);
-    color: var(--color-text);
-    cursor: pointer;
-    transition: background-color var(--transition-ui);
+    min-height: var(--vf-control-height-md);
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--vf-radius-sm);
     text-align: left;
-  }
-  .ui-col-filter__option:hover {
-    background: var(--color-surface-offset);
-  }
-  .ui-col-filter__option--active {
-    background: var(--color-primary-light);
-    color: var(--color-primary);
-  }
-  .ui-col-filter__option--active:hover {
-    background: color-mix(in oklch, var(--color-primary-light) 85%, var(--color-primary));
+    cursor: pointer;
   }
 
-  .ui-col-filter__sep {
-    height: 1px;
-    background: var(--color-border);
-    margin: 0.25rem 0;
+  .ui-column-filter__option:hover { background: var(--vf-color-surface-muted); }
+
+  .ui-column-filter__option:focus-visible {
+    outline: var(--vf-focus-width) solid var(--vf-color-focus);
+    outline-offset: calc(-1 * var(--vf-focus-width));
   }
 
-  .ui-col-filter__option--clear {
-    color: var(--color-text-muted);
-    gap: 0.375rem;
+  .ui-column-filter__option[aria-pressed='true'] {
+    color: var(--vf-color-primary-text);
+    font-weight: var(--vf-font-weight-medium);
   }
-  .ui-col-filter__option--clear:hover {
-    color: var(--color-error);
-    background: var(--color-error-light);
-  }
+
+  .ui-column-filter .ui-column-filter__clear { margin-top: 0.25rem; }
 }
 </style>

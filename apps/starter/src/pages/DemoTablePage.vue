@@ -8,7 +8,7 @@ import {
   type DataTableColumn,
 } from '@vue-fulgor/ui'
 
-interface User extends Record<string, unknown> {
+interface User {
   id: number
   name: string
   email: string
@@ -59,6 +59,7 @@ const columns: DataTableColumn<User>[] = [
   {
     accessorKey: 'email',
     header: 'Email',
+    meta: { filterable: true },
   },
   {
     accessorKey: 'role',
@@ -67,6 +68,15 @@ const columns: DataTableColumn<User>[] = [
   {
     accessorKey: 'status',
     header: 'Status',
+    meta: {
+      filterable: true,
+      filterType: 'select',
+      filterOptions: [
+        { label: 'Active', value: 'active' },
+        { label: 'Invited', value: 'invited' },
+        { label: 'Suspended', value: 'suspended' },
+      ],
+    },
     cell: ({ row }) =>
       row.original.status === 'active'
         ? 'Active'

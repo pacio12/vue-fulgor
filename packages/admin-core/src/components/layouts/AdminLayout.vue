@@ -3,7 +3,7 @@
     <transition name="fade">
       <div
           v-if="ui.mobileSidebarOpen"
-          class="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          class="fixed inset-0 z-vf-drawer bg-vf-overlay lg:hidden"
           @click="ui.closeMobileSidebar()"
       />
     </transition>

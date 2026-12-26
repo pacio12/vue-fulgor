@@ -376,19 +376,13 @@ async function resetDemo() {
         </UiDropdown>
       </template>
 
-      <template #bulk-actions="{ selectedCount }">
-        <div class="flex flex-wrap items-center gap-3">
-          <span class="text-sm text-[var(--color-text-muted)]">
-            {{ selectedCount }} selected
-          </span>
-          <UiButton
-            variant="secondary"
-            size="sm"
-            @click="markSelectedDone"
-          >
-            Mark as done
-          </UiButton>
-        </div>
+      <template #bulk-actions>
+        <UiButton
+          variant="secondary"
+          @click="markSelectedDone"
+        >
+          Mark as done
+        </UiButton>
       </template>
     </UiDataTable>
 

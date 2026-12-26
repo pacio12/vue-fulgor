@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="TRow extends object">
 import { computed, ref, watch } from 'vue'
 import UiCheckbox from '../base/UiCheckbox.vue'
 import UiIcon from '../base/UiIcon.vue'
@@ -11,22 +11,26 @@ export interface UiTableColumn {
   width?: string
 }
 
-interface UiTableProps {
+export interface UiTableProps<TRow extends object> {
   columns: UiTableColumn[]
-  rows: Record<string, unknown>[]
+  rows: TRow[]
   rowKey?: string
   loading?: boolean
   selectable?: boolean
   emptyTitle?: string
   emptyText?: string
+  /** Height after which the table scrolls below its header, such as `24rem`. */
+  maxHeight?: string
+  selectAllLabel?: string
+  selectRowLabel?: (row: number) => string
 }
 
-const props = withDefaults(defineProps<UiTableProps>(), {
+const props = withDefaults(defineProps<UiTableProps<TRow>>(), {
   rowKey: 'id',
-  loading: false,
-  selectable: false,
   emptyTitle: 'No data available',
   emptyText: 'There are no items to display in this table.',
+  selectAllLabel: 'Select all rows',
+  selectRowLabel: (row: number) => `Select row ${row}`,
 })
 
 const selectedRows = defineModel<Array<string | number>>('selectedRows', {default: () => []});
@@ -55,10 +59,16 @@ const isPartiallySelected = computed(() => {
   return !isAllSelected.value && allVisibleRowIds.value.some((id) => selectedRows.value.includes(id))
 })
 
+const colSpan = computed(() => props.columns.length + (props.selectable ? 1 : 0))
+
 const resolvedRowKey = computed(() => props.rowKey ?? 'id')
 
-function getRowId(row: Record<string, unknown>): string | number | undefined {
-  const value = row[resolvedRowKey.value]
+function getValue(row: TRow, key: string) {
+  return (row as Record<string, unknown>)[key]
+}
+
+function getRowId(row: TRow): string | number | undefined {
+  const value = getValue(row, resolvedRowKey.value)
   return typeof value === 'string' || typeof value === 'number' ? value : undefined
 }
 
@@ -69,8 +79,8 @@ const sortedRows = computed(() => {
   const direction = sortState.value.direction
 
   return [...props.rows].sort((a, b) => {
-    const aValue = a[key]
-    const bValue = b[key]
+    const aValue = getValue(a, key)
+    const bValue = getValue(b, key)
 
     if (aValue == null) return 1
     if (bValue == null) return -1
@@ -79,7 +89,7 @@ const sortedRows = computed(() => {
       return direction === 'asc' ? aValue - bValue : bValue - aValue
     }
 
-    const result = String(aValue).localeCompare(String(bValue), 'it', {
+    const result = String(aValue).localeCompare(String(bValue), undefined, {
       numeric: true,
       sensitivity: 'base',
     })
@@ -111,7 +121,8 @@ function toggleSort(column: UiTableColumn) {
 }
 
 function getAriaSort(column: UiTableColumn) {
-  if (sortState.value.key !== column.key) return undefined
+  if (!column.sortable) return undefined
+  if (sortState.value.key !== column.key) return 'none'
   return sortState.value.direction === 'asc' ? 'ascending' : 'descending'
 }
 
@@ -134,12 +145,12 @@ function isSelected(rowId: string | number) {
   return selectedRows.value.includes(rowId)
 }
 
-function isRowSelected(row: Record<string, unknown>) {
+function isRowSelected(row: TRow) {
   const rowId = getRowId(row)
   return rowId !== undefined && isSelected(rowId)
 }
 
-function toggleRowSelectionForRow(row: Record<string, unknown>, checked: boolean) {
+function toggleRowSelectionForRow(row: TRow, checked: boolean) {
   const rowId = getRowId(row)
   if (rowId !== undefined) toggleRowSelection(rowId, checked)
 }
@@ -147,290 +158,123 @@ function toggleRowSelectionForRow(row: Record<string, unknown>, checked: boolean
 watch(
     () => props.rows,
     () => {
-      selectedRows.value = selectedRows.value.filter((id) => allVisibleRowIds.value.includes(id))
+      const remaining = selectedRows.value.filter((id) => allVisibleRowIds.value.includes(id))
+      // A new array with the same rows would make the parent render again, without end.
+      if (remaining.length !== selectedRows.value.length) selectedRows.value = remaining
     }
 )
 </script>
 
 <template>
-  <div class="ui-table-wrap">
-    <div class="ui-table-scroll">
-      <table class="ui-table">
-        <thead class="ui-table__head">
-        <tr class="ui-table__row">
-          <th v-if="selectable" class="ui-table__th ui-table__th--checkbox">
+  <div class="ui-table-scroll ui-table-frame" :style="{ maxHeight }">
+    <table class="ui-table">
+      <thead :class="{ 'ui-table__head--sticky': maxHeight }">
+        <tr>
+          <th v-if="selectable" class="ui-table__th ui-table__cell--checkbox" scope="col">
             <UiCheckbox
-                :model-value="isAllSelected"
-                :indeterminate="isPartiallySelected"
-                aria-label="Select all rows"
-                @update:modelValue="toggleAllRows"
+              :model-value="isAllSelected"
+              :indeterminate="isPartiallySelected"
+              :aria-label="selectAllLabel"
+              @update:model-value="toggleAllRows"
             />
           </th>
 
           <th
-              v-for="column in columns"
-              :key="column.key"
-              class="ui-table__th"
-              :class="[
-                `ui-table__th--${column.align ?? 'left'}`,
-                { 'ui-table__th--sortable': column.sortable }
-              ]"
-              :style="{ width: column.width }"
-              :aria-sort="getAriaSort(column)"
-              scope="col"
+            v-for="column in columns"
+            :key="column.key"
+            class="ui-table__th"
+            :class="`ui-table__cell--${column.align ?? 'left'}`"
+            :style="{ width: column.width }"
+            :aria-sort="getAriaSort(column)"
+            scope="col"
           >
             <slot :name="`header-${column.key}`" :column="column">
-              <button
+              <div class="ui-table__header">
+                <button
                   v-if="column.sortable"
                   type="button"
-                  class="ui-table__sort-button"
+                  class="ui-table__sort"
+                  :data-sorted="sortState.key === column.key || undefined"
                   @click="toggleSort(column)"
-              >
-                <span>{{ column.label }}</span>
-                <span class="ui-table__sort-icon" aria-hidden="true">
-                    <UiIcon
-                        v-if="sortState.key === column.key && sortState.direction === 'asc'"
-                        name="arrowUp"
-                        :size="14"
-                    />
-                    <UiIcon
-                        v-else-if="sortState.key === column.key && sortState.direction === 'desc'"
-                        name="arrowDown"
-                        :size="14"
-                    />
-                    <UiIcon
-                        v-else
-                        name="arrowUpDown"
-                        :size="14"
-                    />
-                  </span>
-              </button>
-
-              <span v-else>{{ column.label }}</span>
+                >
+                  {{ column.label }}
+                  <UiIcon
+                    :name="
+                      sortState.key !== column.key
+                        ? 'arrowUpDown'
+                        : sortState.direction === 'asc'
+                          ? 'arrowUp'
+                          : 'arrowDown'
+                    "
+                    :size="14"
+                  />
+                </button>
+                <template v-else>{{ column.label }}</template>
+              </div>
             </slot>
           </th>
         </tr>
-        </thead>
+      </thead>
 
-        <tbody v-if="!loading && sortedRows.length" class="ui-table__body">
+      <tbody v-if="loading" aria-busy="true">
+        <tr v-for="row in 5" :key="row">
+          <td v-for="cell in colSpan" :key="cell" class="ui-table__td">
+            <span class="ui-table__skeleton" />
+          </td>
+        </tr>
+      </tbody>
+
+      <tbody v-else-if="sortedRows.length">
         <tr
-            v-for="(row, rowIndex) in sortedRows"
-            :key="getRowId(row) ?? rowIndex"
-            class="ui-table__row"
+          v-for="(row, rowIndex) in sortedRows"
+          :key="getRowId(row) ?? rowIndex"
+          class="ui-table__row"
+          :class="{ 'ui-table__row--selected': selectable && isRowSelected(row) }"
         >
-          <td v-if="selectable" class="ui-table__td ui-table__td--checkbox">
+          <td v-if="selectable" class="ui-table__td ui-table__cell--checkbox">
             <UiCheckbox
-                :model-value="isRowSelected(row)"
-                :disabled="getRowId(row) === undefined"
-                :aria-label="`Select row ${getRowId(row) ?? rowIndex + 1}`"
-                @update:modelValue="(checked) => toggleRowSelectionForRow(row, checked)"
+              :model-value="isRowSelected(row)"
+              :disabled="getRowId(row) === undefined"
+              :aria-label="selectRowLabel(rowIndex + 1)"
+              @update:model-value="toggleRowSelectionForRow(row, $event)"
             />
           </td>
 
           <td
-              v-for="column in columns"
-              :key="column.key"
-              class="ui-table__td"
-              :class="`ui-table__td--${column.align ?? 'left'}`"
+            v-for="column in columns"
+            :key="column.key"
+            class="ui-table__td"
+            :class="`ui-table__cell--${column.align ?? 'left'}`"
           >
-            <slot
-                :name="`cell-${column.key}`"
-                :row="row"
-                :value="row[column.key]"
-                :column="column"
-            >
-              {{ row[column.key] }}
+            <slot :name="`cell-${column.key}`" :row="row" :value="getValue(row, column.key)" :column="column">
+              {{ getValue(row, column.key) }}
             </slot>
           </td>
         </tr>
-        </tbody>
-      </table>
+      </tbody>
 
-      <div v-if="loading" class="ui-table__state ui-table__state--loading">
-        <div class="ui-table__loading">
-          <div class="ui-table__skeleton-row" v-for="i in 5" :key="i">
-            <span class="ui-table__skeleton-cell" v-for="j in columns.length" :key="j" />
-          </div>
-        </div>
-      </div>
-
-      <div v-else-if="!sortedRows.length" class="ui-table__state ui-table__state--empty">
-        <slot name="empty">
-          <div class="ui-table__empty">
-            <UiIcon name="tableProperties" :size="24" />
-            <p class="ui-table__empty-title">{{ emptyTitle }}</p>
-            <p class="ui-table__empty-text">{{ emptyText }}</p>
-          </div>
-        </slot>
-      </div>
-    </div>
+      <tbody v-else>
+        <tr>
+          <td :colspan="colSpan">
+            <slot name="empty">
+              <div class="ui-table__empty">
+                <UiIcon name="tableProperties" :size="24" />
+                <p class="ui-table__empty-title">{{ emptyTitle }}</p>
+                <p>{{ emptyText }}</p>
+              </div>
+            </slot>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </template>
 
 <style scoped>
 @layer components {
-  .ui-table-wrap {
-    font-family: var(--vf-font-sans);
-    width: 100%;
-    min-width: 0;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    background: var(--color-surface);
-    overflow: hidden;
-  }
-
-  .ui-table-scroll {
-    width: 100%;
-    overflow: auto;
-  }
-
-  .ui-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    min-width: 720px;
-  }
-
-  .ui-table__head {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-  }
-
-  .ui-table__row {
-    background: transparent;
-  }
-
-  .ui-table__th,
-  .ui-table__td {
-    padding: 0.875rem 1rem;
-    border-bottom: 1px solid var(--color-border);
-    vertical-align: middle;
-  }
-
-  .ui-table__th {
-    position: sticky;
-    top: 0;
-    background: var(--color-fg);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    color: var(--color-text-muted);
-    text-align: left;
-    white-space: nowrap;
-  }
-
-  .ui-table__td {
-    font-size: var(--text-sm);
-    color: var(--color-text);
-    background: var(--color-surface);
-  }
-
-  .ui-table__body .ui-table__row:last-child .ui-table__td {
-    border-bottom: none;
-  }
-
-  .ui-table__th--left,
-  .ui-table__td--left {
-    text-align: left;
-  }
-
-  .ui-table__th--center,
-  .ui-table__td--center {
-    text-align: center;
-  }
-
-  .ui-table__th--right,
-  .ui-table__td--right {
-    text-align: right;
-  }
-
-  .ui-table__th--checkbox,
-  .ui-table__td--checkbox {
-    width: 3.5rem;
-  }
-
-  .ui-table__sort-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    width: 100%;
-    font: inherit;
-    color: inherit;
-    background: none;
-    border: none;
-    padding: 0;
-    text-align: inherit;
-  }
-
-  .ui-table__sort-icon {
-    display: inline-flex;
-    align-items: center;
-    color: var(--color-text-muted);
-  }
-
-  .ui-table__body .ui-table__row:hover .ui-table__td {
-    background: color-mix(in oklch, var(--color-primary) 3%, var(--color-surface));
-  }
-
-  .ui-table__state {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 240px;
-    padding: 1.5rem;
-  }
-
-  .ui-table__empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    text-align: center;
-    color: var(--color-text-muted);
-  }
-
-  .ui-table__empty-title {
-    font-size: var(--text-sm);
-    font-weight: 700;
-    color: var(--color-text);
-  }
-
-  .ui-table__empty-text {
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
-    max-width: 32ch;
-  }
-
-  .ui-table__loading {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    width: 100%;
-  }
-
-  .ui-table__skeleton-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.75rem;
-  }
-
-  .ui-table__skeleton-cell {
-    display: block;
-    height: 1rem;
-    border-radius: var(--radius-sm);
-    background: linear-gradient(
-        90deg,
-        var(--color-surface-offset) 25%,
-        var(--color-surface-offset-2) 50%,
-        var(--color-surface-offset) 75%
-    );
-    background-size: 200% 100%;
-    animation: ui-table-shimmer 1.4s linear infinite;
-  }
-
-  @keyframes ui-table-shimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+  .ui-table-frame {
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-lg);
   }
 }
 </style>

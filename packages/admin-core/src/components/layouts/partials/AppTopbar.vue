@@ -1,5 +1,5 @@
 <template>
-  <div class="sticky top-0 z-30">
+  <div class="sticky top-0 z-vf-sticky">
 
     <!-- Top row: navigation + title + actions -->
     <header class="flex h-16 items-center gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 sm:px-6">

@@ -1,72 +1,43 @@
 <script setup lang="ts">
-import { computed, provide, ref, watch } from 'vue'
-import type { DropdownContext } from './types'
+import { computed, provide, ref, useId } from 'vue'
+import { dropdownKey } from './types'
 
-interface UiDropdownProps {
-  modelValue?: boolean
-  defaultOpen?: boolean
-}
-
-const props = withDefaults(defineProps<UiDropdownProps>(), {
-  modelValue: undefined,
-  defaultOpen: false,
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue?: boolean
+    defaultOpen?: boolean
+  }>(),
+  // Without this a missing model would be `false`, that is a controlled closed menu.
+  { modelValue: undefined },
+)
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: boolean): void
 }>()
 
 const internalOpen = ref(props.defaultOpen)
+const isOpen = computed(() => props.modelValue ?? internalOpen.value)
 const triggerRef = ref<HTMLElement | null>(null)
-const contentRef = ref<HTMLElement | null>(null)
-
-const open = computed(() => {
-  return props.modelValue !== undefined
-    ? props.modelValue
-    : internalOpen.value
-})
-
-watch(
-  () => props.modelValue,
-  (value) => {
-    if (value !== undefined) {
-      internalOpen.value = value
-    }
-  }
-)
+const id = `ui-dropdown-${useId()}`
+let initialFocus: 'first' | 'last' = 'first'
 
 function setOpen(value: boolean) {
+  if (value === isOpen.value) return
   internalOpen.value = value
   emit('update:modelValue', value)
 }
 
-function toggle() {
-  setOpen(!open.value)
-}
-
-const triggerId = `ui-dropdown-trigger-${Math.random().toString(36).slice(2, 9)}`
-const contentId = `ui-dropdown-content-${Math.random().toString(36).slice(2, 9)}`
-
-provide<DropdownContext>('dropdown', {
-  get open() {
-    return open
+provide(dropdownKey, {
+  isOpen,
+  triggerId: `${id}-trigger`,
+  contentId: `${id}-content`,
+  triggerRef,
+  open(focus = 'first') {
+    initialFocus = focus
+    setOpen(true)
   },
-  triggerId,
-  contentId,
-  setOpen,
-  toggle,
-  get triggerRef() {
-    return triggerRef.value
-  },
-  setTriggerRef: (el) => {
-    triggerRef.value = el
-  },
-  get contentRef() {
-    return contentRef.value
-  },
-  setContentRef: (el) => {
-    contentRef.value = el
-  },
+  close: () => setOpen(false),
+  initialFocus: () => initialFocus,
 })
 </script>
 
@@ -78,9 +49,6 @@ provide<DropdownContext>('dropdown', {
 
 <style scoped>
 @layer components {
-  .ui-dropdown {
-    position: relative;
-    display: inline-flex;
-  }
+  .ui-dropdown { display: inline-flex; }
 }
 </style>
