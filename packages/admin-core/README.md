@@ -5,8 +5,10 @@ Admin layout, routing helpers, navigation, and theme support for VueFulgor.
 ## Install
 
 ```sh
-npm install @vue-fulgor/admin-core @vue-fulgor/ui vue vue-router@4 pinia@3
+npm install @vue-fulgor/admin-core @vue-fulgor/ui vue vue-router pinia
 ```
+
+It works with Vue Router 5, or 4 from 4.6.4, and with Pinia 4 or 3.
 
 Configure Tailwind CSS 4 with the Vite plugin:
 
