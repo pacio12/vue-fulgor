@@ -1,50 +1,29 @@
 <script setup lang="ts">
-import { inject, nextTick, ref, watchEffect } from 'vue'
-import type { DropdownContext } from './types'
+import { inject } from 'vue'
+import { dropdownKey } from './types'
 
-const dropdown = inject<DropdownContext>('dropdown')
+const dropdown = inject(dropdownKey)
+if (!dropdown) throw new Error('UiDropdownTrigger must be used inside UiDropdown')
 
-if (!dropdown) {
-  throw new Error('UiDropdownTrigger must be used inside UiDropdown')
-}
+const { triggerId, contentId, triggerRef, isOpen, open, close } = dropdown
 
-const triggerRef = ref<HTMLElement | null>(null)
-
-watchEffect(() => {
-  dropdown.setTriggerRef(triggerRef.value)
-})
-
-function onClick() {
-  dropdown?.toggle()
-}
-
-async function onKeydown(event: KeyboardEvent) {
-  if (!dropdown) return
+function onKeydown(event: KeyboardEvent) {
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
   event.preventDefault()
-  if (dropdown.open.value) return
-
-  dropdown.toggle()
-  await nextTick()
-  await nextTick()
-  const items = document
-    .getElementById(dropdown.contentId)
-    ?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')
-  const target = event.key === 'ArrowUp' ? items?.[items.length - 1] : items?.[0]
-  target?.focus()
+  open(event.key === 'ArrowUp' ? 'last' : 'first')
 }
 </script>
 
 <template>
   <button
-    :id="dropdown.triggerId"
+    :id="triggerId"
     ref="triggerRef"
     type="button"
     class="ui-dropdown-trigger"
-    :aria-expanded="dropdown.open.value"
-    :aria-controls="dropdown.contentId"
     aria-haspopup="menu"
-    @click="onClick"
+    :aria-expanded="isOpen"
+    :aria-controls="isOpen ? contentId : undefined"
+    @click="isOpen ? close() : open()"
     @keydown="onKeydown"
   >
     <slot />
@@ -52,18 +31,19 @@ async function onKeydown(event: KeyboardEvent) {
 </template>
 
 <style scoped>
-.ui-dropdown-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  padding: 0;
-}
+@layer components {
+  .ui-dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--vf-radius-sm);
+    font-family: var(--vf-font-sans);
+    cursor: pointer;
+  }
 
-.ui-dropdown-trigger:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
-  border-radius: var(--radius-sm);
+  .ui-dropdown-trigger:focus-visible {
+    outline: var(--vf-focus-width) solid var(--vf-color-focus);
+    outline-offset: var(--vf-focus-offset);
+  }
 }
 </style>

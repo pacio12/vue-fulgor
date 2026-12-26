@@ -1,0 +1,160 @@
+/* Parts shared by the form controls. */
+@layer components {
+  .ui-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+    font-family: var(--vf-font-sans);
+  }
+
+  .ui-field__label {
+    width: fit-content;
+    color: var(--vf-color-text);
+    font-size: var(--vf-text-sm);
+    font-weight: var(--vf-font-weight-medium);
+  }
+
+  /* The box of a text field or a select */
+  .ui-field__box {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: var(--vf-control-height-md);
+    border: 1px solid var(--vf-color-border-control);
+    border-radius: var(--vf-radius-md);
+    background: var(--vf-color-surface);
+    color: var(--vf-color-text);
+    font-size: var(--vf-text-md);
+    transition: border-color var(--vf-duration-fast) var(--vf-ease);
+  }
+
+  .ui-field--sm .ui-field__box {
+    min-height: var(--vf-control-height-sm);
+    font-size: var(--vf-text-sm);
+  }
+
+  .ui-field--lg .ui-field__box {
+    min-height: var(--vf-control-height-lg);
+    font-size: var(--vf-text-lg);
+  }
+
+  .ui-field__box:focus-visible,
+  .ui-field__box:has(> .ui-field__native:focus-visible) {
+    outline: var(--vf-focus-width) solid var(--vf-color-focus);
+    outline-offset: var(--vf-focus-offset);
+  }
+
+  .ui-field--error .ui-field__box { border-color: var(--vf-color-danger); }
+  .ui-field--success .ui-field__box { border-color: var(--vf-color-success); }
+
+  .ui-field--disabled .ui-field__box {
+    border-color: var(--vf-color-border);
+    background: var(--vf-color-surface-muted);
+    color: var(--vf-color-text-muted);
+    cursor: not-allowed;
+  }
+
+  .ui-field__native {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  .ui-field__native:disabled { cursor: not-allowed; }
+  .ui-field__native::placeholder { color: var(--vf-color-text-muted); opacity: 1; }
+
+  .ui-field__message {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-text-sm);
+    line-height: 1.4;
+  }
+
+  .ui-field__message--error { color: var(--vf-color-danger-text); }
+  .ui-field__message--success { color: var(--vf-color-success-text); }
+  .ui-field__message-icon { margin-top: 0.0625rem; }
+
+  /* Checkbox, radio and switch */
+  .ui-choice {
+    --vf-choice-width: 1.125rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    font-family: var(--vf-font-sans);
+  }
+
+  .ui-choice__row {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    width: fit-content;
+    color: var(--vf-color-text);
+    font-size: var(--vf-text-md);
+    line-height: 1.25rem;
+    cursor: pointer;
+  }
+
+  .ui-choice__control {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-block: 0.0625rem;
+  }
+
+  .ui-choice__input {
+    appearance: none;
+    width: var(--vf-choice-width);
+    height: 1.125rem;
+    margin: 0;
+    border: 1px solid var(--vf-color-border-control);
+    background: var(--vf-color-surface);
+    cursor: inherit;
+    transition:
+      background-color var(--vf-duration-fast) var(--vf-ease),
+      border-color var(--vf-duration-fast) var(--vf-ease);
+  }
+
+  .ui-choice__input:focus-visible {
+    outline: var(--vf-focus-width) solid var(--vf-color-focus);
+    outline-offset: var(--vf-focus-offset);
+  }
+
+  .ui-choice__input:checked,
+  .ui-choice__input:indeterminate:not([type='radio']) {
+    border-color: var(--vf-color-primary);
+    background: var(--vf-color-primary);
+  }
+
+  .ui-choice--error .ui-choice__input:not(:checked, :indeterminate),
+  .ui-choice--error .ui-choice__input[type='radio']:not(:checked) {
+    border-color: var(--vf-color-danger);
+  }
+
+  .ui-choice--disabled .ui-choice__row { color: var(--vf-color-text-muted); cursor: not-allowed; }
+  .ui-choice--disabled .ui-choice__control { opacity: 0.5; }
+
+  .ui-choice__message {
+    /* Aligned with the label */
+    padding-left: calc(var(--vf-choice-width) + 0.625rem);
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-text-sm);
+    line-height: 1.4;
+  }
+
+  .ui-choice__message--error { color: var(--vf-color-danger-text); }
+
+  @media (pointer: coarse) {
+    /* Larger targets, and no zoom when a field gets the focus on iOS */
+    .ui-choice__row { padding-block: 0.625rem; }
+    .ui-field .ui-field__native,
+    .ui-select__panel .ui-field__native { font-size: max(1rem, 1em); }
+  }
+}

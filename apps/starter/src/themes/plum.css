@@ -1,0 +1,60 @@
+/* Example theme. How to write one: packages/ui/THEMING.md */
+
+/* Both themes, then the light values: every color here has a dark one below. */
+:root,
+[data-theme] {
+  --vf-radius-sm: 2px;
+  --vf-radius-md: 3px;
+  --vf-radius-lg: 5px;
+
+  --vf-color-bg: #fdfbfd;
+  --vf-color-surface: #ffffff;
+  --vf-color-surface-muted: #f6f0f5;
+  --vf-color-border: #e8dde6;
+  --vf-color-border-control: #8d7a8a;
+  --vf-color-text: #271a24;
+  --vf-color-text-muted: #67566a;
+
+  --vf-color-primary: #8a2a6b;
+  --vf-color-primary-hover: #6e1f55;
+  --vf-color-on-primary: #ffffff;
+  --vf-color-primary-soft: #f8e6f2;
+  --vf-color-primary-text: #74205a;
+  --vf-color-accent: #ff8a5c;
+
+  /* A dark sidebar in the light theme: it needs a focus color of its own. */
+  --vf-sidebar-bg: #2b1026;
+  --vf-sidebar-text: #cdb0c5;
+  --vf-sidebar-text-strong: #fbf3f9;
+  --vf-sidebar-active-bg: #532046;
+  --vf-sidebar-active-text: #ffffff;
+  --vf-sidebar-focus: #ee9bd0;
+
+  --vf-chart-base: #b96fa0;
+}
+
+[data-theme="dark"] {
+  --vf-color-bg: #170d15;
+  --vf-color-surface: #20141e;
+  --vf-color-surface-muted: #2e1d2a;
+  --vf-color-border: #3f2a3a;
+  --vf-color-border-control: #907589;
+  --vf-color-text: #f3e9f0;
+  --vf-color-text-muted: #b9a3b3;
+
+  --vf-color-primary: #ee9bd0;
+  --vf-color-primary-hover: #f8c6e4;
+  --vf-color-on-primary: #2a0a1f;
+  --vf-color-primary-soft: #4b1a3c;
+  --vf-color-primary-text: #f8c6e4;
+  --vf-color-accent: #ff9a70;
+
+  --vf-sidebar-bg: #0f070d;
+  --vf-sidebar-text: #bfa5b7;
+  --vf-sidebar-text-strong: #f3e9f0;
+  --vf-sidebar-active-bg: #4b1a3c;
+  --vf-sidebar-active-text: #fbddf0;
+  --vf-sidebar-focus: #ee9bd0;
+
+  --vf-chart-base: #a05787;
+}

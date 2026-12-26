@@ -9,6 +9,7 @@ import {
   UiDropdownContent,
   UiDropdownItem,
   UiDropdownTrigger,
+  UiIcon,
   UiInput,
   UiModal,
   UiSelect,
@@ -17,9 +18,9 @@ import {
   useConfirm,
   useToast,
 } from '@vue-fulgor/ui'
-
+import { downloadCsv } from '../utils/downloadCsv'
+import { formatDate } from '../utils/formatDate'
 import {
-  demoProjects,
   demoTasks,
   assigneeOptions,
   priorityOptions,
@@ -57,36 +58,46 @@ const draft = ref<TaskDraft>(emptyDraft())
 const toast = useToast()
 const confirm = useConfirm()
 
-const visibleTasks = computed(() =>
-  tasks.value.filter((task) => {
-    const query = search.value.trim().toLowerCase()
-    const matchesSearch =
-      !query ||
-      [task.title, task.project, task.assignee, task.notes]
-        .join(' ')
-        .toLowerCase()
-        .includes(query)
-    const matchesProject = projectFilter.value === 'all' || task.project === projectFilter.value
-    const matchesStatus = statusFilter.value === 'all' || task.status === statusFilter.value
+/** The notes are shown below the title, in the same column. */
+function activityText(task: DemoTask) {
+  return `${task.title} ${task.notes}`
+}
 
-    return matchesSearch && matchesProject && matchesStatus
-  }),
-)
+/** The table searches its columns too: this has to find the same rows, for the count and the export. */
+const visibleTasks = computed(() => {
+  const query = search.value.toLowerCase()
+  return tasks.value.filter((task) =>
+    [activityText(task), task.project, task.assignee, task.dueDate, task.priority, task.status]
+      .some((value) => value.toLowerCase().includes(query)) &&
+    (projectFilter.value === 'all' || task.project === projectFilter.value) &&
+    (statusFilter.value === 'all' || task.status === statusFilter.value),
+  )
+})
+
+function count(value: number, singular: string, plural: string) {
+  return `${value} ${value === 1 ? singular : plural}`
+}
+
+const summary = computed(() => {
+  const projects = new Set(visibleTasks.value.map((task) => task.project)).size
+  return `${count(visibleTasks.value.length, 'activity', 'activities')} in ${count(projects, 'project', 'projects')}`
+})
 
 const taskColumns: DataTableColumn<DemoTask>[] = [
   {
-    accessorKey: 'title',
+    id: 'title',
+    accessorFn: activityText,
     header: 'Activity',
     cell: ({ row }) =>
       h('div', { class: 'min-w-48' }, [
         h(
           'strong',
-          { class: 'block font-semibold text-[var(--color-text)]' },
+          { class: 'block font-semibold' },
           row.original.title,
         ),
         h(
           'span',
-          { class: 'mt-1 block max-w-64 text-xs text-[var(--color-text-muted)]' },
+          { class: 'mt-1 block max-w-64 text-vf-xs text-vf-text-muted' },
           row.original.notes,
         ),
       ]),
@@ -106,7 +117,7 @@ const taskColumns: DataTableColumn<DemoTask>[] = [
       h(
         'time',
         { datetime: row.original.dueDate },
-        formatDate(row.original.dueDate),
+        formatDate(row.original.dueDate, { year: 'numeric' }),
       ),
   },
   {
@@ -154,15 +165,6 @@ function emptyDraft(): TaskDraft {
     status: 'Not started',
     notes: '',
   }
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${value}T00:00:00Z`))
 }
 
 function statusVariant(status: TaskStatus) {
@@ -259,30 +261,22 @@ function markSelectedDone() {
   tasks.value = tasks.value.map((task) =>
     selectedIds.has(task.id) ? { ...task, status: 'Done' } : task,
   )
-  toast.success(`${selectedTasks.value.length} activities marked as done.`)
+  toast.success(`${count(selectedTasks.value.length, 'activity', 'activities')} marked as done.`)
 }
 
 function exportTasks() {
-  const headers = ['Activity', 'Project', 'Assignee', 'Due date', 'Priority', 'Status']
-  const rows = visibleTasks.value.map((task) => [
-    task.title,
-    task.project,
-    task.assignee,
-    task.dueDate,
-    task.priority,
-    task.status,
-  ])
-  const csv = [headers, ...rows]
-    .map((row) =>
-      row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(','),
-    )
-    .join('\r\n')
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = 'vue-fulgor-demo-activities.csv'
-  link.click()
-  URL.revokeObjectURL(url)
+  downloadCsv(
+    'vue-fulgor-demo-activities',
+    ['Activity', 'Project', 'Assignee', 'Due date', 'Priority', 'Status'],
+    visibleTasks.value.map((task) => [
+      task.title,
+      task.project,
+      task.assignee,
+      task.dueDate,
+      task.priority,
+      task.status,
+    ]),
+  )
   toast.success('The visible activities were exported.')
 }
 
@@ -305,8 +299,7 @@ async function resetDemo() {
 </script>
 
 <template>
-  <main class="space-y-6 pb-8">
-    <!-- THESIS: Treat project work as an operational register, not a row of summary cards. OWN-WORLD: Inherit VueFulgor's shared admin shell, tokens, and component language. STORY: Scan activities, narrow the list, and make changes in place. FIRST VIEWPORT: Page title and create action lead directly to filters and the activity table. FORM: Sixth grounded structure, project-and-status-filtered task register; seed baf57a96. -->
+  <div class="space-y-6">
     <header class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 class="ui-title">Projects &amp; activities</h1>
@@ -316,7 +309,6 @@ async function resetDemo() {
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
-        <UiBadge variant="info">Demo data</UiBadge>
         <UiButton
           icon="plus"
           @click="openNewTask"
@@ -340,8 +332,8 @@ async function resetDemo() {
         />
       </div>
 
-      <p class="text-sm text-[var(--color-text-muted)]" aria-live="polite">
-        {{ visibleTasks.length }} activities across {{ demoProjects.length }} projects
+      <p class="text-vf-sm text-vf-text-muted" aria-live="polite">
+        {{ summary }}
       </p>
     </div>
 
@@ -360,10 +352,9 @@ async function resetDemo() {
     >
       <template #actions>
         <UiDropdown>
-          <UiDropdownTrigger>
-            <span class="inline-flex items-center gap-2">
-              <span>Workspace actions</span>
-            </span>
+          <UiDropdownTrigger class="menu-button">
+            Workspace actions
+            <UiIcon name="chevronDown" :size="16" />
           </UiDropdownTrigger>
           <UiDropdownContent align="end">
             <UiDropdownItem @select="exportTasks">
@@ -376,19 +367,13 @@ async function resetDemo() {
         </UiDropdown>
       </template>
 
-      <template #bulk-actions="{ selectedCount }">
-        <div class="flex flex-wrap items-center gap-3">
-          <span class="text-sm text-[var(--color-text-muted)]">
-            {{ selectedCount }} selected
-          </span>
-          <UiButton
-            variant="secondary"
-            size="sm"
-            @click="markSelectedDone"
-          >
-            Mark as done
-          </UiButton>
-        </div>
+      <template #bulk-actions>
+        <UiButton
+          variant="secondary"
+          @click="markSelectedDone"
+        >
+          Mark as done
+        </UiButton>
       </template>
     </UiDataTable>
 
@@ -396,9 +381,9 @@ async function resetDemo() {
       variant="info"
       title="Sample workspace"
     >
-      Changes are kept in memory for this session and reset when the page reloads.
+      Changes are kept in memory and reset when you leave the page.
       The dataset lives separately from this page in
-      <code>projects.data.ts</code>.
+      <code class="font-vf-mono">projects.data.ts</code>.
     </UiAlert>
 
     <UiModal
@@ -440,6 +425,7 @@ async function resetDemo() {
           id="activity-due-date"
           label="Due date"
           type="date"
+          max="9999-12-31"
           required
         />
 
@@ -487,5 +473,5 @@ async function resetDemo() {
         </UiButton>
       </template>
     </UiModal>
-  </main>
+  </div>
 </template>

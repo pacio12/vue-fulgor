@@ -1,7 +1,10 @@
 
 # VueFulgor
 <p align="center">
-  <img src="./packages/admin-core/src/assets/logo-complete.svg" alt="VueFulgor" width="360" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/img/logo-dark.svg" />
+    <img src="./docs/img/logo-light.svg" alt="VueFulgor" width="360" />
+  </picture>
 </p>
 
 > **Beta:** VueFulgor is under active development. Features and public APIs may change between releases. Please report bugs and share feedback through [GitHub Issues](https://github.com/pacio12/vue-fulgor/issues).
@@ -12,6 +15,12 @@ VueFulgor is a pnpm monorepo with a reusable UI package, admin layout and naviga
 
 <p align="center">
   <img src="./docs/img/dashboard.png" alt="VueFulgor operations dashboard" />
+</p>
+
+The same page with another theme: only the values of the design tokens change.
+
+<p align="center">
+  <img src="./docs/img/theme.png" alt="The same dashboard with a plum theme and a dark sidebar" />
 </p>
 
 The starter also includes a component showcase and a user-management table with search, filtering, row selection, and pagination.
@@ -31,7 +40,7 @@ The Projects page shows a practical in-memory workspace for filtering, editing, 
 - **Reusable UI components** — Typed form controls, buttons, badges, cards, dialogs, dropdowns, tabs, feedback components, and more.
 - **Admin shell** — Responsive sidebar and top bar, route-aware navigation, breadcrumbs, and theme controls.
 - **DataTable** — Sorting, filtering, row selection, pagination, and custom cell rendering, powered by TanStack Table.
-- **Theme support** — Shared design tokens and light and dark themes.
+- **Themes** — Light and dark themes made of design tokens: [one CSS file](./packages/ui/THEMING.md) changes colors, corners, sizes, and fonts everywhere.
 - **Typed by default** — Vue 3, TypeScript, the Composition API, and `<script setup>`.
 - **Workspace monorepo** — Separate packages for UI components and admin-specific building blocks, with an integrated starter app.
 - **AI-ready development guidance** — An agent-agnostic reference helps AI assistants understand the component APIs and build consistently with VueFulgor.
@@ -56,7 +65,7 @@ The guide is written in Markdown and is not tied to a specific AI provider. An a
 
 ### Requirements
 
-- Node.js 20.19+ or 22.12+
+- Node.js 22.13+, 24, or 26+
 - pnpm 8+
 
 ### Install and run
@@ -77,10 +86,11 @@ Open the local URL printed by Vite, usually [http://localhost:5173](http://local
 
 The starter app in `apps/starter` is a working reference for the workspace packages. It includes:
 
-- **Home** — An operations dashboard with metrics, charts, alerts, maintenance, and device status.
+- **Home** — An operations dashboard with metrics, a chart, alerts, maintenance, and device status, filtered by site and period.
 - **Components** — An interactive showcase of the `@vue-fulgor/ui` components.
-- **Tables** — A user-management example with search, role filtering, row selection, and pagination.
+- **Tables** — A user-management example with search, column filters, row selection, and pagination.
 - **Projects** — A project-activity workspace with filters, row selection, bulk updates, editing, export, and resettable sample data in a separate module.
+- **Settings** — Nested pages, with a choice between two themes in *Appearance*.
 
 ## Workspace structure
 
@@ -97,7 +107,7 @@ vue-fulgor/
 
 ### `@vue-fulgor/ui`
 
-Reusable Vue components, shared styles, and design tokens. Components are exported from the package entry point and can be imported by name:
+Reusable Vue components, shared styles, and design tokens. The [theming guide](./packages/ui/THEMING.md) lists the tokens and shows how to write a theme. Components are exported from the package entry point and can be imported by name:
 
 ```vue
 <script setup lang="ts">
@@ -114,11 +124,11 @@ import { UiButton, UiInput } from '@vue-fulgor/ui'
 
 ### `@vue-fulgor/admin-core`
 
-Admin-specific building blocks built on top of the UI package, including the application layout, navigation, route integration, and breadcrumb helpers.
+Admin-specific building blocks built on top of the UI package, including the application layout, navigation, route integration, and breadcrumb helpers. Its [README](./packages/admin-core/README.md) documents the options.
 
 ## DataTable
 
-`UiDataTable` uses TanStack Table for table state and data processing, while rendering and styling remain part of the VueFulgor UI system. It supports typed column definitions, sorting, filtering, client-side and manual server-side pagination, row selection, custom cell rendering, and loading, empty, and error states.
+`UiDataTable` uses TanStack Table for table state and data processing, while rendering and styling remain part of the VueFulgor UI system. It supports typed column definitions, sorting, filtering, client-side and manual server-side pagination, row selection, custom cell rendering, and loading and empty states.
 
 For server-side pagination, filtering, or sorting, control the corresponding state in the application and provide the total row or page count returned by the API.
 
@@ -136,7 +146,8 @@ Run commands from the repository root.
 | `pnpm preview` | Preview the production build of the starter app |
 | `pnpm lint` | Run ESLint across the workspace |
 | `pnpm typecheck` | Run TypeScript checks across the workspace |
-| `pnpm prod` | Run lint, type checks, and production builds |
+| `pnpm test` | Run the unit tests of the packages |
+| `pnpm prod` | Run lint, type checks, unit tests, and production builds |
 
 ## Feedback
 

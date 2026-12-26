@@ -1,80 +1,54 @@
 <script setup lang="ts">
-import { computed, provide, ref, watch } from 'vue'
-import type { TabsSize, TabsVariant } from './types'
+import { computed, provide, ref, shallowReactive, useId } from 'vue'
+import { tabsKey, type TabsSize, type TabsVariant } from './types'
 
-interface TabsContext {
-  id: string
-  activeTab: string
-  variant: TabsVariant
-  size: TabsSize
-  setActiveTab: (value: string) => void
-  registerTrigger: (value: string, el: HTMLElement | null) => void
-  getTrigger: (value: string) => HTMLElement | null
-}
-
-interface UiTabsProps {
-  modelValue?: string
-  defaultValue?: string
-  variant?: TabsVariant
-  size?: TabsSize
-}
-
-const props = withDefaults(defineProps<UiTabsProps>(), {
-  modelValue: undefined,
-  defaultValue: undefined,
-  variant: 'line',
-  size: 'md',
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string
+    defaultValue?: string
+    variant?: TabsVariant
+    size?: TabsSize
+  }>(),
+  { variant: 'line', size: 'md' },
+)
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void
 }>()
 
-const internalValue = ref(props.defaultValue ?? props.modelValue ?? '')
-const triggers = new Map<string, HTMLElement | null>()
-const id = `ui-tabs-${Math.random().toString(36).slice(2, 9)}`
+const tabs = shallowReactive<{ value: string; disabled: boolean }[]>([])
+const firstEnabled = computed(() => tabs.find((tab) => !tab.disabled)?.value)
 
-const activeTab = computed(() => {
-  return props.modelValue !== undefined
-    ? props.modelValue
-    : internalValue.value
-})
+const internalValue = ref(props.defaultValue)
+const activeTab = computed(() => props.modelValue ?? internalValue.value ?? firstEnabled.value ?? '')
 
-watch(
-  () => props.modelValue,
-  (value) => {
-    if (value !== undefined) {
-      internalValue.value = value
-    }
-  }
-)
-
-function setActiveTab(value: string) {
-  internalValue.value = value
-  emit('update:modelValue', value)
-}
-
-function registerTrigger(value: string, el: HTMLElement | null) {
-  triggers.set(value, el)
-  if (props.modelValue === undefined && !internalValue.value && el && !el.hasAttribute('disabled')) {
-    internalValue.value = value
-  }
-}
-
-function getTrigger(value: string) {
-  return triggers.get(value) ?? null
-}
-
-provide<TabsContext>('tabs', {
-  id,
+provide(tabsKey, {
+  id: `ui-tabs-${useId()}`,
   get activeTab() {
     return activeTab.value
   },
-  variant: props.variant,
-  size: props.size,
-  setActiveTab,
-  registerTrigger,
-  getTrigger,
+  get focusableTab() {
+    return tabs.some((tab) => tab.value === activeTab.value && !tab.disabled)
+      ? activeTab.value
+      : firstEnabled.value
+  },
+  get variant() {
+    return props.variant
+  },
+  get size() {
+    return props.size
+  },
+  setActiveTab(value) {
+    internalValue.value = value
+    emit('update:modelValue', value)
+  },
+  registerTab(tab) {
+    tabs.push(tab)
+    return () => {
+      const index = tabs.indexOf(tab)
+      if (index >= 0) tabs.splice(index, 1)
+    }
+  },
 })
 </script>
 
@@ -85,9 +59,13 @@ provide<TabsContext>('tabs', {
 </template>
 
 <style scoped>
-.ui-tabs {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
+@layer components {
+  .ui-tabs {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    font-family: var(--vf-font-sans);
+  }
 }
 </style>

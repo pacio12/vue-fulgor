@@ -1,44 +1,33 @@
+@import './layers.css';
 @import './tokens.css';
+@import './tailwind-theme.css';
 
-body,
-input,
-textarea,
-select,
-table,
-button {
-  font-family: var(--font-sans);
-}
+@layer components {
+  .ui-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-.ui-page-title,
-.ui-card-title,
-.ui-stat-value,
-.ui-button--primary {
-  font-family: var(--font-display);
-}
+  .ui-title,
+  .ui-subtitle {
+    font-family: var(--vf-font-sans);
+  }
 
-.ui-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  flex-wrap: wrap;
-}
+  .ui-title {
+    font-size: var(--vf-text-xl);
+    font-weight: var(--vf-font-weight-semibold);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: var(--vf-color-text);
+    margin-bottom: 0.25rem;
+  }
 
-.ui-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--color-text);
-  margin-bottom: 0.25rem;
-}
-
-.ui-subtitle {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  .ui-subtitle {
+    font-size: var(--vf-text-md);
+    color: var(--vf-color-text-muted);
+  }
 }

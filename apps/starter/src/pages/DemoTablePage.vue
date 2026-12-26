@@ -1,117 +1,72 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import {
-  UiDataTable,
-  UiInput,
-  UiSelect,
-  UiBadge,
-  type DataTableColumn,
-} from '@vue-fulgor/ui'
+import { h, ref } from 'vue'
+import { UiBadge, UiButton, UiDataTable, useConfirm, useToast, type DataTableColumn } from '@vue-fulgor/ui'
+import { roleOptions, users as sampleUsers, userStatuses, type User } from './users.data'
 
-interface User extends Record<string, unknown> {
-  id: number
-  name: string
-  email: string
-  role: 'Admin' | 'Editor' | 'Viewer'
-  status: 'active' | 'invited' | 'suspended'
-}
-
-const roleOptions = [
-  { label: 'All roles', value: 'all' },
-  { label: 'Admin', value: 'Admin' },
-  { label: 'Editor', value: 'Editor' },
-  { label: 'Viewer', value: 'Viewer' },
-]
-
-const users = ref<User[]>([
-  { id: 1, name: 'Giulia Rossi', email: 'giulia@example.com', role: 'Admin', status: 'active' },
-  { id: 2, name: 'Marco Bianchi', email: 'marco@example.com', role: 'Editor', status: 'invited' },
-  { id: 3, name: 'Sara Conti', email: 'sara@example.com', role: 'Viewer', status: 'active' },
-  { id: 4, name: 'Luca Verdi', email: 'luca@example.com', role: 'Editor', status: 'suspended' },
-  { id: 5, name: 'Anna Neri', email: 'anna@example.com', role: 'Viewer', status: 'active' },
-  { id: 6, name: 'Paolo Gialli', email: 'paolo@example.com', role: 'Admin', status: 'active' },
-])
-
-const search = ref('')
-const roleFilter = ref<'all' | User['role']>('all')
-
-const filteredUsers = computed(() =>
-  users.value.filter((user) => {
-    const matchesSearch =
-      !search.value ||
-      [user.name, user.email, user.role]
-        .join(' ')
-        .toLowerCase()
-        .includes(search.value.toLowerCase())
-
-    const matchesRole =
-      roleFilter.value === 'all' || user.role === roleFilter.value
-
-    return matchesSearch && matchesRole
-  }),
-)
+const confirm = useConfirm()
+const toast = useToast()
+const users = ref([...sampleUsers])
 
 const columns: DataTableColumn<User>[] = [
-  {
-    accessorKey: 'name',
-    header: 'Name',
-  },
-  {
-    accessorKey: 'email',
-    header: 'Email',
-  },
+  { accessorKey: 'name', header: 'Name' },
+  { accessorKey: 'email', header: 'Email', meta: { filterable: true } },
   {
     accessorKey: 'role',
     header: 'Role',
+    meta: { filterable: true, filterType: 'select', filterOptions: roleOptions },
   },
   {
     accessorKey: 'status',
     header: 'Status',
-    cell: ({ row }) =>
-      row.original.status === 'active'
-        ? 'Active'
-        : row.original.status === 'invited'
-          ? 'Invited'
-          : 'Suspended',
+    meta: {
+      filterable: true,
+      filterType: 'select',
+      filterOptions: Object.entries(userStatuses).map(([value, { label }]) => ({ label, value })),
+    },
+    cell: ({ row }) => {
+      const { label, variant } = userStatuses[row.original.status]
+      return h(UiBadge, { variant }, { default: () => label })
+    },
   },
 ]
 
+async function remove(selected: User[]) {
+  const count = selected.length === 1 ? '1 user' : `${selected.length} users`
+  const accepted = await confirm.confirm({
+    title: `Remove ${count}?`,
+    message: 'They come back when you open the page again.',
+    variant: 'danger',
+    confirmText: 'Remove',
+  })
+  if (!accepted) return
+
+  users.value = users.value.filter((user) => !selected.some(({ id }) => id === user.id))
+  toast.success(`${count} removed`)
+}
 </script>
 
 <template>
-  <section class="space-y-6">
-    <header class="flex flex-wrap items-end justify-between gap-4 ">
-      <div>
-        <h1 class="ui-title">User management</h1>
-        <p class="ui-subtitle">
-          A <strong>DataTable</strong> example with search, filtering, selection, and pagination.
-        </p>
-      </div>
-
+  <div class="space-y-6">
+    <header>
+      <h1 class="ui-title">User management</h1>
+      <p class="ui-subtitle">
+        <code class="font-vf-mono">UiDataTable</code> with search, column filters, sorting, selection, and pagination.
+      </p>
     </header>
 
-    <div class="flex flex-wrap items-center gap-3">
-      <UiInput
-        v-model="search"
-        placeholder="Search by name, email, or role"
-        class="w-full sm:w-72"
-      />
-
-      <UiSelect v-model="roleFilter" :options="roleOptions" />
-
-      <UiBadge>{{ filteredUsers.length }} users</UiBadge>
-    </div>
-
     <UiDataTable
-      :data="filteredUsers"
+      :data="users"
       :columns="columns"
       selectable
       search-placeholder="Search users"
       :page-size-options="[5, 10, 25]"
       :initial-page-size="5"
       empty-title="No users found"
-      empty-text="Try adjusting the filters."
-      sticky-header
-    />
-  </section>
+      empty-text="Try another search or change the filters."
+    >
+      <template #bulk-actions="{ rows }">
+        <UiButton variant="secondary" icon="trash" @click="remove(rows)">Remove</UiButton>
+      </template>
+    </UiDataTable>
+  </div>
 </template>

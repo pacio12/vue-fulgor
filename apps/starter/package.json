@@ -11,6 +11,8 @@
     "typecheck": "vue-tsc -b --pretty false"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^6.0.0",
+    "@fontsource-variable/geist-mono": "^6.0.0",
     "@vue-fulgor/admin-core": "workspace:*",
     "@vue-fulgor/ui": "workspace:*",
     "vue": "^3.5.42",

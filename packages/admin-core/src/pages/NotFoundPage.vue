@@ -1,116 +1,73 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { UiButton } from '@vue-fulgor/ui'
+import { useAdminLabels } from '../composables/useAdminLabels'
+import { useUiStore } from '../stores/ui'
 
 const router = useRouter()
+const labels = useAdminLabels()
+
+// The page is outside the layout, which does it for the others.
+useUiStore().initTheme()
 </script>
 
 <template>
-  <div class="nf-shell">
+  <main class="not-found">
+    <p class="not-found__code">404</p>
+    <h1 class="not-found__title">{{ labels.notFoundTitle }}</h1>
+    <p class="not-found__text">{{ labels.notFoundText }}</p>
 
-    <!-- Decorative blobs — same technique as the login page -->
-    <div class="nf-blob nf-blob--1" />
-    <div class="nf-blob nf-blob--2" />
-
-    <div class="nf-content">
-
-      <!-- Number 404 -->
-      <p class="nf-code">404</p>
-
-      <!-- Text -->
-      <h1 class="nf-title">Page not found</h1>
-      <p class="nf-sub">
-        The page you're looking for doesn't exist or has been moved.
-      </p>
-
-      <!-- Actions -->
-      <div class="nf-actions">
-        <UiButton variant="primary" icon="house" @click="router.push('/')">
-          Back to home
-        </UiButton>
-        <UiButton variant="secondary" icon="chevronLeft" @click="router.back()">
-          Go back
-        </UiButton>
-      </div>
-
+    <div class="not-found__actions">
+      <UiButton icon="house" @click="router.push('/')">{{ labels.backToHome }}</UiButton>
+      <UiButton variant="secondary" icon="chevronLeft" @click="router.back()">{{ labels.goBack }}</UiButton>
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>
-.nf-shell {
-  position: relative;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background: var(--color-bg);
-}
+@layer components {
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 2rem 1rem;
+    background: var(--vf-color-bg);
+    color: var(--vf-color-text);
+    font-family: var(--vf-font-sans);
+    text-align: center;
+  }
 
-/* Blobs — same technique as the login page */
-.nf-blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(100px);
-  opacity: 0.12;
-  pointer-events: none;
-}
-.nf-blob--1 {
-  width: 520px; height: 520px;
-  background: var(--color-primary);
-  top: -140px; right: -140px;
-}
-.nf-blob--2 {
-  width: 400px; height: 400px;
-  background: var(--color-secondary);
-  bottom: -100px; left: -100px;
-}
+  .not-found__code {
+    color: var(--vf-color-primary-text);
+    font-size: clamp(5rem, 20vw, 8rem);
+    font-weight: var(--vf-font-weight-semibold);
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
 
-/* Content */
-.nf-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 1rem;
-  padding: 2rem;
-  max-width: 480px;
-}
+  .not-found__title {
+    margin-top: 1.5rem;
+    font-size: var(--vf-text-xl);
+    font-weight: var(--vf-font-weight-semibold);
+    letter-spacing: -0.03em;
+  }
 
-.nf-code {
-  font-size: clamp(6rem, 20vw, 10rem);
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  line-height: 1;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  user-select: none;
-}
+  .not-found__text {
+    max-width: 28rem;
+    margin-top: 0.5rem;
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-text-lg);
+  }
 
-.nf-title {
-  font-size: 1.375rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--color-text);
-}
-
-.nf-sub {
-  font-size: 0.9375rem;
-  color: var(--color-text-muted);
-  line-height: 1.6;
-}
-
-.nf-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: 0.5rem;
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
 }
 </style>

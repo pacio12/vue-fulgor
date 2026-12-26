@@ -1,32 +1,27 @@
 <script setup lang="ts">
 import { inject } from 'vue'
-import type { DropdownContext, DropdownItemTone } from './types'
+import { dropdownKey, type DropdownItemVariant } from './types'
 
-interface UiDropdownItemProps {
-  disabled?: boolean
-  tone?: DropdownItemTone
-}
+withDefaults(
+  defineProps<{
+    disabled?: boolean
+    variant?: DropdownItemVariant
+  }>(),
+  { variant: 'default' },
+)
 
-const props = withDefaults(defineProps<UiDropdownItemProps>(), {
-  disabled: false,
-  tone: 'default',
-})
+const emit = defineEmits<{ (e: 'select'): void }>()
 
-const emit = defineEmits<{
-  (e: 'select'): void
-}>()
+const dropdown = inject(dropdownKey)
+if (!dropdown) throw new Error('UiDropdownItem must be used inside UiDropdown')
 
-const dropdown = inject<DropdownContext>('dropdown')
+const { triggerRef, close } = dropdown
 
-if (!dropdown) {
-  throw new Error('UiDropdownItem must be used inside UiDropdown')
-}
-
-function onSelect() {
-  if (props.disabled) return
+function onClick() {
+  // First, so that a dialog opened by the action gives the focus back to the trigger.
+  triggerRef.value?.focus()
+  close()
   emit('select')
-  dropdown?.setOpen(false)
-  dropdown?.triggerRef?.focus()
 }
 </script>
 
@@ -34,53 +29,43 @@ function onSelect() {
   <button
     type="button"
     class="ui-dropdown-item"
-    :class="[
-      `ui-dropdown-item--${tone}`,
-      { 'ui-dropdown-item--disabled': disabled }
-    ]"
+    :class="`ui-dropdown-item--${variant}`"
     role="menuitem"
+    tabindex="-1"
     :disabled="disabled"
-    @click="onSelect"
+    @click="onClick"
   >
     <slot />
   </button>
 </template>
 
 <style scoped>
-.ui-dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: 2.25rem;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  text-align: left;
-  color: var(--color-text);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition:
-    background-color var(--transition-ui),
-    color var(--transition-ui);
-}
+@layer components {
+  .ui-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: var(--vf-control-height-md);
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--vf-radius-sm);
+    text-align: left;
+    cursor: pointer;
+  }
 
-.ui-dropdown-item:hover:not(.ui-dropdown-item--disabled) {
-  background: var(--color-surface-offset);
-}
+  .ui-dropdown-item:hover:not(:disabled) { background: var(--vf-color-surface-muted); }
 
-.ui-dropdown-item--danger {
-  color: var(--color-error);
-}
+  .ui-dropdown-item:focus-visible {
+    outline: var(--vf-focus-width) solid var(--vf-color-focus);
+    outline-offset: calc(-1 * var(--vf-focus-width));
+    background: var(--vf-color-surface-muted);
+  }
 
-.ui-dropdown-item--danger:hover:not(.ui-dropdown-item--disabled) {
-  background: var(--color-error-hover);
-  color: var( --color-gray-100);
-}
+  .ui-dropdown-item--danger { color: var(--vf-color-danger-text); }
 
-.ui-dropdown-item--disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  .ui-dropdown-item--danger:hover:not(:disabled),
+  .ui-dropdown-item--danger:focus-visible { background: var(--vf-color-danger-soft); }
+
+  .ui-dropdown-item:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 </style>

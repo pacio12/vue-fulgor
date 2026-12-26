@@ -1,125 +1,54 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { TabsContext } from './types'
+import { inject } from 'vue'
+import { tabsKey } from './types'
 
-const tabs = inject<TabsContext>('tabs')!
+const tabs = inject(tabsKey)
+if (!tabs) throw new Error('UiTabsList must be used inside UiTabs')
 
-const listRef = ref<HTMLElement | null>(null)
-const indicatorStyle = ref({
-  width: '0px',
-  transform: 'translateX(0px)',
-  opacity: '0',
-})
+function onKeydown(event: KeyboardEvent) {
+  const list = event.currentTarget as HTMLElement
+  const items = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'))
+  const current = items.indexOf(document.activeElement as HTMLButtonElement)
+  if (current < 0) return
 
-const showIndicator = computed(() => !!tabs.activeTab)
+  let next: number
+  if (event.key === 'ArrowRight') next = (current + 1) % items.length
+  else if (event.key === 'ArrowLeft') next = (current - 1 + items.length) % items.length
+  else if (event.key === 'Home') next = 0
+  else if (event.key === 'End') next = items.length - 1
+  else return
 
-async function updateIndicator() {
-  await nextTick()
-
-  const listEl = listRef.value
-  const activeTrigger = tabs.getTrigger(tabs.activeTab)
-
-  if (!listEl || !activeTrigger) {
-    indicatorStyle.value = {
-      width: '0px',
-      transform: 'translateX(0px)',
-      opacity: '0',
-    }
-    return
-  }
-
-  const listRect = listEl.getBoundingClientRect()
-  const triggerRect = activeTrigger.getBoundingClientRect()
-  const offsetLeft = triggerRect.left - listRect.left
-
-  indicatorStyle.value = {
-    width: `${triggerRect.width}px`,
-    transform: `translateX(${offsetLeft}px)`,
-    opacity: '1',
-  }
+  event.preventDefault()
+  const item = items[next]!
+  item.focus()
+  tabs!.setActiveTab(item.dataset.value!)
 }
-
-watch(
-  () => tabs.activeTab,
-  () => {
-    updateIndicator()
-  },
-  { immediate: true }
-)
-
-onMounted(() => {
-  updateIndicator()
-  window.addEventListener('resize', updateIndicator)
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', updateIndicator)
-})
 </script>
 
 <template>
-  <div
-    ref="listRef"
-    class="ui-tabs-list"
-    :class="`ui-tabs-list--${tabs.variant}`"
-    role="tablist"
-    aria-orientation="horizontal"
-  >
-    <div
-      v-if="showIndicator"
-      class="ui-tabs-list__indicator"
-      :class="`ui-tabs-list__indicator--${tabs.variant}`"
-      :style="indicatorStyle"
-      aria-hidden="true"
-    />
+  <div class="ui-tabs-list" :class="`ui-tabs-list--${tabs.variant}`" role="tablist" @keydown="onKeydown">
     <slot />
   </div>
 </template>
 
 <style scoped>
-.ui-tabs-list {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: 100%;
-  overflow-x:auto;
-}
+@layer components {
+  .ui-tabs-list {
+    display: flex;
+    gap: 0.25rem;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
 
-.ui-tabs-list--line {
-  gap: 0;
-  border-bottom: 1px solid var(--color-border);
-}
+  /* A shadow, because the active tab has to cover the line */
+  .ui-tabs-list--line { box-shadow: inset 0 -1px var(--vf-color-border); }
 
-.ui-tabs-list--pills {
-  gap: var(--space-1);
-  padding: var(--space-1);
-  background: var(--color-surface-offset);
-  border-radius: var(--radius-lg);
-  width: fit-content;
-}
-
-.ui-tabs-list__indicator {
-  position: absolute;
-  left: 0;
-  pointer-events: none;
-  transition:
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    width 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 180ms ease;
-}
-
-.ui-tabs-list__indicator--line {
-  bottom: -1px;
-  height: 2px;
-  background: var(--color-primary);
-  border-radius: 999px;
-}
-
-.ui-tabs-list__indicator--pills {
-  top: var(--space-1);
-  bottom: var(--space-1);
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  .ui-tabs-list--pills {
+    width: fit-content;
+    padding: 0.1875rem;
+    border-radius: var(--vf-radius-md);
+    background: var(--vf-color-surface-muted);
+  }
 }
 </style>

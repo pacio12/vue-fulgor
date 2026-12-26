@@ -2,31 +2,25 @@
 import type { IconProps } from '../../icons'
 import UiIcon from './UiIcon.vue'
 
-
-interface UiCardProps {
-  title?: string,
-  subtitle?: string,
+withDefaults(defineProps<{
+  title?: string
+  /** Element of the title: the heading level depends on where the card is. */
+  titleTag?: 'h2' | 'h3' | 'h4' | 'div'
+  subtitle?: string
   titleIcon?: IconProps
-}
-
-defineProps<UiCardProps>()
+}>(), { titleTag: 'h2' })
 </script>
 
 <template>
   <div class="ui-card">
-    <div class="ui-card__header">
-      <div v-if="$slots.header">
-        <slot name="header" />
-      </div>
-      <div v-else>
-        <div class="flex items-center gap-2">
-          <div v-if="titleIcon" class="ui-card__title-icon">
-            <UiIcon :name="titleIcon.name" :size="titleIcon.size" :stroke-width="titleIcon.strokeWidth" />
-          </div>
-          <div v-if="title" class="ui-card__title">{{ title }}</div>
-        </div>
+    <div v-if="$slots.header || title || subtitle || titleIcon" class="ui-card__header">
+      <slot name="header">
+        <component :is="title ? titleTag : 'div'" v-if="title || titleIcon" class="ui-card__title">
+          <UiIcon v-if="titleIcon" v-bind="titleIcon" />
+          {{ title }}
+        </component>
         <div v-if="subtitle" class="ui-card__subtitle">{{ subtitle }}</div>
-      </div>
+      </slot>
     </div>
 
     <div class="ui-card__body">
@@ -36,39 +30,39 @@ defineProps<UiCardProps>()
 </template>
 
 <style scoped>
-.ui-card {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--transition-ui), border-color var(--transition-ui);
-}
+@layer components {
+  .ui-card {
+    min-width: 0;
+    border: 1px solid var(--vf-color-border);
+    border-radius: var(--vf-radius-lg);
+    background: var(--vf-color-surface);
+    color: var(--vf-color-text);
+    font-family: var(--vf-font-sans);
+  }
 
-.ui-card:hover {
-  box-shadow: var(--shadow-md);
-  border-color: var(--color-surface-offset-2);
-}
+  .ui-card__header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--vf-color-border);
+    font-size: var(--vf-text-lg);
+    font-weight: var(--vf-font-weight-semibold);
+  }
 
-.ui-card__header {
-  border-bottom: 1px solid var(--color-border);
-  padding: 0.875rem 1.125rem;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text);
-}
+  .ui-card__title {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
 
-.ui-card__title {
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--color-text);
-}
+  .ui-card__subtitle {
+    margin-top: 0.1875rem;
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-text-sm);
+    font-weight: var(--vf-font-weight-regular);
+  }
 
-.ui-card__subtitle {
-  margin-top: var(--space-1);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-.ui-card__body {
-  padding: 1rem 1.125rem;
+  .ui-card__body { padding: 1.25rem; }
 }
 </style>

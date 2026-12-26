@@ -1,7 +1,7 @@
 export type TaskStatus = 'Not started' | 'In progress' | 'Blocked' | 'Done'
 export type TaskPriority = 'Low' | 'Medium' | 'High'
 
-export interface DemoTask extends Record<string, unknown> {
+export interface DemoTask {
   id: number
   title: string
   project: string

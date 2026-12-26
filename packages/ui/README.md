@@ -15,18 +15,29 @@ Vite:
 npm install -D tailwindcss @tailwindcss/vite
 ```
 
-Import the component styles and the Tailwind entry point once in the application
-stylesheet:
+Import the Tailwind entry point in the application stylesheet:
 
 ```css
 @import "tailwindcss";
 @import "@vue-fulgor/ui/tailwind.css";
-@import "@vue-fulgor/ui/style.css";
+```
+
+Import the component styles once, from the application entry point and before the
+stylesheet above, so that utility classes can override them:
+
+```ts
+import '@vue-fulgor/ui/style.css'
+import './style.css'
 ```
 
 The Tailwind entry point scans the package components for utility classes and
 loads VueFulgor's design tokens. Configure Tailwind CSS 4 in the consuming app.
 Components and types are imported from `@vue-fulgor/ui`.
+
+### Theme and fonts
+
+[THEMING.md](./THEMING.md) explains how to change colors, corners, sizes and fonts with one
+CSS file, and how to load Geist, the font the components are designed with.
 
 ### Remote `UiSelect`
 

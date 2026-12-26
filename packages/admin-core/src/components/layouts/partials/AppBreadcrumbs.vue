@@ -1,165 +1,112 @@
+<script setup lang="ts">
+import { RouterLink } from 'vue-router'
+import { UiDropdown, UiDropdownContent, UiDropdownTrigger, UiIcon } from '@vue-fulgor/ui'
+import { useAdminLabels } from '../../../composables/useAdminLabels'
+import { useBreadcrumbs } from '../../../composables/useBreadcrumbs'
+import NavMenuItems from './NavMenuItems.vue'
+
+const { items } = useBreadcrumbs()
+const labels = useAdminLabels()
+</script>
+
 <template>
-  <nav aria-label="Breadcrumb" class="breadcrumbs">
-    <template v-for="(item, index) in items" :key="`${item.label}-${index}`">
+  <nav :aria-label="labels.breadcrumbs" class="app-breadcrumbs">
+    <ol class="app-breadcrumbs__list">
+      <li v-for="(item, index) in items" :key="index" class="app-breadcrumbs__item">
+        <UiIcon v-if="index > 0" name="chevronRight" :size="14" class="app-breadcrumbs__separator" />
 
-      <!-- Separator -->
-      <UiIcon
-          v-if="index > 0"
-          name="chevronRight"
-          :size="14"
-          class="breadcrumbs__sep"
-          aria-hidden="true"
-      />
+        <UiDropdown v-if="item.children" class="app-breadcrumbs__dropdown">
+          <UiDropdownTrigger
+            class="app-breadcrumbs__link"
+            :aria-current="index === items.length - 1 ? 'page' : undefined"
+          >
+            <span class="app-breadcrumbs__label">{{ item.label }}</span>
+            <UiIcon name="chevronDown" :size="14" />
+          </UiDropdownTrigger>
+          <UiDropdownContent>
+            <NavMenuItems :items="item.children" />
+          </UiDropdownContent>
+        </UiDropdown>
 
-      <!-- Item with dropdown — whole label is the trigger -->
-      <UiDropdown v-if="item.children?.length">
-        <UiDropdownTrigger class="breadcrumbs__pill breadcrumbs__pill--trigger">
-          <UiIcon v-if="item.icon" v-bind="item.icon" :size="14" class="breadcrumbs__icon" />
-          <span>{{ item.label }}</span>
-          <UiIcon name="chevronDown" :size="13" class="breadcrumbs__chevron" />
-        </UiDropdownTrigger>
+        <span v-else-if="index === items.length - 1" class="app-breadcrumbs__current app-breadcrumbs__label" aria-current="page">
+          {{ item.label }}
+        </span>
 
-        <UiDropdownContent align="start" side="bottom">
-          <template v-for="child in item.children" :key="child.path ?? child.label">
+        <RouterLink v-else-if="item.path" :to="item.path" class="app-breadcrumbs__link">
+          <span class="app-breadcrumbs__label">{{ item.label }}</span>
+        </RouterLink>
 
-            <!-- Leaf — navigable -->
-            <UiDropdownItem
-                v-if="child.path"
-                @select="$router.push(`/${child.path}`)"
-            >
-              <UiIcon v-if="child.icon" v-bind="child.icon" :size="15" />
-              {{ child.label }}
-            </UiDropdownItem>
-
-            <!-- Group — section label + its children -->
-            <template v-else-if="child.children?.length">
-              <div class="breadcrumbs__dropdown-group-label">{{ child.label }}</div>
-              <UiDropdownItem
-                  v-for="grandchild in child.children"
-                  :key="grandchild.path"
-                  class="breadcrumbs__dropdown-subitem"
-                  @select="grandchild.path && $router.push(`/${grandchild.path}`)"
-              >
-                <UiIcon v-if="grandchild.icon" v-bind="grandchild.icon" :size="15" />
-                {{ grandchild.label }}
-              </UiDropdownItem>
-            </template>
-
-          </template>
-        </UiDropdownContent>
-      </UiDropdown>
-
-      <!-- Plain link (navigable, no children, not the current page) -->
-      <RouterLink
-          v-else-if="item.path && index < items.length - 1"
-          :to="item.path"
-          class="breadcrumbs__pill breadcrumbs__pill--link"
-      >
-        <UiIcon v-if="item.icon" v-bind="item.icon" :size="14" class="breadcrumbs__icon" />
-        <span>{{ item.label }}</span>
-      </RouterLink>
-
-      <!-- Current page (last item, not interactive) -->
-      <span v-else class="breadcrumbs__pill breadcrumbs__pill--current">
-        <UiIcon v-if="item.icon" v-bind="item.icon" :size="14" class="breadcrumbs__icon" />
-        {{ item.label }}
-      </span>
-
-    </template>
+        <span v-else class="app-breadcrumbs__text app-breadcrumbs__label">{{ item.label }}</span>
+      </li>
+    </ol>
   </nav>
 </template>
 
-<script setup lang="ts">
-import { RouterLink } from 'vue-router'
-import {
-  UiIcon,
-  UiDropdown, UiDropdownTrigger, UiDropdownContent, UiDropdownItem,
-} from '@vue-fulgor/ui'
-import { useBreadcrumbs } from '../../../composables/useBreadcrumbs'
-
-const { items } = useBreadcrumbs()
-</script>
-
 <style scoped>
-.breadcrumbs {
-  display: flex;
-  align-items: center;
-  gap: 0.125rem;
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
-  min-width: 0;
-  flex-wrap: wrap;
-}
+@layer components {
+  .app-breadcrumbs { min-width: 0; }
 
-.breadcrumbs__sep {
-  color: var(--color-border);
-  flex-shrink: 0;
-  margin: 0 0.0625rem;
-}
+  .app-breadcrumbs__list {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-text-md);
+    list-style: none;
+  }
 
-.breadcrumbs__icon {
-  flex-shrink: 0;
-}
+  .app-breadcrumbs__item {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
 
-/* Shared pill style for all breadcrumb segments */
-.breadcrumbs__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.3125rem 0.5625rem;
-  border-radius: var(--radius-md);
-  white-space: nowrap;
-  transition: background-color 150ms ease, color 150ms ease;
-}
+  /* When there is no room every segment is cut, the current page less than the others. */
+  .app-breadcrumbs__item:last-child { flex-shrink: 0.5; }
 
-/* Navigable segments (link or dropdown trigger) */
-.breadcrumbs__pill--link,
-.breadcrumbs__pill--trigger {
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
+  .app-breadcrumbs__dropdown { min-width: 0; }
 
-.breadcrumbs__pill--link:hover,
-.breadcrumbs__pill--trigger:hover {
-  background: var(--color-surface-offset);
-  color: var(--color-text);
-}
+  .app-breadcrumbs__separator { opacity: 0.7; }
 
-/* Open dropdown — keep the highlighted state */
-.breadcrumbs__pill--trigger[aria-expanded="true"] {
-  background: var(--color-surface-offset);
-  color: var(--color-text);
-}
+  .app-breadcrumbs__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.25rem 0.375rem;
+    border-radius: var(--vf-radius-sm);
+  }
 
-.breadcrumbs__pill--trigger[aria-expanded="true"] .breadcrumbs__chevron {
-  transform: rotate(180deg);
-}
+  .app-breadcrumbs__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
-.breadcrumbs__chevron {
-  color: var(--color-text-muted);
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+  .app-breadcrumbs__link:hover,
+  .app-breadcrumbs__link[aria-expanded="true"] {
+    background: var(--vf-color-surface-muted);
+    color: var(--vf-color-text);
+  }
 
-/* Current page */
-.breadcrumbs__pill--current {
-  color: var(--color-text);
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  .app-breadcrumbs__link:focus-visible {
+    outline: var(--vf-focus-width) solid var(--vf-color-focus);
+    outline-offset: 0;
+  }
 
-/* Dropdown content extras */
-.breadcrumbs__dropdown-group-label {
-  padding: 0.375rem 0.75rem 0.25rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-text-muted);
-  opacity: 0.7;
-}
+  .app-breadcrumbs__text,
+  .app-breadcrumbs__current { padding: 0.25rem 0.375rem; }
 
-.breadcrumbs__dropdown-subitem {
-  padding-left: 1.625rem;
+  .app-breadcrumbs__current {
+    color: var(--vf-color-text);
+    font-weight: var(--vf-font-weight-medium);
+  }
+
+  /* Only the current page fits next to the buttons. */
+  @media (max-width: 767.98px) {
+    .app-breadcrumbs__item:not(:last-child),
+    .app-breadcrumbs__separator { display: none; }
+  }
 }
 </style>

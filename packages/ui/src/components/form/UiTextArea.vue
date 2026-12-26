@@ -1,239 +1,154 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useAttrs, watch } from 'vue'
-import UiIcon from '../base/UiIcon.vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useField } from '../../composables/useField'
+import UiFieldMessage from './UiFieldMessage.vue'
 
-defineOptions({
-  inheritAttrs: false,
-})
+defineOptions({ inheritAttrs: false })
 
-interface UiTextareaProps {
-  id?: string
-  label?: string
-  modelValue?: string
-  hint?: string
-  error?: string
-  rows?: number
-  resize?: 'none' | 'vertical' | 'horizontal' | 'both'
-  autosize?: boolean
-  maxLength?: number
-  showCounter?: boolean
-}
-
-const props = withDefaults(defineProps<UiTextareaProps>(), {
-  rows: 4,
-  resize: 'vertical',
-  autosize: false,
-  showCounter: false,
-})
+const props = withDefaults(
+  defineProps<{
+    id?: string
+    label?: string
+    hint?: string
+    error?: string
+    size?: 'sm' | 'md' | 'lg'
+    disabled?: boolean
+    rows?: number
+    resize?: 'none' | 'vertical' | 'horizontal' | 'both'
+    autosize?: boolean
+    maxLength?: number
+    showCounter?: boolean
+    /** Text of the counter, for example to translate it. */
+    counterText?: (length: number, maxLength?: number) => string
+  }>(),
+  {
+    size: 'md',
+    rows: 4,
+    resize: 'vertical',
+    counterText: (length: number, maxLength?: number) =>
+      maxLength ? `${length}/${maxLength}` : `${length} characters`,
+  },
+)
 
 const model = defineModel<string>({ default: '' })
-const attrs = useAttrs()
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
-
-const generatedId = `ui-textarea-${Math.random().toString(36).slice(2, 9)}`
-const textareaId = computed(() => props.id ?? generatedId)
-const hintId = computed(() => `${textareaId.value}-hint`)
-const errorId = computed(() => `${textareaId.value}-error`)
-const counterId = computed(() => `${textareaId.value}-counter`)
 
 const currentLength = computed(() => model.value?.length ?? 0)
 const hasCounter = computed(() => props.showCounter || !!props.maxLength)
+const isFull = computed(() => !!props.maxLength && currentLength.value >= props.maxLength)
 
-const describedBy = computed(() => {
-  const ids: string[] = []
+const { id, messageId, message, rootAttrs, controlAttrs } = useField(props, () =>
+  hasCounter.value ? counterId.value : undefined,
+)
+const counterId = computed(() => `${id.value}-counter`)
 
-  if (props.hint && !props.error) ids.push(hintId.value)
-  if (props.error) ids.push(errorId.value)
-  if (hasCounter.value) ids.push(counterId.value)
-
-  return ids.length ? ids.join(' ') : undefined
-})
-
-function resizeTextarea() {
-  if (!props.autosize || !textareaRef.value) return
-
-  const el = textareaRef.value
-  el.style.height = 'auto'
-  el.style.height = `${el.scrollHeight}px`
+function fitHeight() {
+  const element = textareaRef.value
+  if (!element) return
+  element.style.height = ''
+  // There is nothing to measure while it is hidden, for instance in a closed tab.
+  if (!props.autosize || !element.scrollHeight) return
+  const borders = element.offsetHeight - element.clientHeight
+  element.style.height = `${element.scrollHeight + borders}px`
 }
 
-watch(model, async () => {
-  if (!props.autosize) return
+// The lines also wrap differently when the width changes, or when it is shown.
+let observer: ResizeObserver | undefined
+let width = 0
+
+onMounted(() => {
+  fitHeight()
+  if (typeof ResizeObserver === 'undefined') return
+  observer = new ResizeObserver(([entry]) => {
+    if (entry.contentRect.width === width) return
+    width = entry.contentRect.width
+    fitHeight()
+  })
+  observer.observe(textareaRef.value!)
+})
+onBeforeUnmount(() => observer?.disconnect())
+
+watch([model, () => props.autosize], async () => {
   await nextTick()
-  resizeTextarea()
+  fitHeight()
 })
 
-watch(
-    () => props.autosize,
-    async (enabled) => {
-      if (!enabled || !textareaRef.value) return
-      await nextTick()
-      resizeTextarea()
-    }
-)
-
-onMounted(async () => {
-  if (!props.autosize) return
-  await nextTick()
-  resizeTextarea()
+defineExpose({
+  focus: () => textareaRef.value?.focus(),
 })
 </script>
 
 <template>
-  <div class="ui-textarea-wrap" :class="{ 'ui-textarea-wrap--error': error }">
-    <div class="ui-textarea-label-row" v-if="label || hasCounter">
-      <label v-if="label" :for="textareaId" class="ui-label">
-        {{ label }}
-      </label>
+  <div
+    v-bind="rootAttrs"
+    class="ui-field"
+    :class="[`ui-field--${size}`, { 'ui-field--error': error, 'ui-field--disabled': disabled }]"
+  >
+    <div v-if="label || hasCounter" class="ui-textarea__header">
+      <label v-if="label" :for="id" class="ui-field__label">{{ label }}</label>
 
-      <p
-          v-if="hasCounter"
-          :id="counterId"
-          class="ui-counter"
-          :class="{ 'ui-counter--limit': maxLength && currentLength >= maxLength }"
+      <span
+        v-if="hasCounter"
+        :id="counterId"
+        class="ui-textarea__counter"
+        :class="{ 'ui-textarea__counter--full': isFull }"
       >
-        <template v-if="maxLength">
-          {{ currentLength }}/{{ maxLength }}
-        </template>
-        <template v-else>
-          {{ currentLength }} caratteri
-        </template>
-      </p>
+        {{ counterText(currentLength, maxLength) }}
+      </span>
     </div>
 
-    <div class="ui-textarea-inner" :class="{ 'ui-textarea-inner--limit': maxLength && currentLength >= maxLength}">
+    <div class="ui-field__box ui-textarea__box" :style="{ resize: autosize ? 'none' : resize }">
       <textarea
-          :id="textareaId"
-          ref="textareaRef"
-          v-model="model"
-          class="ui-textarea"
-          :rows="rows"
-          :maxlength="maxLength"
-          :aria-invalid="error ? 'true' : undefined"
-          :aria-describedby="describedBy"
-          :style="{ resize: autosize ? 'none' : resize }"
-          v-bind="attrs"
+        :id="id"
+        ref="textareaRef"
+        v-model="model"
+        class="ui-field__native ui-textarea__native"
+        :rows="rows"
+        :maxlength="maxLength"
+        :disabled="disabled"
+        v-bind="controlAttrs"
       />
     </div>
 
-    <p
-        v-if="hint && !error"
-        :id="hintId"
-        class="ui-hint"
-    >
-      {{ hint }}
-    </p>
-
-    <div v-if="error" :id="errorId" class="ui-error-wrap">
-      <UiIcon name="circleAlert" :size="18" class="ui-error-icon" />
-      <p class="ui-error">{{ error }}</p>
-    </div>
+    <UiFieldMessage :id="messageId" :message="message" />
   </div>
 </template>
 
 <style scoped>
-.ui-textarea-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
+@layer components {
+  .ui-textarea__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
 
-.ui-textarea-label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
+  .ui-textarea__counter {
+    margin-left: auto;
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
 
-.ui-label {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
+  .ui-textarea__counter--full {
+    color: var(--vf-color-warning-text);
+    font-weight: var(--vf-font-weight-semibold);
+  }
 
-.ui-counter {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
+  /* The box is resized, not the textarea: the border follows in both directions. */
+  .ui-textarea__box {
+    align-items: stretch;
+    max-width: 100%;
+    overflow: hidden;
+  }
 
-.ui-counter--limit {
-  color: var(--color-warning);
-  font-weight: 600;
-}
-
-.ui-textarea-inner {
-  display: flex;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-input);
-  transition:
-      border-color var(--transition-ui),
-      box-shadow var(--transition-ui),
-      background-color var(--transition-ui);
-  overflow: hidden;
-}
-
-.ui-textarea-inner--limit {
-  border-color: var(--color-warning) !important;
-  background: var(--color-warning-light) !important;
-}
-
-.ui-textarea-inner:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 15%, transparent);
-}
-
-.ui-textarea-wrap--error .ui-textarea-inner {
-  border-color: var(--color-error);
-}
-
-.ui-textarea-wrap--error .ui-textarea-inner:focus-within {
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-error) 15%, transparent);
-}
-
-.ui-textarea {
-  width: 100%;
-  min-width: 0;
-  padding: 0.75rem 0.875rem;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  background: none;
-  border: none;
-  outline: none;
-  color: var(--color-text);
-  font-family: inherit;
-}
-
-.ui-textarea::placeholder {
-  color: var(--color-text-muted);
-}
-
-.ui-hint {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-
-.ui-error-wrap {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.25rem;
-}
-
-.ui-error-icon {
-  margin-top: 1px;
-  color: var(--color-error);
-  flex-shrink: 0;
-}
-
-.ui-error {
-  font-size: var(--text-xs);
-  color: var(--color-error);
-}
-
-@media (max-width: 768px) {
-  .ui-textarea {
-    font-size: 16px;
+  .ui-textarea__native {
+    display: block;
+    resize: none;
+    padding: 0.4375rem 0.75rem;
+    border-radius: inherit;
+    line-height: 1.5;
   }
 }
 </style>

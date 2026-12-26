@@ -1,72 +1,121 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
+import { useToast } from '../../composables/useToast'
 import UiAlert from './UiAlert.vue'
-import {useToast} from '../../composables/useToast'
 
-const toast = useToast()
+withDefaults(
+  defineProps<{
+    /** Accessible name of the area. */
+    label?: string
+    /** Accessible name of the close buttons. */
+    closeLabel?: string
+  }>(),
+  { label: 'Notifications', closeLabel: 'Close' },
+)
 
-const toastList = ref(toast.toasts);
+const { toasts, remove, pause, resume } = useToast()
 
+const viewportRef = ref<HTMLElement | null>(null)
+const isHovered = ref(false)
+const isFocused = ref(false)
+let returnTarget: HTMLElement | null = null
+
+watch([isHovered, isFocused], ([hovered, focused]) => (hovered || focused ? pause() : resume()))
+
+// A removed element never sends mouseleave or focusout.
+watch(
+  () => toasts.value.length,
+  (length) => {
+    if (length) return
+    isHovered.value = false
+    isFocused.value = false
+  },
+)
+
+onBeforeUnmount(resume)
+
+function onFocusin(event: FocusEvent) {
+  isFocused.value = true
+  const from = event.relatedTarget
+  if (from instanceof HTMLElement && !viewportRef.value?.contains(from)) returnTarget = from
+}
+
+function onFocusout(event: FocusEvent) {
+  if (!viewportRef.value?.contains(event.relatedTarget as Node | null)) isFocused.value = false
+}
+
+function dismiss(id: number) {
+  // Its button is about to disappear, with the focus on it.
+  if (viewportRef.value?.contains(document.activeElement)) {
+    if (returnTarget?.isConnected) returnTarget.focus()
+    else (document.activeElement as HTMLElement).blur()
+  }
+  remove(id)
+}
 </script>
 
 <template>
   <Teleport to="body">
     <div
-        class="ui-toast-viewport"
-        aria-live="polite"
-        aria-atomic="true"
+      ref="viewportRef"
+      class="ui-toast-viewport"
+      role="region"
+      :aria-label="label"
+      aria-live="polite"
+      @mouseenter="isHovered = true"
+      @mouseleave="isHovered = false"
+      @focusin="onFocusin"
+      @focusout="onFocusout"
     >
       <TransitionGroup name="ui-toast">
-        <div
-            v-for="item in toastList"
-            :key="item.id"
-            class="ui-toast-item"
+        <UiAlert
+          v-for="toast in toasts"
+          :key="toast.id"
+          class="ui-toast"
+          :variant="toast.variant"
+          :title="toast.title"
+          :dismissible="toast.dismissible"
+          :close-label="closeLabel"
+          @dismiss="dismiss(toast.id)"
         >
-          <UiAlert
-              :variant="item.variant"
-              :title="item.title"
-              :dismissible="item.dismissible"
-              @dismiss="toast.remove(item.id)"
-          >
-            {{ item.message }}
-          </UiAlert>
-        </div>
+          {{ toast.message }}
+        </UiAlert>
       </TransitionGroup>
     </div>
   </Teleport>
 </template>
 
 <style scoped>
-.ui-toast-viewport {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  width: min(420px, calc(100vw - 2rem));
-  pointer-events: none;
-}
+@layer components {
+  .ui-toast-viewport {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: var(--vf-z-toast);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(24rem, calc(100vw - 2rem));
+    pointer-events: none;
+  }
 
-.ui-toast-item {
-  pointer-events: auto;
-}
+  .ui-toast {
+    box-shadow: var(--vf-shadow-overlay);
+    pointer-events: auto;
+  }
 
-.ui-toast-enter-active,
-.ui-toast-leave-active {
-  transition:
-      opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+  .ui-toast-enter-active,
+  .ui-toast-leave-active,
+  .ui-toast-move {
+    transition:
+      opacity var(--vf-duration-base) var(--vf-ease),
+      transform var(--vf-duration-base) var(--vf-ease);
+  }
 
-.ui-toast-enter-from,
-.ui-toast-leave-to {
-  opacity: 0;
-  transform: translateY(-10px) scale(0.96);
-}
-
-.ui-toast-move {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  .ui-toast-enter-from,
+  .ui-toast-leave-to {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
 }
 </style>

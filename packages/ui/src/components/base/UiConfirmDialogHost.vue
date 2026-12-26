@@ -1,22 +1,32 @@
 <script setup lang="ts">
-import UiConfirmDialog from './UiConfirmDialog.vue'
+import { onBeforeUnmount } from 'vue'
 import { useConfirm } from '../../composables/useConfirm'
-import {ref} from "vue";
+import UiConfirmDialog from './UiConfirmDialog.vue'
+import type { ModalLabels } from './UiModal.vue'
 
-const confirm = useConfirm()
-const confirm_state = ref(confirm.state);
+defineProps<{
+  /** Texts to replace, for example to translate them. */
+  labels?: Partial<ModalLabels>
+}>()
+
+const { state, onCancel, onConfirm } = useConfirm()
+
+// Without a dialog nobody can answer.
+onBeforeUnmount(onCancel)
 </script>
 
 <template>
   <UiConfirmDialog
-      :model-value="confirm_state.open"
-      :title="confirm_state.title"
-      :message="confirm_state.message"
-      :confirm-text="confirm_state.confirmText"
-      :cancel-text="confirm_state.cancelText"
-      :variant="confirm_state.variant"
-      @update:modelValue="(value) => { if (!value) confirm.close() }"
-      @confirm="confirm.onConfirm"
-      @cancel="confirm.onCancel"
+    :model-value="state.open"
+    :title="state.title"
+    :message="state.message"
+    :confirm-text="state.confirmText"
+    :cancel-text="state.cancelText"
+    :variant="state.variant"
+    :close-on-backdrop="state.closeOnBackdrop"
+    :close-on-esc="state.closeOnEsc"
+    :labels="labels"
+    @confirm="onConfirm"
+    @cancel="onCancel"
   />
 </template>
