@@ -26,51 +26,54 @@ defineEmits(['dismiss'])
 </script>
 
 <style scoped>
-.ui-alert {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-lg);
-  border: 1px solid transparent;
-  border-left-width: 3px;
-  font-size: var(--text-sm);
-  border-radius:  var(--radius-lg) var(--radius-lg) ;
-}
+@layer components {
+  .ui-alert {
+    font-family: var(--vf-font-sans);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid transparent;
+    border-left-width: 3px;
+    font-size: var(--text-sm);
+    border-radius:  var(--radius-lg) var(--radius-lg) ;
+  }
 
-.ui-alert--info    { background: var(--color-info-light);    border-color: transparent; border-left-color: var(--color-info); }
-.ui-alert--success { background: var(--color-success-light); border-color: transparent; border-left-color: var(--color-success); }
-.ui-alert--warning { background: var(--color-warning-light); border-color: transparent; border-left-color: var(--color-warning); }
-.ui-alert--danger  { background: var(--color-error-light);   border-color: transparent; border-left-color: var(--color-error); }
+  .ui-alert--info    { background: var(--color-info-light);    border-color: transparent; border-left-color: var(--color-info); }
+  .ui-alert--success { background: var(--color-success-light); border-color: transparent; border-left-color: var(--color-success); }
+  .ui-alert--warning { background: var(--color-warning-light); border-color: transparent; border-left-color: var(--color-warning); }
+  .ui-alert--danger  { background: var(--color-error-light);   border-color: transparent; border-left-color: var(--color-error); }
 
-.ui-alert-icon {
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-.ui-alert--info    .ui-alert-icon { color: var(--color-info); }
-.ui-alert--success .ui-alert-icon { color: var(--color-success); }
-.ui-alert--warning .ui-alert-icon { color: var(--color-warning); }
-.ui-alert--danger  .ui-alert-icon { color: var(--color-error); }
+  .ui-alert-icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .ui-alert--info    .ui-alert-icon { color: var(--color-info); }
+  .ui-alert--success .ui-alert-icon { color: var(--color-success); }
+  .ui-alert--warning .ui-alert-icon { color: var(--color-warning); }
+  .ui-alert--danger  .ui-alert-icon { color: var(--color-error); }
 
-.ui-alert-body {
-  flex: 1;
-  color: var(--color-text);
-  line-height: 1.5;
-}
+  .ui-alert-body {
+    flex: 1;
+    color: var(--color-text);
+    line-height: 1.5;
+  }
 
-.ui-alert-title {
-  font-weight: 600;
-  margin-bottom: 0.125rem;
-  color: var(--color-text);
-}
+  .ui-alert-title {
+    font-weight: 600;
+    margin-bottom: 0.125rem;
+    color: var(--color-text);
+  }
 
-.ui-alert-close {
-  color: var(--color-text-muted);
-  border-radius: var(--radius-sm);
-  transition: color var(--transition-ui), background-color var(--transition-ui);
-  cursor: pointer;
-  padding: 2px;
-  margin-top: 1px;
+  .ui-alert-close {
+    color: var(--color-text-muted);
+    border-radius: var(--radius-sm);
+    transition: color var(--transition-ui), background-color var(--transition-ui);
+    cursor: pointer;
+    padding: 2px;
+    margin-top: 1px;
+  }
+  .ui-alert-close:hover { color: var(--color-text); background: var(--color-surface-offset); }
 }
-.ui-alert-close:hover { color: var(--color-text); background: var(--color-surface-offset); }
 </style>

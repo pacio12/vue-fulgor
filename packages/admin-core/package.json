@@ -8,6 +8,7 @@
     "dist",
     "src/**/*.vue",
     "src/assets/**",
+    "!src/**/*.test.ts",
     "tailwind.css",
     "README.md",
     "LICENSE"

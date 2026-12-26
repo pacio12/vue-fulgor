@@ -47,40 +47,42 @@ function onSelect() {
 </template>
 
 <style scoped>
-.ui-dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: 2.25rem;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  text-align: left;
-  color: var(--color-text);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition:
-    background-color var(--transition-ui),
-    color var(--transition-ui);
-}
+@layer components {
+  .ui-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: 2.25rem;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    text-align: left;
+    color: var(--color-text);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition:
+      background-color var(--transition-ui),
+      color var(--transition-ui);
+  }
 
-.ui-dropdown-item:hover:not(.ui-dropdown-item--disabled) {
-  background: var(--color-surface-offset);
-}
+  .ui-dropdown-item:hover:not(.ui-dropdown-item--disabled) {
+    background: var(--color-surface-offset);
+  }
 
-.ui-dropdown-item--danger {
-  color: var(--color-error);
-}
+  .ui-dropdown-item--danger {
+    color: var(--color-error);
+  }
 
-.ui-dropdown-item--danger:hover:not(.ui-dropdown-item--disabled) {
-  background: var(--color-error-hover);
-  color: var( --color-gray-100);
-}
+  .ui-dropdown-item--danger:hover:not(.ui-dropdown-item--disabled) {
+    background: var(--color-error-hover);
+    color: var( --color-gray-100);
+  }
 
-.ui-dropdown-item--disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  .ui-dropdown-item--disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
 }
 </style>

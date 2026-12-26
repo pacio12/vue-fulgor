@@ -57,72 +57,74 @@ const label = computed(() => {
 </template>
 
 <style scoped>
-.theme-toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition:
-    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 180ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+@layer components {
+  .theme-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition:
+      background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.theme-toggle:hover {
-  background: color-mix(in oklch, var(--color-primary) 8%, var(--color-surface));
-  color: var(--color-text);
-  border-color: color-mix(in oklch, var(--color-primary) 35%, var(--color-border));
-}
+  .theme-toggle:hover {
+    background: color-mix(in oklch, var(--color-primary) 8%, var(--color-surface));
+    color: var(--color-text);
+    border-color: color-mix(in oklch, var(--color-primary) 35%, var(--color-border));
+  }
 
-.theme-toggle:active {
-  transform: scale(0.94);
-}
+  .theme-toggle:active {
+    transform: scale(0.94);
+  }
 
-/* Track — overlapping icon stack */
-.theme-toggle__track {
-  position: relative;
-  width: 18px;
-  height: 18px;
-}
+  /* Track — overlapping icon stack */
+  .theme-toggle__track {
+    position: relative;
+    width: 18px;
+    height: 18px;
+  }
 
-/* Icons — always overlapped, animated across three states */
-.theme-toggle__icon {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    opacity 240ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity;
-}
+  /* Icons — always overlapped, animated across three states */
+  .theme-toggle__icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      opacity 240ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+  }
 
-/* Active — centered and visible */
-.theme-toggle__icon.is-active {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
+  /* Active — centered and visible */
+  .theme-toggle__icon.is-active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 
-/* Previous — exits downward */
-.theme-toggle__icon.is-prev {
-  opacity: 0;
-  transform: translateY(8px) scale(0.6);
-  pointer-events: none;
-}
+  /* Previous — exits downward */
+  .theme-toggle__icon.is-prev {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+    pointer-events: none;
+  }
 
-/* Next — enters from above */
-.theme-toggle__icon.is-next {
-  opacity: 0;
-  transform: translateY(-8px) scale(0.6);
-  pointer-events: none;
+  /* Next — enters from above */
+  .theme-toggle__icon.is-next {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.6);
+    pointer-events: none;
+  }
 }
 </style>

@@ -132,108 +132,111 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.ui-textarea-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
+@layer components {
+  .ui-textarea-wrap {
+    font-family: var(--vf-font-sans);
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
 
-.ui-textarea-label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
+  .ui-textarea-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
 
-.ui-label {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
+  .ui-label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
 
-.ui-counter {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
+  .ui-counter {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
 
-.ui-counter--limit {
-  color: var(--color-warning);
-  font-weight: 600;
-}
+  .ui-counter--limit {
+    color: var(--color-warning);
+    font-weight: 600;
+  }
 
-.ui-textarea-inner {
-  display: flex;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-input);
-  transition:
-      border-color var(--transition-ui),
-      box-shadow var(--transition-ui),
-      background-color var(--transition-ui);
-  overflow: hidden;
-}
+  .ui-textarea-inner {
+    display: flex;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-input);
+    transition:
+        border-color var(--transition-ui),
+        box-shadow var(--transition-ui),
+        background-color var(--transition-ui);
+    overflow: hidden;
+  }
 
-.ui-textarea-inner--limit {
-  border-color: var(--color-warning) !important;
-  background: var(--color-warning-light) !important;
-}
+  .ui-textarea-inner--limit {
+    border-color: var(--color-warning) !important;
+    background: var(--color-warning-light) !important;
+  }
 
-.ui-textarea-inner:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 15%, transparent);
-}
+  .ui-textarea-inner:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 15%, transparent);
+  }
 
-.ui-textarea-wrap--error .ui-textarea-inner {
-  border-color: var(--color-error);
-}
+  .ui-textarea-wrap--error .ui-textarea-inner {
+    border-color: var(--color-error);
+  }
 
-.ui-textarea-wrap--error .ui-textarea-inner:focus-within {
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-error) 15%, transparent);
-}
+  .ui-textarea-wrap--error .ui-textarea-inner:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-error) 15%, transparent);
+  }
 
-.ui-textarea {
-  width: 100%;
-  min-width: 0;
-  padding: 0.75rem 0.875rem;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  background: none;
-  border: none;
-  outline: none;
-  color: var(--color-text);
-  font-family: inherit;
-}
-
-.ui-textarea::placeholder {
-  color: var(--color-text-muted);
-}
-
-.ui-hint {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-
-.ui-error-wrap {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.25rem;
-}
-
-.ui-error-icon {
-  margin-top: 1px;
-  color: var(--color-error);
-  flex-shrink: 0;
-}
-
-.ui-error {
-  font-size: var(--text-xs);
-  color: var(--color-error);
-}
-
-@media (max-width: 768px) {
   .ui-textarea {
-    font-size: 16px;
+    width: 100%;
+    min-width: 0;
+    padding: 0.75rem 0.875rem;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--color-text);
+    font-family: inherit;
+  }
+
+  .ui-textarea::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  .ui-hint {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .ui-error-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .ui-error-icon {
+    margin-top: 1px;
+    color: var(--color-error);
+    flex-shrink: 0;
+  }
+
+  .ui-error {
+    font-size: var(--text-xs);
+    color: var(--color-error);
+  }
+
+  @media (max-width: 768px) {
+    .ui-textarea {
+      font-size: 16px;
+    }
   }
 }
 </style>

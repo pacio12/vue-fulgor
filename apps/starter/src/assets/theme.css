@@ -1,8 +1,5 @@
 :root,
 [data-theme="light"] {
-    --transition-ui: ease-in-out 180ms;
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-
     --scale-factor: 1.2;
     --radius-sm:   calc(0.3125rem * var(--scale-factor));
     --radius-md:   calc(0.4375rem * var(--scale-factor));

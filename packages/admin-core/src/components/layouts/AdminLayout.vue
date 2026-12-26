@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
+  <div class="min-h-screen bg-[var(--color-bg)] font-vf-sans text-[var(--color-text)]">
     <transition name="fade">
       <div
           v-if="ui.mobileSidebarOpen"
@@ -46,13 +46,15 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 200ms ease;
-}
+@layer components {
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: opacity 200ms ease;
+  }
 
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+  .fade-enter-from,
+  .fade-leave-to {
+    opacity: 0;
+  }
 }
 </style>

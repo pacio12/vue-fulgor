@@ -85,101 +85,104 @@ const isChecked = computed(() => model.value === props.value)
 </template>
 
 <style scoped>
-.ui-radio-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
+@layer components {
+  .ui-radio-wrap {
+    font-family: var(--vf-font-sans);
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
 
-.ui-radio {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  cursor: pointer;
-  user-select: none;
-}
+  .ui-radio {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    cursor: pointer;
+    user-select: none;
+  }
 
-.ui-radio-wrap--disabled .ui-radio {
-  cursor: not-allowed;
-  opacity: 0.7;
-}
+  .ui-radio-wrap--disabled .ui-radio {
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
 
-.ui-radio__control {
-  position: relative;
-  flex-shrink: 0;
-  margin-top: 0.125rem;
-}
+  .ui-radio__control {
+    position: relative;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+  }
 
-.ui-radio__input {
-  position: absolute;
-  inset: 0;
-  width: 1.125rem;
-  height: 1.125rem;
-  opacity: 0;
-  cursor: inherit;
-}
+  .ui-radio__input {
+    position: absolute;
+    inset: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    opacity: 0;
+    cursor: inherit;
+  }
 
-.ui-radio__circle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.125rem;
-  height: 1.125rem;
-  border: 1px solid var(--color-border);
-  border-radius: 9999px;
-  background: var(--color-surface);
-  transition:
-      border-color var(--transition-ui),
-      box-shadow var(--transition-ui),
-      background-color var(--transition-ui);
-}
+  .ui-radio__circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    background: var(--color-surface);
+    transition:
+        border-color var(--transition-ui),
+        box-shadow var(--transition-ui),
+        background-color var(--transition-ui);
+  }
 
-.ui-radio__dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 9999px;
-  background: var(--color-primary);
-}
+  .ui-radio__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--color-primary);
+  }
 
-.ui-radio__input:checked + .ui-radio__circle {
-  border-color: var(--color-primary);
-}
+  .ui-radio__input:checked + .ui-radio__circle {
+    border-color: var(--color-primary);
+  }
 
-.ui-radio__input:focus-visible + .ui-radio__circle {
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 15%, transparent);
-}
+  .ui-radio__input:focus-visible + .ui-radio__circle {
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 15%, transparent);
+  }
 
-.ui-radio-wrap--error .ui-radio__input:not(:checked) + .ui-radio__circle {
-  border-color: var(--color-error);
-}
+  .ui-radio-wrap--error .ui-radio__input:not(:checked) + .ui-radio__circle {
+    border-color: var(--color-error);
+  }
 
-.ui-radio-wrap--error .ui-radio__input:focus-visible + .ui-radio__circle {
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-error) 15%, transparent);
-}
+  .ui-radio-wrap--error .ui-radio__input:focus-visible + .ui-radio__circle {
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-error) 15%, transparent);
+  }
 
-.ui-radio__content {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  min-width: 0;
-}
+  .ui-radio__content {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+  }
 
-.ui-radio__label {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text);
-  line-height: 1.4;
-}
+  .ui-radio__label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    line-height: 1.4;
+  }
 
-.ui-radio__hint {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  line-height: 1.4;
-}
+  .ui-radio__hint {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    line-height: 1.4;
+  }
 
-.ui-radio__error {
-  font-size: var(--text-xs);
-  color: var(--color-error);
-  line-height: 1.4;
+  .ui-radio__error {
+    font-size: var(--text-xs);
+    color: var(--color-error);
+    line-height: 1.4;
+  }
 }
 </style>

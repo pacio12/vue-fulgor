@@ -1,0 +1,143 @@
+import { describe, expect, it } from 'vitest'
+import tailwindTheme from './tailwind-theme.css?raw'
+import tokensSource from './tokens.css?raw'
+
+type Tokens = Record<string, string>
+
+const source = tokensSource.replace(/\/\*[\s\S]*?\*\//g, '')
+
+/** Declarations of every rule whose selector list includes `selector`, outside media queries. */
+function declarations(selector: string): Tokens {
+  const css = source.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
+  const tokens: Tokens = {}
+
+  for (const [, selectors, body] of css.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
+    if (!selectors.split(',').some((item) => item.trim() === selector)) continue
+
+    for (const [, name, value] of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+      tokens[name] = value.trim()
+    }
+  }
+
+  return tokens
+}
+
+const light = declarations(':root')
+const dark = { ...light, ...declarations('[data-theme="dark"]') }
+const lightOnly = declarations('[data-theme="light"]')
+const darkOnly = declarations('[data-theme="dark"]')
+
+function resolve(tokens: Tokens, name: string): string {
+  const value = tokens[name]
+  if (value === undefined) throw new Error(`Unknown token ${name}`)
+
+  const reference = value.match(/^var\((--[\w-]+)\)$/)
+  return reference ? resolve(tokens, reference[1]) : value
+}
+
+/** WCAG 2 relative luminance. */
+function luminance(hex: string) {
+  if (!/^#[\da-f]{6}$/i.test(hex)) throw new Error(`Not an opaque hex color: ${hex}`)
+
+  const [red, green, blue] = [1, 3, 5].map((start) => {
+    const channel = parseInt(hex.slice(start, start + 2), 16) / 255
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+  })
+
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+}
+
+function contrast(tokens: Tokens, first: string, second: string) {
+  const [darker, lighter] = [first, second]
+    .map((name) => luminance(resolve(tokens, `--vf-${name}`)))
+    .sort((a, b) => a - b)
+
+  return (lighter + 0.05) / (darker + 0.05)
+}
+
+const surfaces = ['color-bg', 'color-surface', 'color-surface-muted']
+const states = ['success', 'warning', 'danger', 'info']
+
+const textPairs = [
+  ...surfaces.flatMap((surface) => [
+    ['color-text', surface],
+    ['color-text-muted', surface],
+    ['color-primary-text', surface],
+    ...states.map((state) => [`color-${state}-text`, surface]),
+  ]),
+  ...['primary', ...states].flatMap((color) => [
+    [`color-on-${color}`, `color-${color}`],
+    [`color-on-${color}`, `color-${color}-hover`],
+    [`color-${color}-text`, `color-${color}-soft`],
+  ]),
+  ['sidebar-text', 'sidebar-bg'],
+  ['sidebar-text-strong', 'sidebar-bg'],
+  ['sidebar-active-text', 'sidebar-active-bg'],
+]
+
+const graphicPairs = [
+  ...surfaces.flatMap((surface) => [
+    ['color-border-control', surface],
+    ['color-focus', surface],
+  ]),
+  ['color-focus', 'sidebar-bg'],
+  ['chart-base', 'color-bg'],
+  ['chart-base', 'color-surface'],
+]
+
+describe('tokens', () => {
+  it('only define names in the vf namespace', () => {
+    const names = [...source.matchAll(/(--[\w-]+)\s*:/g)].map(([, name]) => name)
+
+    expect(names.length).toBeGreaterThan(100)
+    expect(names.filter((name) => !name.startsWith('--vf-'))).toEqual([])
+  })
+
+  it('define the same names in both themes', () => {
+    expect(Object.keys(darkOnly).sort()).toEqual(Object.keys(lightOnly).sort())
+  })
+
+  it('give every color and shadow a value for each theme', () => {
+    const themed = Object.keys(light).filter((name) => /^--vf-(color|sidebar|chart|shadow)-/.test(name))
+
+    expect(themed.filter((name) => !(name in lightOnly))).toEqual([])
+  })
+
+  it('only refer to tokens that exist', () => {
+    const references = [...source.matchAll(/var\((--[\w-]+)/g)].map(([, name]) => name)
+
+    expect(references.length).toBeGreaterThan(50)
+    expect(references.filter((name) => !(name in light))).toEqual([])
+  })
+})
+
+describe('Tailwind theme', () => {
+  const entries = [...tailwindTheme.matchAll(/(--[\w-]+)\s*:\s*var\((--[\w-]+)\)/g)]
+
+  it('only adds names in the vf namespace', () => {
+    expect(entries.length).toBeGreaterThan(50)
+    expect(entries.map(([, name]) => name).filter((name) => !/-vf(-|$)/.test(name))).toEqual([])
+  })
+
+  it('refers to existing tokens and exposes every color', () => {
+    const exposed = entries.map(([, , token]) => token)
+
+    expect(exposed.filter((token) => !(token in light))).toEqual([])
+    expect(
+      Object.keys(light).filter((name) => name.startsWith('--vf-color-') && !exposed.includes(name)),
+    ).toEqual([])
+  })
+})
+
+describe.each([
+  ['light', light],
+  ['dark', dark],
+])('contrast in the %s theme', (_, tokens) => {
+  it.each(textPairs)('%s on %s is readable as text', (text, background) => {
+    expect(contrast(tokens, text, background)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each(graphicPairs)('%s on %s is visible', (graphic, background) => {
+    expect(contrast(tokens, graphic, background)).toBeGreaterThanOrEqual(3)
+  })
+})

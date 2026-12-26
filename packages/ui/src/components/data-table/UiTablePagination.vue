@@ -170,84 +170,86 @@ function onPageSizeChange(value: Primitive | Primitive[] | null) {
 </template>
 
 <style scoped>
-.ui-table-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.ui-table-pagination__summary {
-  min-width: 0;
-}
-
-.ui-table-pagination__text {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.ui-table-pagination__controls {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.ui-table-pagination__page-size {
-  min-width: 9rem;
-}
-
-.ui-table-pagination__page-jump {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.ui-table-pagination__label {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.ui-table-pagination__input {
-  width: 4rem;
-  min-height: 2.25rem;
-  padding: 0.375rem 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text);
-  text-align: center;
-  font-size: var(--text-sm);
-  outline: none;
-  transition:
-      border-color var(--transition-ui),
-      box-shadow var(--transition-ui),
-      background-color var(--transition-ui);
-}
-
-.ui-table-pagination__input:focus-visible {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 15%, transparent);
-}
-
-.ui-table-pagination__nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-@media (max-width: 768px) {
+@layer components {
   .ui-table-pagination {
-    flex-direction: column;
-    align-items: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .ui-table-pagination__summary {
+    min-width: 0;
+  }
+
+  .ui-table-pagination__text {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
   }
 
   .ui-table-pagination__controls {
-    justify-content: space-between;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .ui-table-pagination__page-size {
+    min-width: 9rem;
+  }
+
+  .ui-table-pagination__page-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ui-table-pagination__label {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .ui-table-pagination__input {
+    width: 4rem;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-align: center;
+    font-size: var(--text-sm);
+    outline: none;
+    transition:
+        border-color var(--transition-ui),
+        box-shadow var(--transition-ui),
+        background-color var(--transition-ui);
+  }
+
+  .ui-table-pagination__input:focus-visible {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 15%, transparent);
+  }
+
+  .ui-table-pagination__nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  @media (max-width: 768px) {
+    .ui-table-pagination {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .ui-table-pagination__controls {
+      justify-content: space-between;
+    }
   }
 }
 </style>

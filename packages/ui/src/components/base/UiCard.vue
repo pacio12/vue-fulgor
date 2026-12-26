@@ -36,39 +36,42 @@ defineProps<UiCardProps>()
 </template>
 
 <style scoped>
-.ui-card {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--transition-ui), border-color var(--transition-ui);
-}
+@layer components {
+  .ui-card {
+    font-family: var(--vf-font-sans);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--transition-ui), border-color var(--transition-ui);
+  }
 
-.ui-card:hover {
-  box-shadow: var(--shadow-md);
-  border-color: var(--color-surface-offset-2);
-}
+  .ui-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--color-surface-offset-2);
+  }
 
-.ui-card__header {
-  border-bottom: 1px solid var(--color-border);
-  padding: 0.875rem 1.125rem;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text);
-}
+  .ui-card__header {
+    border-bottom: 1px solid var(--color-border);
+    padding: 0.875rem 1.125rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text);
+  }
 
-.ui-card__title {
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--color-text);
-}
+  .ui-card__title {
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--color-text);
+  }
 
-.ui-card__subtitle {
-  margin-top: var(--space-1);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-.ui-card__body {
-  padding: 1rem 1.125rem;
+  .ui-card__subtitle {
+    margin-top: var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .ui-card__body {
+    padding: 1rem 1.125rem;
+  }
 }
 </style>

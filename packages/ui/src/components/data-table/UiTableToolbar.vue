@@ -74,60 +74,62 @@ function onSearchInput(value: string | number | undefined) {
 </template>
 
 <style scoped>
-.ui-table-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.ui-table-toolbar__left,
-.ui-table-toolbar__right {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.ui-table-toolbar__left {
-  flex: 1;
-}
-
-.ui-table-toolbar__search {
-  width: min(100%, 22rem);
-}
-
-.ui-table-toolbar__bulk {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 0 var(--space-2);
-}
-
-.ui-table-toolbar__selected {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
-
-@media (max-width: 768px) {
+@layer components {
   .ui-table-toolbar {
-    flex-direction: column;
-    align-items: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
   }
 
   .ui-table-toolbar__left,
   .ui-table-toolbar__right {
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .ui-table-toolbar__left {
+    flex: 1;
   }
 
   .ui-table-toolbar__search {
-    width: 100%;
+    width: min(100%, 22rem);
+  }
+
+  .ui-table-toolbar__bulk {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-2);
+  }
+
+  .ui-table-toolbar__selected {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    .ui-table-toolbar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .ui-table-toolbar__left,
+    .ui-table-toolbar__right {
+      width: 100%;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .ui-table-toolbar__search {
+      width: 100%;
+    }
   }
 }
 </style>

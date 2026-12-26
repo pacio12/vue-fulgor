@@ -1,3 +1,6 @@
+// Must stay first: it fixes the order of the CSS layers.
+import './assets/layers.css'
+
 /* ---- Admin UI ----- */
 export { default as AppSidebar } from './components/layouts/partials/AppSidebar.vue'
 export { default as AppTopbar } from './components/layouts/partials/AppTopbar.vue'

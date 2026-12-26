@@ -52,18 +52,21 @@ async function onKeydown(event: KeyboardEvent) {
 </template>
 
 <style scoped>
-.ui-dropdown-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  padding: 0;
-}
+@layer components {
+  .ui-dropdown-trigger {
+    font-family: var(--vf-font-sans);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    padding: 0;
+  }
 
-.ui-dropdown-trigger:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
-  border-radius: var(--radius-sm);
+  .ui-dropdown-trigger:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
 }
 </style>

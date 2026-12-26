@@ -83,29 +83,31 @@ function onConfirm() {
 </template>
 
 <style scoped>
-.ui-confirm-dialog {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
+@layer components {
+  .ui-confirm-dialog {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
 
-.ui-confirm-dialog__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--radius-full);
-  flex-shrink: 0;
-}
+  .ui-confirm-dialog__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+  }
 
-.ui-confirm-dialog__icon--default {
-  background: color-mix(in oklch, var(--color-primary) 12%, transparent);
-  color: var(--color-primary);
-}
+  .ui-confirm-dialog__icon--default {
+    background: color-mix(in oklch, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+  }
 
-.ui-confirm-dialog__icon--danger {
-  background: color-mix(in oklch, var(--color-error) 12%, transparent);
-  color: var(--color-error);
+  .ui-confirm-dialog__icon--danger {
+    background: color-mix(in oklch, var(--color-error) 12%, transparent);
+    color: var(--color-error);
+  }
 }
 </style>

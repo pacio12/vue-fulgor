@@ -312,14 +312,17 @@ function refresh() {
 </template>
 
 <style scoped>
-.ui-data-table {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-width: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  overflow: hidden;
+@layer components {
+  .ui-data-table {
+    font-family: var(--vf-font-sans);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    overflow: hidden;
+  }
 }
 </style>

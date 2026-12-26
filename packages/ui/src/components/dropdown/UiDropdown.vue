@@ -77,8 +77,10 @@ provide<DropdownContext>('dropdown', {
 </template>
 
 <style scoped>
-.ui-dropdown {
-  position: relative;
-  display: inline-flex;
+@layer components {
+  .ui-dropdown {
+    position: relative;
+    display: inline-flex;
+  }
 }
 </style>

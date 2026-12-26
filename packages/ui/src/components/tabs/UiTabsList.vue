@@ -77,49 +77,51 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.ui-tabs-list {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: 100%;
-  overflow-x:auto;
-}
+@layer components {
+  .ui-tabs-list {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 100%;
+    overflow-x:auto;
+  }
 
-.ui-tabs-list--line {
-  gap: 0;
-  border-bottom: 1px solid var(--color-border);
-}
+  .ui-tabs-list--line {
+    gap: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
 
-.ui-tabs-list--pills {
-  gap: var(--space-1);
-  padding: var(--space-1);
-  background: var(--color-surface-offset);
-  border-radius: var(--radius-lg);
-  width: fit-content;
-}
+  .ui-tabs-list--pills {
+    gap: var(--space-1);
+    padding: var(--space-1);
+    background: var(--color-surface-offset);
+    border-radius: var(--radius-lg);
+    width: fit-content;
+  }
 
-.ui-tabs-list__indicator {
-  position: absolute;
-  left: 0;
-  pointer-events: none;
-  transition:
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    width 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 180ms ease;
-}
+  .ui-tabs-list__indicator {
+    position: absolute;
+    left: 0;
+    pointer-events: none;
+    transition:
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      width 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 180ms ease;
+  }
 
-.ui-tabs-list__indicator--line {
-  bottom: -1px;
-  height: 2px;
-  background: var(--color-primary);
-  border-radius: 999px;
-}
+  .ui-tabs-list__indicator--line {
+    bottom: -1px;
+    height: 2px;
+    background: var(--color-primary);
+    border-radius: 999px;
+  }
 
-.ui-tabs-list__indicator--pills {
-  top: var(--space-1);
-  bottom: var(--space-1);
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  .ui-tabs-list__indicator--pills {
+    top: var(--space-1);
+    bottom: var(--space-1);
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
 }
 </style>

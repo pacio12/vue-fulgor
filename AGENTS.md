@@ -20,13 +20,24 @@ writing or changing VueFulgor UI code.
 
 ## Setup and imports
 
-Install the workspace package in the consuming app, then import the public
-stylesheet once from the app entry point:
+The consuming application needs Tailwind CSS 4. In its main stylesheet, import
+the package after Tailwind:
+
+```css
+@import "tailwindcss";
+@import "@vue-fulgor/ui/tailwind.css";
+```
+
+Import the compiled component styles once, from the app entry point and before
+the main stylesheet:
 
 ```ts
-import '@vue-fulgor/ui/tailwind.css'
 import '@vue-fulgor/ui/style.css'
+import './style.css'
 ```
+
+Do not import `tailwind.css` from JavaScript: it must be part of the stylesheet
+that Tailwind compiles, or the classes it declares are not generated.
 
 Import components and types by name:
 
@@ -39,10 +50,29 @@ import {
 } from '@vue-fulgor/ui'
 ```
 
-The consuming application needs Tailwind CSS 4 configured. `tailwind.css` loads
-the UI tokens and scans package utility classes; `style.css` loads the compiled
-component styles. In the monorepo, the package is already linked to
-`apps/starter`.
+`tailwind.css` loads the design tokens and scans the package for utility classes;
+`style.css` contains the component styles. In the monorepo, the package is
+already linked to `apps/starter`.
+
+### Styling and tokens
+
+- Component styles are in Tailwind's `components` layer, so utilities passed
+  through `class` override them: `<UiButton class="w-full">` works.
+- The package does not style `body`, headings, or other global elements.
+- Design tokens are CSS variables prefixed with `--vf-`, such as
+  `--vf-color-primary`, `--vf-color-surface`, `--vf-radius-md`, and
+  `--vf-font-sans`. The full list is in `packages/ui/src/assets/tokens.css`. Use
+  the semantic ones, not the raw palette (`--vf-blue-700`).
+- They are also available as Tailwind classes in the `vf` namespace, such as
+  `bg-vf-surface`, `text-vf-text-muted`, `rounded-vf-md`, `h-vf-control-md`, and
+  `z-vf-overlay`.
+- Dark values apply under `data-theme="dark"`. To change a token, declare it after
+  the package import, outside any layer: under `:root, [data-theme]` for both
+  themes, or under `[data-theme="dark"]` for the dark one only.
+- Variables without the `--vf-` prefix (`--color-*`, `--space-*`,
+  `--transition-ui`) are being removed: existing components still read them, but
+  do not use them in new code. Until that migration ends, overriding a `--vf-*`
+  color does not yet change every component.
 
 ## Component catalog
 

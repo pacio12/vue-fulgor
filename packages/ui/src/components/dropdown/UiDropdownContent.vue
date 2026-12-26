@@ -166,28 +166,31 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.ui-dropdown-content {
-  position: fixed;
-  width: max-content;
-  min-width: 12rem;
-  max-width: min(20rem, calc(100vw - 16px));
-  padding: var(--space-1);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-lg);
-}
+@layer components {
+  .ui-dropdown-content {
+    font-family: var(--vf-font-sans);
+    position: fixed;
+    width: max-content;
+    min-width: 12rem;
+    max-width: min(20rem, calc(100vw - 16px));
+    padding: var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+  }
 
-.ui-dropdown-enter-active,
-.ui-dropdown-leave-active {
-  transition:
-    opacity 160ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+  .ui-dropdown-enter-active,
+  .ui-dropdown-leave-active {
+    transition:
+      opacity 160ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.ui-dropdown-enter-from,
-.ui-dropdown-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
+  .ui-dropdown-enter-from,
+  .ui-dropdown-leave-to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 </style>

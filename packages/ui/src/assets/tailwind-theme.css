@@ -1,0 +1,78 @@
+/*
+ * Exposes the tokens to Tailwind in the `vf` namespace only, for classes such as
+ * `bg-vf-surface` or `rounded-vf-md`. Tailwind's own scales are left untouched.
+ */
+@theme inline {
+  --color-vf-bg: var(--vf-color-bg);
+  --color-vf-surface: var(--vf-color-surface);
+  --color-vf-surface-muted: var(--vf-color-surface-muted);
+  --color-vf-border: var(--vf-color-border);
+  --color-vf-border-control: var(--vf-color-border-control);
+  --color-vf-text: var(--vf-color-text);
+  --color-vf-text-muted: var(--vf-color-text-muted);
+  --color-vf-primary: var(--vf-color-primary);
+  --color-vf-primary-hover: var(--vf-color-primary-hover);
+  --color-vf-on-primary: var(--vf-color-on-primary);
+  --color-vf-primary-soft: var(--vf-color-primary-soft);
+  --color-vf-primary-text: var(--vf-color-primary-text);
+  --color-vf-accent: var(--vf-color-accent);
+  --color-vf-focus: var(--vf-color-focus);
+  --color-vf-overlay: var(--vf-color-overlay);
+  --color-vf-success: var(--vf-color-success);
+  --color-vf-success-hover: var(--vf-color-success-hover);
+  --color-vf-on-success: var(--vf-color-on-success);
+  --color-vf-success-text: var(--vf-color-success-text);
+  --color-vf-success-soft: var(--vf-color-success-soft);
+  --color-vf-warning: var(--vf-color-warning);
+  --color-vf-warning-hover: var(--vf-color-warning-hover);
+  --color-vf-on-warning: var(--vf-color-on-warning);
+  --color-vf-warning-text: var(--vf-color-warning-text);
+  --color-vf-warning-soft: var(--vf-color-warning-soft);
+  --color-vf-danger: var(--vf-color-danger);
+  --color-vf-danger-hover: var(--vf-color-danger-hover);
+  --color-vf-on-danger: var(--vf-color-on-danger);
+  --color-vf-danger-text: var(--vf-color-danger-text);
+  --color-vf-danger-soft: var(--vf-color-danger-soft);
+  --color-vf-info: var(--vf-color-info);
+  --color-vf-info-hover: var(--vf-color-info-hover);
+  --color-vf-on-info: var(--vf-color-on-info);
+  --color-vf-info-text: var(--vf-color-info-text);
+  --color-vf-info-soft: var(--vf-color-info-soft);
+  --color-vf-sidebar-bg: var(--vf-sidebar-bg);
+  --color-vf-sidebar-text: var(--vf-sidebar-text);
+  --color-vf-sidebar-text-strong: var(--vf-sidebar-text-strong);
+  --color-vf-sidebar-active-bg: var(--vf-sidebar-active-bg);
+  --color-vf-sidebar-active-text: var(--vf-sidebar-active-text);
+  --color-vf-chart-base: var(--vf-chart-base);
+
+  --font-vf-sans: var(--vf-font-sans);
+  --font-vf-mono: var(--vf-font-mono);
+
+  --text-vf-xs: var(--vf-text-xs);
+  --text-vf-sm: var(--vf-text-sm);
+  --text-vf-md: var(--vf-text-md);
+  --text-vf-lg: var(--vf-text-lg);
+  --text-vf-xl: var(--vf-text-xl);
+  --text-vf-2xl: var(--vf-text-2xl);
+
+  --radius-vf-sm: var(--vf-radius-sm);
+  --radius-vf-md: var(--vf-radius-md);
+  --radius-vf-lg: var(--vf-radius-lg);
+  --radius-vf-full: var(--vf-radius-full);
+
+  --shadow-vf-overlay: var(--vf-shadow-overlay);
+
+  --spacing-vf-control-sm: var(--vf-control-height-sm);
+  --spacing-vf-control-md: var(--vf-control-height-md);
+  --spacing-vf-control-lg: var(--vf-control-height-lg);
+
+  --transition-duration-vf-fast: var(--vf-duration-fast);
+  --transition-duration-vf-base: var(--vf-duration-base);
+
+  --z-index-vf-sticky: var(--vf-z-sticky);
+  --z-index-vf-drawer: var(--vf-z-drawer);
+  --z-index-vf-overlay: var(--vf-z-overlay);
+  --z-index-vf-toast: var(--vf-z-toast);
+
+  --ease-vf: var(--vf-ease);
+}

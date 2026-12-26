@@ -105,8 +105,8 @@
         <RouterLink
             v-else-if="item.type === 'link'"
             :to="`/${item.path}`"
-            class="sidebar-link flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-            :class="isActive(item.path) ? 'sidebar-link--active' : ''"
+            class="sidebar-link flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors"
+            :class="isActive(item.path) ? 'sidebar-link--active' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'"
             :title="ui.sidebarCollapsed ? item.label : undefined"
             @click="ui.closeMobileSidebar()"
         >
@@ -122,8 +122,8 @@
         <div v-else-if="item.type === 'group'" class="sidebar-group">
           <button
               type="button"
-              class="sidebar-link flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-              :class="isGroupActive(item) ? 'sidebar-link--active' : ''"
+              class="sidebar-link flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors"
+              :class="isGroupActive(item) ? 'sidebar-link--active' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'"
               :title="ui.sidebarCollapsed ? item.label : undefined"
               :aria-expanded="isGroupExpanded(item)"
               @click="toggleGroup(item)"
@@ -169,8 +169,8 @@
                   v-for="child in item.children"
                   :key="child.path"
                   :to="`/${child.path}`"
-                  class="sidebar-link sidebar-link--child flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                  :class="isActive(child.path ?? '') ? 'sidebar-link--active' : ''"
+                  class="sidebar-link flex items-center gap-3 rounded-lg px-2.5 py-2 text-[0.8125rem] leading-5 font-medium transition-colors"
+                  :class="isActive(child.path ?? '') ? 'sidebar-link--active' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'"
                   @click="ui.closeMobileSidebar()"
               >
                 <UiIcon
@@ -290,40 +290,38 @@ routes.forEach((r) => {
 </script>
 
 <style scoped>
-/* Chevron rotation */
-.sidebar-group-chevron {
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+@layer components {
+  /* Chevron rotation */
+  .sidebar-group-chevron {
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.sidebar-group-chevron.is-open {
-  transform: rotate(90deg);
-}
+  .sidebar-group-chevron.is-open {
+    transform: rotate(90deg);
+  }
 
-/* Collapse animation via grid-template-rows (0fr -> 1fr) */
-.sidebar-group-children-wrap {
-  display: grid;
-  grid-template-rows: minmax(0, 0fr);
-  overflow: hidden;
-  transition: grid-template-rows 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+  /* Collapse animation via grid-template-rows (0fr -> 1fr) */
+  .sidebar-group-children-wrap {
+    display: grid;
+    grid-template-rows: minmax(0, 0fr);
+    overflow: hidden;
+    transition: grid-template-rows 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.sidebar-group-children-wrap.is-open {
-  grid-template-rows: minmax(0, 1fr);
-}
+  .sidebar-group-children-wrap.is-open {
+    grid-template-rows: minmax(0, 1fr);
+  }
 
-.sidebar-group-children {
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  margin-left: 1.125rem;
-  padding-left: 0.625rem;
-  padding-top: 2px;
-  padding-bottom: 2px;
-  border-left: 1px solid var(--color-border);
-}
-
-.sidebar-link--child {
-  font-size: 0.8125rem;
+  .sidebar-group-children {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-left: 1.125rem;
+    padding-left: 0.625rem;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    border-left: 1px solid var(--color-border);
+  }
 }
 </style>

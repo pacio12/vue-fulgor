@@ -1,0 +1,128 @@
+/* Old names, kept only until every component reads the --vf-* tokens. Do not use in new code. */
+:root,
+[data-theme="light"] {
+    --transition-ui: ease-in-out 180ms;
+    --font-sans: var(--vf-font-sans);
+
+    --scale-factor: 1.2;
+    --radius-sm:   calc(0.3125rem * var(--scale-factor));
+    --radius-md:   calc(0.4375rem * var(--scale-factor));
+    --radius-lg:   calc(0.6875rem * var(--scale-factor));
+    --radius-xl:   calc(1rem * var(--scale-factor));
+    --radius-full: 9999px;
+
+    --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 1px rgb(15 23 42 / 0.04);
+    --shadow-md: 0 2px 8px rgb(15 23 42 / 0.06), 0 1px 2px rgb(15 23 42 / 0.04);
+    --shadow-lg: 0 8px 24px rgb(15 23 42 / 0.08), 0 2px 6px rgb(15 23 42 / 0.04);
+
+    /* Spacing */
+    --space-1:  0.25rem;
+    --space-2:  0.5rem;
+    --space-3:  0.75rem;
+    --space-4:  1rem;
+    --space-5:  1.25rem;
+    --space-6:  1.5rem;
+    --space-7:  1.75rem;
+    --space-8:  2rem;
+    --space-16: 4rem;
+
+    /* Brand */
+    --color-primary:       #e8265e;
+    --color-primary-light: #fce7ef;
+    --color-primary-hover: #c41d50;
+    --color-secondary:     #7b2ff7;
+    --color-secondary-hover: #6520d4;
+    --color-accent:        #f97316;
+
+    /* Surface & text */
+    --color-bg:            #f8fafc;
+    --color-surface:       #ffffff;
+    --color-surface-2:     #f1f5f9;
+    --color-surface-offset: #f1f5f9;
+    --color-surface-offset-2: #e2e8f0;
+    --color-border:        #e2e8f0;
+
+    --color-text:          #0f172a;
+    --color-text-muted:    #64748b;
+    --color-text-inverse:  #ffffff;
+    --color-primary-fg:    #ffffff;
+    --color-bg-fg:         #f8fafc;
+    --color-bg-input:      #ffffff;
+
+    /* Semantic */
+    --color-success:       #10b981;
+    --color-success-light: #ecfdf5;
+    --color-success-hover: #059669;
+
+    --color-info:          #3b82f6;
+    --color-info-light:    #eff6ff;
+    --color-info-hover:    #2563eb;
+
+    --color-warning:       #f59e0b;
+    --color-warning-light: #fffbeb;
+    --color-warning-hover: #d97706;
+
+    --color-error:         #ef4444;
+    --color-error-light:   #fef2f2;
+    --color-error-hover:   #dc2626;
+    --color-danger-hover:  #dc2626;
+
+    --radius: var(--radius-md);
+    --shadow: var(--shadow-md);
+    --color-primary-btn: var(--color-primary);
+}
+
+[data-theme="dark"] {
+    /* Brand */
+    --color-primary:         #f2507e;
+    --color-primary-light:   #2d0a1a;
+    --color-primary-hover:   #f0396c;
+    --color-secondary:       #a855f7;
+    --color-secondary-hover: #9333ea;
+
+    /* Surface & text */
+    --color-bg:            #0f172a;
+    --color-surface:       #1e293b;
+    --color-surface-2:     #263548;
+    --color-surface-offset: #263548;
+    --color-surface-offset-2: #334155;
+    --color-border:        #334155;
+
+    --color-text:          #f1f5f9;
+    --color-text-muted:    #94a3b8;
+    --color-text-inverse:  #0f172a;
+    --color-primary-fg:    #0f172a;
+    --color-bg-fg:         #1e293b;
+    --color-bg-input:      #1e293b;
+
+    /* Semantic */
+    --color-success:       #34d399;
+    --color-success-light: #064e3b;
+    --color-success-hover: #10b981;
+
+    --color-info:          #60a5fa;
+    --color-info-light:    #1e3a5f;
+    --color-info-hover:    #3b82f6;
+
+    --color-warning:       #fbbf24;
+    --color-warning-light: #451a03;
+    --color-warning-hover: #f59e0b;
+
+    --color-error:         #f87171;
+    --color-error-light:   #450a0a;
+    --color-error-hover:   #ef4444;
+    --color-danger-hover:  #ef4444;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.2);
+    --shadow-md: 0 2px 8px rgb(0 0 0 / 0.25);
+    --shadow-lg: 0 8px 24px rgb(0 0 0 / 0.3);
+
+    --color-primary-btn: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root,
+    [data-theme] {
+        --transition-ui: ease-in-out 0ms;
+    }
+}

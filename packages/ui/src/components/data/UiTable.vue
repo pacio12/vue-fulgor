@@ -268,166 +268,169 @@ watch(
 </template>
 
 <style scoped>
-.ui-table-wrap {
-  width: 100%;
-  min-width: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  overflow: hidden;
-}
+@layer components {
+  .ui-table-wrap {
+    font-family: var(--vf-font-sans);
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    overflow: hidden;
+  }
 
-.ui-table-scroll {
-  width: 100%;
-  overflow: auto;
-}
+  .ui-table-scroll {
+    width: 100%;
+    overflow: auto;
+  }
 
-.ui-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  min-width: 720px;
-}
+  .ui-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 720px;
+  }
 
-.ui-table__head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
+  .ui-table__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
 
-.ui-table__row {
-  background: transparent;
-}
+  .ui-table__row {
+    background: transparent;
+  }
 
-.ui-table__th,
-.ui-table__td {
-  padding: 0.875rem 1rem;
-  border-bottom: 1px solid var(--color-border);
-  vertical-align: middle;
-}
+  .ui-table__th,
+  .ui-table__td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+  }
 
-.ui-table__th {
-  position: sticky;
-  top: 0;
-  background: var(--color-fg);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  color: var(--color-text-muted);
-  text-align: left;
-  white-space: nowrap;
-}
+  .ui-table__th {
+    position: sticky;
+    top: 0;
+    background: var(--color-fg);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-text-muted);
+    text-align: left;
+    white-space: nowrap;
+  }
 
-.ui-table__td {
-  font-size: var(--text-sm);
-  color: var(--color-text);
-  background: var(--color-surface);
-}
+  .ui-table__td {
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    background: var(--color-surface);
+  }
 
-.ui-table__body .ui-table__row:last-child .ui-table__td {
-  border-bottom: none;
-}
+  .ui-table__body .ui-table__row:last-child .ui-table__td {
+    border-bottom: none;
+  }
 
-.ui-table__th--left,
-.ui-table__td--left {
-  text-align: left;
-}
+  .ui-table__th--left,
+  .ui-table__td--left {
+    text-align: left;
+  }
 
-.ui-table__th--center,
-.ui-table__td--center {
-  text-align: center;
-}
+  .ui-table__th--center,
+  .ui-table__td--center {
+    text-align: center;
+  }
 
-.ui-table__th--right,
-.ui-table__td--right {
-  text-align: right;
-}
+  .ui-table__th--right,
+  .ui-table__td--right {
+    text-align: right;
+  }
 
-.ui-table__th--checkbox,
-.ui-table__td--checkbox {
-  width: 3.5rem;
-}
+  .ui-table__th--checkbox,
+  .ui-table__td--checkbox {
+    width: 3.5rem;
+  }
 
-.ui-table__sort-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  width: 100%;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: none;
-  padding: 0;
-  text-align: inherit;
-}
+  .ui-table__sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    padding: 0;
+    text-align: inherit;
+  }
 
-.ui-table__sort-icon {
-  display: inline-flex;
-  align-items: center;
-  color: var(--color-text-muted);
-}
+  .ui-table__sort-icon {
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-text-muted);
+  }
 
-.ui-table__body .ui-table__row:hover .ui-table__td {
-  background: color-mix(in oklch, var(--color-primary) 3%, var(--color-surface));
-}
+  .ui-table__body .ui-table__row:hover .ui-table__td {
+    background: color-mix(in oklch, var(--color-primary) 3%, var(--color-surface));
+  }
 
-.ui-table__state {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 240px;
-  padding: 1.5rem;
-}
+  .ui-table__state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 240px;
+    padding: 1.5rem;
+  }
 
-.ui-table__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  text-align: center;
-  color: var(--color-text-muted);
-}
+  .ui-table__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
 
-.ui-table__empty-title {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--color-text);
-}
+  .ui-table__empty-title {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-text);
+  }
 
-.ui-table__empty-text {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  max-width: 32ch;
-}
+  .ui-table__empty-text {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    max-width: 32ch;
+  }
 
-.ui-table__loading {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  width: 100%;
-}
+  .ui-table__loading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
 
-.ui-table__skeleton-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.75rem;
-}
+  .ui-table__skeleton-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+  }
 
-.ui-table__skeleton-cell {
-  display: block;
-  height: 1rem;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(
-      90deg,
-      var(--color-surface-offset) 25%,
-      var(--color-surface-offset-2) 50%,
-      var(--color-surface-offset) 75%
-  );
-  background-size: 200% 100%;
-  animation: ui-table-shimmer 1.4s linear infinite;
-}
+  .ui-table__skeleton-cell {
+    display: block;
+    height: 1rem;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(
+        90deg,
+        var(--color-surface-offset) 25%,
+        var(--color-surface-offset-2) 50%,
+        var(--color-surface-offset) 75%
+    );
+    background-size: 200% 100%;
+    animation: ui-table-shimmer 1.4s linear infinite;
+  }
 
-@keyframes ui-table-shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  @keyframes ui-table-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
 }
 </style>

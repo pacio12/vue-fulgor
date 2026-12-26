@@ -90,87 +90,84 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.topbar-icon-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-  flex-shrink: 0;
-}
+@layer components {
+  .topbar-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    flex-shrink: 0;
+  }
 
-.topbar-icon-btn:hover {
-  background: var(--color-bg);
-  color: var(--color-text);
-  border-color: color-mix(in oklch, var(--color-primary) 30%, var(--color-border));
-}
+  .topbar-icon-btn:hover {
+    background: var(--color-bg);
+    color: var(--color-text);
+    border-color: color-mix(in oklch, var(--color-primary) 30%, var(--color-border));
+  }
 
-.topbar-search {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 12px;
-  height: 36px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
-  cursor: text;
-  transition: border-color 150ms ease, background-color 150ms ease;
-}
+  .topbar-search {
+    padding: 0 12px;
+    height: 36px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    cursor: text;
+  }
 
-.topbar-search:hover {
-  border-color: color-mix(in oklch, var(--color-primary) 40%, var(--color-border));
-  background: var(--color-surface);
-}
+  .topbar-search:hover {
+    border-color: color-mix(in oklch, var(--color-primary) 40%, var(--color-border));
+    background: var(--color-surface);
+  }
 
-.topbar-kbd {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 5px;
-  border-radius: 4px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  font-size: 10px;
-  font-family: var(--font-sans);
-  color: var(--color-text-muted);
-  line-height: 1.6;
-}
+  .topbar-kbd {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-size: 10px;
+    font-family: var(--font-sans);
+    color: var(--color-text-muted);
+    line-height: 1.6;
+  }
 
-.topbar-divider {
-  width: 1px;
-  height: 20px;
-  background: var(--color-border);
-  flex-shrink: 0;
-}
+  .topbar-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--color-border);
+    flex-shrink: 0;
+  }
 
-.topbar-notif-btn {
-  position: relative;
-}
+  .topbar-notif-btn {
+    position: relative;
+  }
 
-.topbar-notif-dot {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-error);
-  border: 1.5px solid var(--color-surface);
-}
+  .topbar-notif-dot {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-error);
+    border: 1.5px solid var(--color-surface);
+  }
 
-.breadcrumb-bar {
-  display: flex;
-  align-items: center;
-  min-height: 2.5rem;
-  padding-top: 0.375rem;
-  padding-bottom: 0.375rem;
+  .breadcrumb-bar {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+  }
 }
-
 </style>

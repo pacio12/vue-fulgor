@@ -85,9 +85,12 @@ provide<TabsContext>('tabs', {
 </template>
 
 <style scoped>
-.ui-tabs {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
+@layer components {
+  .ui-tabs {
+    font-family: var(--vf-font-sans);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
 }
 </style>

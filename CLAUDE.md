@@ -51,7 +51,9 @@ Behaviors to know when adding routes:
 
 ### Styling and theming
 
-- Components use Tailwind 4 utilities together with CSS variables. Default tokens are in `packages/ui/src/assets/tokens.css`; the starter overrides many of them in `apps/starter/src/assets/theme.css`. A new token needs light and dark values, and a changed default may be masked by the starter's override.
+- Components use Tailwind 4 utilities together with CSS variables. Tokens are in `packages/ui/src/assets/tokens.css`, all prefixed with `--vf-`: a new color needs light and dark values, an entry in `tailwind-theme.css`, and its pairs in `tokens.test.ts`, which checks contrast.
+- `tokens.legacy.css` holds the old unprefixed names until every component is migrated; the starter overrides many of them in `apps/starter/src/assets/theme.css`. Do not use them in new code.
+- Styles are layered as `properties, theme, base, components, utilities`. Every `<style>` block of the libraries is wrapped in `@layer components` (checked by `layers.test.ts`), so a utility on the same element always wins, including over a modifier class. `layers.css` must stay the first import of each `src/index.ts`: it fixes the layer order.
 - Dark mode is the `data-theme` attribute on `<html>`, set by `useUiStore` (light, dark or system, persisted in `localStorage`). Tailwind's `dark:` variant is not wired to it; use tokens or `[data-theme="dark"]` selectors.
 - Each package's `tailwind.css` declares `@source "./src"` so consumers generate the utilities used in library components. admin-core's file imports ui's.
 

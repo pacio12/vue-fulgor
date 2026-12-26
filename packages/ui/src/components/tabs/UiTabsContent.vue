@@ -32,25 +32,27 @@ const isActive = computed(() => tabs.activeTab === props.value)
 </template>
 
 <style scoped>
-.ui-tabs-content {
-  width: 100%;
-  padding-top: var(--space-4);
-}
+@layer components {
+  .ui-tabs-content {
+    width: 100%;
+    padding-top: var(--space-4);
+  }
 
-.ui-tab-panel-enter-active,
-.ui-tab-panel-leave-active {
-  transition:
-    opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+  .ui-tab-panel-enter-active,
+  .ui-tab-panel-leave-active {
+    transition:
+      opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.ui-tab-panel-enter-from {
-  opacity: 0;
-  transform: translateY(6px);
-}
+  .ui-tab-panel-enter-from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 
-.ui-tab-panel-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
+  .ui-tab-panel-leave-to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 </style>

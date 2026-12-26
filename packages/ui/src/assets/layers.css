@@ -1,0 +1,6 @@
+/*
+ * Fixes the layer order before any component style is loaded, so that Tailwind's
+ * reset never wins over the components and its utilities always do. `properties`
+ * holds Tailwind's fallbacks for older browsers: last, it would undo the utilities.
+ */
+@layer properties, theme, base, components, utilities;

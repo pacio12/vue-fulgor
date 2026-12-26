@@ -295,159 +295,162 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.ui-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  background: color-mix(in oklch, var(--color-text) 24%, transparent);
-  backdrop-filter: blur(6px);
-}
+@layer components {
+  .ui-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: color-mix(in oklch, var(--color-text) 24%, transparent);
+    backdrop-filter: blur(6px);
+  }
 
-.ui-modal-overlay--fullscreen {
-  padding: 0;
-}
+  .ui-modal-overlay--fullscreen {
+    padding: 0;
+  }
 
-.ui-modal-shell {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+  .ui-modal-shell {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-.ui-modal {
-  width: 100%;
-  max-height: min(90dvh, 960px);
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-lg);
-  color: var(--color-text);
-  outline: none;
-  transition:
-      max-width 260ms cubic-bezier(0.16, 1, 0.3, 1),
-      max-height 260ms cubic-bezier(0.16, 1, 0.3, 1),
-      width 260ms cubic-bezier(0.16, 1, 0.3, 1),
-      height 260ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-radius 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+  .ui-modal {
+    font-family: var(--vf-font-sans);
+    width: 100%;
+    max-height: min(90dvh, 960px);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+    color: var(--color-text);
+    outline: none;
+    transition:
+        max-width 260ms cubic-bezier(0.16, 1, 0.3, 1),
+        max-height 260ms cubic-bezier(0.16, 1, 0.3, 1),
+        width 260ms cubic-bezier(0.16, 1, 0.3, 1),
+        height 260ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-radius 220ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.ui-modal--resizing {
-  transform: scale(0.995);
-}
+  .ui-modal--resizing {
+    transform: scale(0.995);
+  }
 
-.ui-modal--sm { max-width: 24rem; }
-.ui-modal--md { max-width: 32rem; }
-.ui-modal--lg { max-width: 42rem; }
-.ui-modal--xl { max-width: 56rem; }
+  .ui-modal--sm { max-width: 24rem; }
+  .ui-modal--md { max-width: 32rem; }
+  .ui-modal--lg { max-width: 42rem; }
+  .ui-modal--xl { max-width: 56rem; }
 
-.ui-modal--fullscreen {
-  max-width: 100vw;
-  max-height: 100dvh;
-  width: 100vw;
-  height: 100dvh;
-  border-radius: 0;
-  border-left: 0;
-  border-right: 0;
-}
+  .ui-modal--fullscreen {
+    max-width: 100vw;
+    max-height: 100dvh;
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
 
-.ui-modal__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem 1.25rem 0 1.25rem;
-}
+  .ui-modal__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.25rem 0 1.25rem;
+  }
 
-.ui-modal__heading {
-  min-width: 0;
-}
+  .ui-modal__heading {
+    min-width: 0;
+  }
 
-.ui-modal__actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
+  .ui-modal__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
 
-.ui-modal__title {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  color: var(--color-text);
-}
+  .ui-modal__title {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-text);
+  }
 
-.ui-modal__description {
-  margin-top: 0.375rem;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
+  .ui-modal__description {
+    margin-top: 0.375rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
 
-.ui-modal__close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  flex-shrink: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  transition:
-      background-color var(--transition-ui),
-      border-color var(--transition-ui),
-      color var(--transition-ui),
-      transform var(--transition-ui);
-}
+  .ui-modal__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    transition:
+        background-color var(--transition-ui),
+        border-color var(--transition-ui),
+        color var(--transition-ui),
+        transform var(--transition-ui);
+  }
 
-.ui-modal__close:hover {
-  background: var(--color-surface-offset);
-  color: var(--color-text);
-  cursor: pointer;
-}
+  .ui-modal__close:hover {
+    background: var(--color-surface-offset);
+    color: var(--color-text);
+    cursor: pointer;
+  }
 
-.ui-modal__close:active {
-  transform: scale(0.96);
-}
+  .ui-modal__close:active {
+    transform: scale(0.96);
+  }
 
-.ui-modal__body {
-  padding: 1.25rem;
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
-}
+  .ui-modal__body {
+    padding: 1.25rem;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 
-.ui-modal__footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  padding: 0 1.25rem 1.25rem 1.25rem;
-}
+  .ui-modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 0 1.25rem 1.25rem 1.25rem;
+  }
 
-.ui-modal-fade-enter-active,
-.ui-modal-fade-leave-active {
-  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+  .ui-modal-fade-enter-active,
+  .ui-modal-fade-leave-active {
+    transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.ui-modal-fade-enter-active .ui-modal-shell,
-.ui-modal-fade-leave-active .ui-modal-shell {
-  transition:
-      opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+  .ui-modal-fade-enter-active .ui-modal-shell,
+  .ui-modal-fade-leave-active .ui-modal-shell {
+    transition:
+        opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.ui-modal-fade-enter-from,
-.ui-modal-fade-leave-to {
-  opacity: 0;
-}
+  .ui-modal-fade-enter-from,
+  .ui-modal-fade-leave-to {
+    opacity: 0;
+  }
 
-.ui-modal-fade-enter-from .ui-modal-shell,
-.ui-modal-fade-leave-to .ui-modal-shell {
-  opacity: 0;
-  transform: translateY(12px) scale(0.98);
+  .ui-modal-fade-enter-from .ui-modal-shell,
+  .ui-modal-fade-leave-to .ui-modal-shell {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
 }
 </style>
