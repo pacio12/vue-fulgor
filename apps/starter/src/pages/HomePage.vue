@@ -141,8 +141,8 @@ function exportDevices() {
       </div>
 
       <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
-        <UiSelect v-model="site" class="sm:w-48" aria-label="Site" :options="siteOptions" />
-        <UiSelect v-model="period" class="sm:w-40" aria-label="Period" :options="periodOptions" />
+        <UiSelect v-model="site" class="min-w-0 sm:w-48" aria-label="Site" :options="siteOptions" />
+        <UiSelect v-model="period" class="min-w-0 sm:w-40" aria-label="Period" :options="periodOptions" />
         <UiButton icon="download" class="col-span-2 w-full sm:w-auto" @click="exportDevices">Export devices</UiButton>
       </div>
     </header>
