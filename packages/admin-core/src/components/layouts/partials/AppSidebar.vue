@@ -13,23 +13,10 @@
     >
       <RouterLink
           to="/"
-          class="flex min-w-0 flex-1 items-center gap-3"
+          class="flex min-w-0 flex-1 items-center text-vf-text"
           aria-label="VueFulgor — Home"
       >
-        <img
-            :src="vuefulgorLogo"
-            alt="VueFulgor"
-            class="h-auto w-auto m-auto flex-shrink-0"
-        />
-
-        <!-- <div class="min-w-0 flex-1">
-          <p class="truncate text-sm font-semibold text-[var(--color-text)]">
-            VueFulgor
-          </p>
-          <p class="truncate text-xs text-[var(--color-text-muted)]">
-            Vue starter
-          </p>
-        </div> -->
+        <VueFulgorLogo label="" class="flex-shrink-0" />
       </RouterLink>
 
       <button
@@ -57,14 +44,10 @@
     >
       <RouterLink
           to="/"
-          class="flex items-center justify-center"
+          class="flex items-center justify-center text-vf-text"
           aria-label="VueFulgor — Home"
       >
-        <img
-            :src="vuefulgorMark"
-            alt="VueFulgor"
-            class="h-9 w-9"
-        />
+        <VueFulgorLogo variant="mark" label="" />
       </RouterLink>
 
       <button
@@ -199,8 +182,7 @@ import { useUiStore } from '../../../stores/ui'
 import { UiIcon } from '@vue-fulgor/ui'
 import type { Route } from '../../../router/types'
 
-import vuefulgorLogo from '../../../assets/logo-complete.svg'
-import vuefulgorMark from '../../../assets/logo.svg'
+import VueFulgorLogo from '../../base/VueFulgorLogo.vue'
 
 const ui = useUiStore()
 const route = useRoute()

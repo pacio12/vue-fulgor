@@ -1,7 +1,10 @@
 
 # VueFulgor
 <p align="center">
-  <img src="./packages/admin-core/src/assets/logo-complete.svg" alt="VueFulgor" width="360" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/img/logo-dark.svg" />
+    <img src="./docs/img/logo-light.svg" alt="VueFulgor" width="360" />
+  </picture>
 </p>
 
 > **Beta:** VueFulgor is under active development. Features and public APIs may change between releases. Please report bugs and share feedback through [GitHub Issues](https://github.com/pacio12/vue-fulgor/issues).

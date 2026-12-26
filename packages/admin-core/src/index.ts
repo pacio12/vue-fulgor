@@ -8,6 +8,7 @@ export { default as AdminLayout } from './components/layouts/AdminLayout.vue'
 
 //Components
 export { default as ThemeToggle} from './components/base/ThemeToggle.vue'
+export { default as VueFulgorLogo } from './components/base/VueFulgorLogo.vue'
 
 //Stores
 export { useUiStore }  from './stores/ui.js'

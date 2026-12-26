@@ -43,6 +43,13 @@ standalone page from the sidebar. `AdminLayout` applies the saved theme and
 mounts the toast and confirm hosts, so a standalone page that needs them must
 call `useUiStore().initTheme()` and mount the hosts itself.
 
+### Logo
+
+`VueFulgorLogo` draws the VueFulgor logo inline, with the current text color and
+the `--vf-color-accent` token. Props: `variant` (`full`, the default, or `mark`),
+`size` (height in pixels, `32`), and `label` (accessible name, `VueFulgor`; pass
+an empty string when the logo is decorative).
+
 ### Routes and breadcrumbs
 
 Route paths and `homePath` are normalized for breadcrumb matching, so leading
