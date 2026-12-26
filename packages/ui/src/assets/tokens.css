@@ -77,8 +77,8 @@
 
   /* 2. Semantic values shared by both themes */
   :root {
-    --vf-font-sans: Geist, ui-sans-serif, system-ui, sans-serif;
-    --vf-font-mono: 'Geist Mono', ui-monospace, monospace;
+    --vf-font-sans: 'Geist Variable', Geist, ui-sans-serif, system-ui, sans-serif;
+    --vf-font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
 
     --vf-text-xs: 0.75rem;
     --vf-text-sm: 0.8125rem;
@@ -175,6 +175,7 @@
     --vf-sidebar-text-strong: var(--vf-navy-900);
     --vf-sidebar-active-bg: var(--vf-blue-100);
     --vf-sidebar-active-text: var(--vf-blue-800);
+    --vf-sidebar-focus: var(--vf-color-focus);
     --vf-chart-base: var(--vf-blue-500);
   }
 
@@ -234,6 +235,7 @@
     --vf-sidebar-text-strong: var(--vf-gray-100);
     --vf-sidebar-active-bg: var(--vf-blue-900);
     --vf-sidebar-active-text: var(--vf-blue-200);
+    --vf-sidebar-focus: var(--vf-color-focus);
     --vf-chart-base: var(--vf-blue-600);
   }
 

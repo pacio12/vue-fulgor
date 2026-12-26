@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { FlexRender, type Column, type Header } from '@tanstack/vue-table'
 import UiCheckbox from '../base/UiCheckbox.vue'
 import UiIcon from '../base/UiIcon.vue'
+import { getTableMinWidth } from '../data/minWidth'
 import { defaultLabels, type BaseTableProps } from './types'
 import UiColumnFilterPopover from './UiColumnFilterPopover.vue'
 
@@ -53,6 +54,10 @@ function getWidth(column: Column<TData, unknown>) {
   return meta?.width ?? (size === undefined ? undefined : `${size}px`)
 }
 
+const minWidth = computed(() =>
+  getTableMinWidth(props.table.getVisibleLeafColumns().map(getWidth), props.selectable),
+)
+
 function getColumnName({ columnDef, id }: Column<TData, unknown>) {
   return typeof columnDef.header === 'string' ? columnDef.header : id
 }
@@ -73,7 +78,8 @@ function getFilterValue(column: Column<TData, unknown>) {
 
 <template>
   <div class="ui-table-scroll" :style="{ maxHeight }">
-    <table class="ui-table">
+    <!-- Narrower than this it scrolls. -->
+    <table class="ui-table" :style="{ minWidth }">
       <thead :class="{ 'ui-table__head--sticky': stickyHeader && maxHeight }">
         <tr v-for="headerGroup in headerGroups" :key="headerGroup.id">
           <th

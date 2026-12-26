@@ -2,11 +2,14 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createWebHistory } from 'vue-router'
 import { createAdminCore, NotFoundPage } from '@vue-fulgor/admin-core'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
 import '@vue-fulgor/ui/style.css'
 import '@vue-fulgor/admin-core/style.css'
 import './style.css'
 import App from './App.vue'
 import DemoLayout from './layouts/DemoLayout.vue'
+import { installDemoTheme } from './themes'
 
 const admin = createAdminCore({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -56,6 +59,12 @@ const admin = createAdminCore({
           component: () => import('./pages/SettingsNotificationsPage.vue'),
           meta: { title: 'Notifications' },
         },
+        {
+          path: 'appearance',
+          name: 'settings-appearance',
+          component: () => import('./pages/SettingsAppearancePage.vue'),
+          meta: { title: 'Appearance' },
+        },
       ],
     },
     {
@@ -67,4 +76,5 @@ const admin = createAdminCore({
   ],
 })
 
+installDemoTheme()
 createApp(App).use(createPinia()).use(admin).mount('#app')

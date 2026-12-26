@@ -69,9 +69,10 @@ already linked to `apps/starter`.
 - Dark values apply under `data-theme="dark"`. To change a token, declare it after
   the package import, outside any layer: under `:root, [data-theme]` for both
   themes, or under `[data-theme="dark"]` for the dark one only.
-- Variables without the `--vf-` prefix (`--color-*`, `--space-*`,
-  `--transition-ui`) are being removed: no component reads them. Do not use them in
-  new code.
+- `packages/ui/THEMING.md` lists every token, the contrast to respect and a complete
+  theme. Give every color a value in both themes.
+- The packages do not include fonts. They use Geist when the application loads it, for
+  example from `@fontsource-variable/geist`, and the system font otherwise.
 
 ### Conventions shared by the components
 
@@ -99,7 +100,7 @@ used as supporting components rather than as the primary API.
 | `UiButton` | `variant`: `primary` (default), `secondary` (neutral, with a border), `ghost`, `success`, `info`, `warning`, `danger`; `size`: `sm`, `md` (default), `lg`; `block=false` (full width); `disabled=false`; `loading=false`; `icon?: IconName` | Default slot for button content. Without it the button is a square with the icon: pass `aria-label`. Native attributes and listeners are forwarded; `type` is `button` unless set, so pass `type="submit"` in forms. Loading disables the button and replaces the icon with a spinner. |
 | `UiBadge` | `variant`: `neutral` (default), `primary`, `success`, `warning`, `danger`, `info` | Default slot. |
 | `UiIcon` | `name: IconName`; `size=18`; `strokeWidth=2` | Hidden from screen readers unless it has an `aria-label`. Icon names are case-sensitive camelCase. See [Icon names](#icon-names). |
-| `UiCard` | `title?`; `subtitle?`; `titleIcon?: IconProps` | Default slot for body. Optional `header` slot replaces the generated title/subtitle header; with neither there is no header. `titleIcon` accepts `name`, `size?`, `strokeWidth?`. |
+| `UiCard` | `title?`; `titleTag`: `h2` (default), `h3`, `h4`, `div`; `subtitle?`; `titleIcon?: IconProps` | Default slot for body. Optional `header` slot replaces the generated title/subtitle header; with neither there is no header. `titleIcon` accepts `name`, `size?`, `strokeWidth?`. |
 | `UiCheckbox` | `id?`; `label?`; `hint?`; `error?`; `disabled=false`; `indeterminate=false` | `v-model: boolean`, defaults to `false`. |
 | `UiSwitch` | `id?`; `label?`; `hint?`; `error?`; `disabled=false` | `v-model: boolean`, defaults to `false`. |
 | `UiRadio` | `id?`; `name` (required); `value: string \| number` (required); `label?`; `hint?`; `error?`; `disabled=false` | `v-model: string \| number \| null`. Use multiple radios with the same `name` and model. |

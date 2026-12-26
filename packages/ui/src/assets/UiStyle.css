@@ -1,7 +1,6 @@
 @import './layers.css';
 @import './tokens.css';
 @import './tailwind-theme.css';
-@import './tokens.legacy.css';
 
 @layer components {
   .ui-header {

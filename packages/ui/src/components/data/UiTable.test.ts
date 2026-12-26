@@ -45,4 +45,11 @@ describe('UiTable', () => {
     await wrapper.setProps({ loading: false })
     expect(wrapper.text()).toContain('No data available')
   })
+
+  it('is as wide as its columns need', () => {
+    const minWidth = (selectable: boolean) =>
+      (mount(UiTable, { props: { columns, rows, selectable } }).find('table').element as HTMLElement).style.minWidth
+    expect(minWidth(false)).toContain('15.5rem')
+    expect(minWidth(true)).toContain('18.625rem')
+  })
 })

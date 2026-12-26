@@ -88,6 +88,10 @@ function onDrawerClick(event: MouseEvent) {
 
 <style scoped>
 @layer components {
+  /* Everything inside, slots included: the sidebar can be dark in a light theme. */
+  .app-sidebar,
+  .app-drawer__panel { --vf-color-focus: var(--vf-sidebar-focus); }
+
   .app-sidebar {
     position: sticky;
     top: 0;

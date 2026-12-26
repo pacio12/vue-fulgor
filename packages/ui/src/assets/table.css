@@ -12,7 +12,6 @@
 
   .ui-table {
     width: 100%;
-    min-width: 45rem;
     border-spacing: 0;
     border-collapse: separate;
     color: var(--vf-color-text);

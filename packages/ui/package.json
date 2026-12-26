@@ -12,6 +12,7 @@
     "!src/**/*.test.ts",
     "tailwind.css",
     "README.md",
+    "THEMING.md",
     "LICENSE"
   ],
   "sideEffects": [

@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import UiCheckbox from '../base/UiCheckbox.vue'
 import UiIcon from '../base/UiIcon.vue'
+import { getTableMinWidth } from './minWidth'
 
 export interface UiTableColumn {
   key: string
@@ -60,6 +61,8 @@ const isPartiallySelected = computed(() => {
 })
 
 const colSpan = computed(() => props.columns.length + (props.selectable ? 1 : 0))
+
+const minWidth = computed(() => getTableMinWidth(props.columns.map((column) => column.width), props.selectable))
 
 const resolvedRowKey = computed(() => props.rowKey ?? 'id')
 
@@ -167,7 +170,8 @@ watch(
 
 <template>
   <div class="ui-table-scroll ui-table-frame" :style="{ maxHeight }">
-    <table class="ui-table">
+    <!-- Narrower than this it scrolls. -->
+    <table class="ui-table" :style="{ minWidth }">
       <thead :class="{ 'ui-table__head--sticky': maxHeight }">
         <tr>
           <th v-if="selectable" class="ui-table__th ui-table__cell--checkbox" scope="col">

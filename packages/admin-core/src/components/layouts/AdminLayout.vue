@@ -151,8 +151,9 @@ onBeforeUnmount(() => {
     font-weight: var(--vf-font-weight-medium);
   }
 
+  /* Shown above the sidebar */
   .admin-layout__skip:focus-visible {
-    outline: var(--vf-focus-width) solid var(--vf-color-focus);
+    outline: var(--vf-focus-width) solid var(--vf-sidebar-focus);
     outline-offset: var(--vf-focus-offset);
   }
 

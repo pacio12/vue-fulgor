@@ -6,7 +6,7 @@ const sources = {
     import: 'default',
     eager: true,
   }),
-  ...import.meta.glob<string>(['../**/*.css', '!../assets/tokens.legacy.css'], {
+  ...import.meta.glob<string>('../**/*.css', {
     query: '?raw',
     import: 'default',
     eager: true,

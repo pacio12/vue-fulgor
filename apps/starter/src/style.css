@@ -4,4 +4,31 @@
 
 @import '@vue-fulgor/admin-core/tailwind.css';
 
-@import './assets/theme.css';
+/* To change theme, import its file here. The demo does it in themes/index.ts instead. */
+
+@layer components {
+  /* A dropdown trigger that looks like a secondary button */
+  .menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--vf-control-height-md);
+    padding-inline: 0.875rem;
+    border: 1px solid var(--vf-color-border-control);
+    border-radius: var(--vf-radius-md);
+    background: var(--vf-color-surface);
+    color: var(--vf-color-text);
+    font-size: var(--vf-text-md);
+    font-weight: var(--vf-font-weight-medium);
+  }
+
+  /* Names what is shown in the Components page */
+  .demo-label {
+    margin-bottom: 0.625rem;
+    color: var(--vf-color-text-muted);
+    font-size: var(--vf-text-sm);
+    font-weight: var(--vf-font-weight-medium);
+  }
+
+  .menu-button:hover { background: var(--vf-color-surface-muted); }
+}

@@ -15,6 +15,10 @@ describe('UiCard', () => {
   it('has no header without a title or a header slot', () => {
     expect(mount(UiCard, { slots: { default: 'Body' } }).find('.ui-card__header').exists()).toBe(false)
     expect(mount(UiCard, { props: { title: 'Sales' } }).find('.ui-card__header').text()).toBe('Sales')
+    expect(mount(UiCard, { props: { title: 'Sales' } }).find('h2').text()).toBe('Sales')
+    expect(mount(UiCard, { props: { title: 'Sales', titleTag: 'h3' } }).find('h3').exists()).toBe(true)
+    // An icon alone would be a heading without a name.
+    expect(mount(UiCard, { props: { titleIcon: { name: 'info' } } }).find('h2').exists()).toBe(false)
     expect(mount(UiCard, { slots: { header: 'Custom' } }).find('.ui-card__header').text()).toBe('Custom')
   })
 })

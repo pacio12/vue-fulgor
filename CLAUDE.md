@@ -20,7 +20,7 @@ pnpm prod         # exactly what CI runs: lint, build:libs, typecheck, test, sta
 - One package: `pnpm --filter @vue-fulgor/ui typecheck` (also `lint`, `build`, `test`; the other packages are `@vue-fulgor/admin-core` and `@vue-fulgor/starter`).
 - One file: `pnpm exec eslint path/to/File.vue`.
 - Unit tests use Vitest with jsdom in `packages/ui` and `packages/admin-core`, as `*.test.ts` files next to the source. One file: `pnpm --filter @vue-fulgor/ui exec vitest run src/path/File.test.ts`. The starter has no tests.
-- There are no stories: Storybook is installed but not configured.
+- There is no Storybook: the *Components* page of the starter shows every component. Add new ones, and new variants, there.
 
 ## Architecture
 
@@ -57,7 +57,8 @@ To fill the slots of `AdminLayout`, wrap it in a component and pass that as `mas
 ### Styling and theming
 
 - Components use Tailwind 4 utilities together with CSS variables. Tokens are in `packages/ui/src/assets/tokens.css`, all prefixed with `--vf-`: a new color needs light and dark values, an entry in `tailwind-theme.css`, and its pairs in `tokens.test.ts`, which checks contrast.
-- `tokens.legacy.css` holds the old unprefixed names for the starter, which is not migrated yet (`variables.test.ts` keeps them out of both packages); the starter overrides many of them in `apps/starter/src/assets/theme.css`. Do not use them in new code.
+- Themes are explained in `packages/ui/THEMING.md`, for the users of the library. `tokens.test.ts` checks that it names every token and that its example is `apps/starter/src/themes/plum.css`: change both together.
+- Inside the sidebar `--vf-color-focus` takes the value of `--vf-sidebar-focus`, so that a theme can have a dark sidebar in light mode.
 - Styles are layered as `properties, theme, base, components, utilities`. Every `<style>` block of the libraries is wrapped in `@layer components` (checked by `layers.test.ts`), so a utility on the same element always wins, including over a modifier class. `layers.css` must stay the first import of each `src/index.ts`: it fixes the layer order.
 - Dark mode is the `data-theme` attribute on `<html>`, set by `useUiStore` (light, dark or system, persisted in `localStorage`). Tailwind's `dark:` variant is not wired to it; use tokens or `[data-theme="dark"]` selectors.
 - Each package's `tailwind.css` declares `@source "./src"` so consumers generate the utilities used in library components. admin-core's file imports ui's.

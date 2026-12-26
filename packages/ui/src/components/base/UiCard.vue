@@ -2,21 +2,23 @@
 import type { IconProps } from '../../icons'
 import UiIcon from './UiIcon.vue'
 
-defineProps<{
+withDefaults(defineProps<{
   title?: string
+  /** Element of the title: the heading level depends on where the card is. */
+  titleTag?: 'h2' | 'h3' | 'h4' | 'div'
   subtitle?: string
   titleIcon?: IconProps
-}>()
+}>(), { titleTag: 'h2' })
 </script>
 
 <template>
   <div class="ui-card">
     <div v-if="$slots.header || title || subtitle || titleIcon" class="ui-card__header">
       <slot name="header">
-        <div v-if="title || titleIcon" class="ui-card__title">
+        <component :is="title ? titleTag : 'div'" v-if="title || titleIcon" class="ui-card__title">
           <UiIcon v-if="titleIcon" v-bind="titleIcon" />
           {{ title }}
-        </div>
+        </component>
         <div v-if="subtitle" class="ui-card__subtitle">{{ subtitle }}</div>
       </slot>
     </div>
@@ -46,6 +48,9 @@ defineProps<{
   }
 
   .ui-card__title {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
     display: flex;
     align-items: center;
     gap: 0.5rem;

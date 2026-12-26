@@ -43,6 +43,7 @@
   --color-vf-sidebar-text-strong: var(--vf-sidebar-text-strong);
   --color-vf-sidebar-active-bg: var(--vf-sidebar-active-bg);
   --color-vf-sidebar-active-text: var(--vf-sidebar-active-text);
+  --color-vf-sidebar-focus: var(--vf-sidebar-focus);
   --color-vf-chart-base: var(--vf-chart-base);
 
   --font-vf-sans: var(--vf-font-sans);

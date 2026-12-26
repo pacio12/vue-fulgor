@@ -77,7 +77,7 @@ const sections = computed(() => {
   .app-nav--collapsed .app-nav__section + .app-nav__section {
     margin-top: 0.5rem;
     padding-top: 0.5rem;
-    border-top: 1px solid var(--vf-color-border);
+    border-top: 1px solid color-mix(in srgb, var(--vf-sidebar-text) 25%, transparent);
   }
 }
 </style>

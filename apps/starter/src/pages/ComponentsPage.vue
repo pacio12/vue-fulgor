@@ -1,664 +1,312 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { reactive, ref } from 'vue'
 import {
-  UiAlert, UiBadge, UiButton, UiCard, UiCheckbox, UiIcon,
-  UiInput, UiModal, UiRadio, UiSelect, UiSwitch, UiTextArea,
+  UiAlert, UiBadge, UiButton, UiCard, UiCheckbox, UiIcon, UiInput, UiMessageDialog, UiModal,
+  UiRadio, UiSelect, UiSwitch, UiTable, UiTextArea,
   UiTabs, UiTabsList, UiTabsTrigger, UiTabsContent,
   UiDropdown, UiDropdownTrigger, UiDropdownContent, UiDropdownItem, UiDropdownDivider,
   useToast, useConfirm,
 } from '@vue-fulgor/ui'
 import uiPackage from '../../../../packages/ui/package.json'
+import {
+  alertExamples,
+  badgeVariants,
+  billingOptions,
+  buttonVariants,
+  cityOptions,
+  departmentOptions,
+  invoiceColumns,
+  invoices,
+  searchDepartments,
+  tabs,
+} from './components.data'
 
 const toast = useToast()
 const confirm = useConfirm()
-const uiVersion = uiPackage.version
 
-// Buttons
-const loadingBtn = ref(false)
-function simulateLoading() {
-  loadingBtn.value = true
-  setTimeout(() => (loadingBtn.value = false), 2000)
+const saving = ref(false)
+function save() {
+  saving.value = true
+  setTimeout(() => (saving.value = false), 2000)
 }
 
-// Inputs
-const textValue = ref('')
-const passwordValue = ref('')
-const searchValue = ref('')
-const emailValue = ref('john@example.com')
-const textareaValue = ref('')
-const selectValue = ref<number | null>(null)
-const selectOptions = [
-  { label: 'Design', value: 1 },
-  { label: 'Engineering', value: 2 },
-  { label: 'Marketing', value: 3 },
-  { label: 'Product', value: 4 },
-]
-
-const remoteDepartmentCatalog = [
-  { label: 'Design', value: 'design' },
-  { label: 'Engineering', value: 'engineering' },
-  { label: 'Marketing', value: 'marketing' },
-  { label: 'Product', value: 'product' },
-]
-const remoteDepartmentOptions = ref<typeof remoteDepartmentCatalog>([])
-const remoteDepartment = ref<string | null>(null)
-const remoteDepartmentLoading = ref(false)
-let remoteSearchTimer: ReturnType<typeof setTimeout> | null = null
-let remoteSearchSequence = 0
-
-function searchDepartments(query: string) {
-  if (remoteSearchTimer) clearTimeout(remoteSearchTimer)
-  const sequence = ++remoteSearchSequence
-  remoteDepartmentLoading.value = true
-  remoteSearchTimer = setTimeout(() => {
-    if (sequence !== remoteSearchSequence) return
-    const normalizedQuery = query.trim().toLowerCase()
-    remoteDepartmentOptions.value = remoteDepartmentCatalog.filter((option) =>
-      option.label.toLowerCase().includes(normalizedQuery),
-    )
-    remoteDepartmentLoading.value = false
-    remoteSearchTimer = null
-  }, 250)
-}
-
-onBeforeUnmount(() => {
-  if (remoteSearchTimer) clearTimeout(remoteSearchTimer)
+const fields = reactive({
+  name: '',
+  password: '',
+  search: '',
+  email: 'john@example.com',
+  amount: 120,
+  notes: '',
+  department: null as string | null,
+  cities: ['milano', 'berlin'],
+  remote: null as string | null,
 })
 
-// Toggles
-const switchA = ref(true)
-const switchB = ref(false)
-const switchC = ref(false)
-const checkA = ref(true)
-const checkB = ref(false)
-const checkC = ref(false)
-const radioValue = ref('monthly')
+const remoteOptions = ref<typeof departmentOptions>([])
+const remoteLoading = ref(false)
+let lastSearch = 0
 
-// Modal
-const modalOpen = ref(false)
-const resizableModalOpen = ref(false)
-
-// Confirm
-async function handleConfirm() {
-  const ok = await confirm.confirm({
-    title: 'Delete item',
-    message: 'This action cannot be undone. Are you sure you want to delete this item?',
-    confirmText: 'Delete',
-    cancelText: 'Cancel',
-    variant: 'danger',
-  })
-  if (ok) toast.success('Item deleted successfully')
-  else toast.info('Action cancelled')
+async function onRemoteSearch(query: string) {
+  const search = ++lastSearch
+  remoteLoading.value = true
+  const results = await searchDepartments(query)
+  // A slower answer to an older search must not replace the newer one.
+  if (search !== lastSearch) return
+  remoteOptions.value = results
+  remoteLoading.value = false
 }
 
-// Dropdown
-function onDropdownAction(label: string) {
-  toast.info(`Clicked: ${label}`)
+// The select only asks when the user types: these are the options shown before.
+onRemoteSearch('')
+
+const choices = reactive({ email: true, twoFactor: false, terms: true, newsletter: false, billing: 'monthly' })
+
+const selectedInvoices = ref<(string | number)[]>(['INV-032'])
+
+const modalOpen = ref(false)
+const messageOpen = ref(false)
+
+function saveModal() {
+  modalOpen.value = false
+  toast.success('Item saved')
+}
+
+async function deleteItem() {
+  const accepted = await confirm.confirm({
+    title: 'Delete item?',
+    message: 'This action cannot be undone.',
+    confirmText: 'Delete',
+    variant: 'danger',
+  })
+  if (accepted) toast.success('Item deleted')
+}
+
+function capitalize(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 </script>
 
 <template>
-  <div class="comp-page">
-
-    <!-- Header -->
-    <div class="ui-header">
+  <div class="space-y-6">
+    <header class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 class="ui-title">UI Components</h1>
-        <p class="ui-subtitle">Reference showcase for the <code>@vue-fulgor/ui</code> component library</p>
+        <p class="ui-subtitle">Everything in <code class="font-vf-mono">@vue-fulgor/ui</code>, in its main states.</p>
       </div>
-      <div class="comp-header-badges">
-        <UiBadge variant="primary">v{{ uiVersion }}</UiBadge>
-        <UiBadge variant="neutral">Vue 3</UiBadge>
-        <UiBadge variant="neutral">TypeScript</UiBadge>
-      </div>
-    </div>
+      <UiBadge variant="primary">v{{ uiPackage.version }}</UiBadge>
+    </header>
 
-    <div class="comp-grid">
-
-      <!-- ── BUTTONS ─────────────────────────────────── -->
-      <UiCard class="comp-card">
-        <template #header>
-          <div class="comp-card-header">
-            <UiIcon name="mousePointer" :size="16" />
-            Buttons
-          </div>
-        </template>
-
-        <div class="comp-section">
-          <p class="comp-label">Variants</p>
-          <div class="comp-row comp-row--wrap">
-            <UiButton variant="primary">Primary</UiButton>
-            <UiButton variant="secondary">Secondary</UiButton>
-            <UiButton variant="ghost">Ghost</UiButton>
-            <UiButton variant="success">Success</UiButton>
-            <UiButton variant="warning">Warning</UiButton>
-            <UiButton variant="info">Info</UiButton>
-            <UiButton variant="danger">Danger</UiButton>
-          </div>
-        </div>
-
-        <div class="comp-divider" />
-
-        <div class="comp-section">
-          <p class="comp-label">Sizes</p>
-          <div class="comp-row comp-row--align-end">
-            <UiButton variant="primary" size="sm">Small</UiButton>
-            <UiButton variant="primary" size="md">Medium</UiButton>
-            <UiButton variant="primary" size="lg">Large</UiButton>
-          </div>
-        </div>
-
-        <div class="comp-divider" />
-
-        <div class="comp-section">
-          <p class="comp-label">States &amp; icons</p>
-          <div class="comp-row comp-row--wrap">
-            <UiButton variant="primary" icon="plus">With icon</UiButton>
-            <UiButton variant="secondary" icon="download">Export</UiButton>
-            <UiButton variant="primary" :loading="loadingBtn" @click="simulateLoading">
-              {{ loadingBtn ? 'Loading…' : 'Simulate load' }}
-            </UiButton>
-            <UiButton variant="primary" :disabled="true">Disabled</UiButton>
-          </div>
+    <div class="grid items-start gap-5 xl:grid-cols-2">
+      <UiCard title="Buttons" :title-icon="{ name: 'mousePointer' }">
+        <div class="space-y-5">
+          <section>
+            <h3 class="demo-label">Variants</h3>
+            <div class="flex flex-wrap gap-2">
+              <UiButton v-for="variant in buttonVariants" :key="variant" :variant="variant">
+                {{ capitalize(variant) }}
+              </UiButton>
+            </div>
+          </section>
+          <section>
+            <h3 class="demo-label">Sizes</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <UiButton size="sm">Small</UiButton>
+              <UiButton>Medium</UiButton>
+              <UiButton size="lg">Large</UiButton>
+            </div>
+          </section>
+          <section>
+            <h3 class="demo-label">Icons and states</h3>
+            <div class="flex flex-wrap gap-2">
+              <UiButton icon="plus">With icon</UiButton>
+              <UiButton variant="secondary" icon="settings" aria-label="Settings" />
+              <UiButton :loading="saving" @click="save">{{ saving ? 'Saving…' : 'Save' }}</UiButton>
+              <UiButton disabled>Disabled</UiButton>
+            </div>
+          </section>
         </div>
       </UiCard>
 
-      <!-- ── BADGES ──────────────────────────────────── -->
-      <UiCard class="comp-card">
-        <template #header>
-          <div class="comp-card-header">
-            <UiIcon name="tag" :size="16" />
-            Badges
-          </div>
-        </template>
-
-        <div class="comp-section">
-          <p class="comp-label">Variants</p>
-          <div class="comp-row comp-row--wrap">
-            <UiBadge variant="primary">Primary</UiBadge>
-            <UiBadge variant="success">Success</UiBadge>
-            <UiBadge variant="warning">Warning</UiBadge>
-            <UiBadge variant="danger">Danger</UiBadge>
-            <UiBadge variant="info">Info</UiBadge>
-            <UiBadge variant="neutral">Neutral</UiBadge>
-          </div>
-        </div>
-
-        <div class="comp-divider" />
-
-        <div class="comp-section">
-          <p class="comp-label">In context</p>
-          <div class="comp-inline-list">
-            <div class="comp-inline-row">
-              <span class="comp-inline-text">John Doe</span>
-              <UiBadge variant="success">Active</UiBadge>
+      <UiCard title="Feedback" :title-icon="{ name: 'bell' }">
+        <div class="space-y-5">
+          <section>
+            <h3 class="demo-label">Badges</h3>
+            <div class="flex flex-wrap gap-2">
+              <UiBadge v-for="variant in badgeVariants" :key="variant" :variant="variant">
+                {{ capitalize(variant) }}
+              </UiBadge>
             </div>
-            <div class="comp-inline-row">
-              <span class="comp-inline-text">Jane Smith</span>
-              <UiBadge variant="warning">Invited</UiBadge>
+          </section>
+          <section>
+            <h3 class="demo-label">Toasts</h3>
+            <div class="flex flex-wrap gap-2">
+              <UiButton variant="secondary" @click="toast.success('Profile saved')">Success</UiButton>
+              <UiButton variant="secondary" @click="toast.info('Your export is being prepared', 'Export')">
+                Info
+              </UiButton>
+              <UiButton variant="secondary" @click="toast.warning('Disk space is running low')">Warning</UiButton>
+              <UiButton variant="secondary" @click="toast.danger('The server does not answer', 'Not saved')">
+                Danger
+              </UiButton>
             </div>
-            <div class="comp-inline-row">
-              <span class="comp-inline-text">Bob Wilson</span>
-              <UiBadge variant="danger">Suspended</UiBadge>
+          </section>
+          <section>
+            <h3 class="demo-label">Dialogs</h3>
+            <div class="flex flex-wrap gap-2">
+              <UiButton variant="secondary" @click="modalOpen = true">Modal</UiButton>
+              <UiButton variant="secondary" @click="messageOpen = true">Message</UiButton>
+              <UiButton variant="danger" icon="trash" @click="deleteItem">Confirmation</UiButton>
             </div>
-            <div class="comp-inline-row">
-              <span class="comp-inline-text">Alice Brown</span>
-              <UiBadge variant="neutral">Inactive</UiBadge>
-            </div>
-          </div>
+          </section>
         </div>
       </UiCard>
 
-      <!-- ── ALERTS ──────────────────────────────────── -->
-      <UiCard class="comp-card">
-        <template #header>
-          <div class="comp-card-header">
-            <UiIcon name="circleAlert" :size="16" />
-            Alerts
-          </div>
-        </template>
-
-        <div class="comp-section comp-section--gap">
-          <UiAlert variant="info" title="Information">
-            Your session will expire in 30 minutes. Save your work.
-          </UiAlert>
-          <UiAlert variant="success" title="Changes saved">
-            Your profile has been updated successfully.
-          </UiAlert>
-          <UiAlert variant="warning" title="Attention required">
-            Your storage is 90% full. Consider upgrading your plan.
-          </UiAlert>
-          <UiAlert variant="danger" title="Error">
-            Failed to process your request. Please try again later.
-          </UiAlert>
+      <UiCard title="Fields" :title-icon="{ name: 'forms' }">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <UiInput v-model="fields.name" label="Full name" placeholder="John Doe" hint="As on your ID" />
+          <UiInput v-model="fields.password" label="Password" type="password" autocomplete="new-password" />
+          <UiInput v-model="fields.search" label="With an icon" type="search" placeholder="Search…">
+            <template #prefix><UiIcon name="search" :size="16" /></template>
+          </UiInput>
+          <UiInput v-model="fields.amount" label="With a unit" type="number" min="0">
+            <template #append>EUR</template>
+          </UiInput>
+          <UiInput v-model="fields.email" label="With an error" type="email" error="This email is already in use" />
+          <UiInput label="Disabled" model-value="Read by everyone" disabled />
+          <UiTextArea
+            v-model="fields.notes"
+            class="sm:col-span-2"
+            label="Text area"
+            :rows="3"
+            :max-length="200"
+            show-counter
+          />
         </div>
       </UiCard>
 
-      <!-- ── FORM INPUTS ─────────────────────────────── -->
-      <UiCard class="comp-card">
-        <template #header>
-          <div class="comp-card-header">
-            <UiIcon name="forms" :size="16" />
-            Form inputs
-          </div>
-        </template>
-
-        <div class="comp-section comp-section--gap">
-          <div class="comp-form-cols">
-            <UiInput v-model="textValue" label="Full name" placeholder="John Doe" hint="As it appears on your ID" />
-            <UiInput v-model="passwordValue" label="Password" type="password" placeholder="••••••••" />
-          </div>
-          <div class="comp-form-cols">
-            <UiInput v-model="searchValue" label="Search" placeholder="Search…">
-              <template #prefix>
-                <UiIcon name="search" :size="16" />
-              </template>
-            </UiInput>
-            <UiInput label="Email" v-model="emailValue" type="email" error="This email is already in use" />
-          </div>
-          <UiSelect v-model="selectValue" label="Department" :options="selectOptions" :searchable="true"
-            placeholder="Select a department…" />
+      <UiCard title="Select" :title-icon="{ name: 'listFilter' }">
+        <div class="space-y-4">
           <UiSelect
-            v-model="remoteDepartment"
-            label="Remote department search"
-            :options="remoteDepartmentOptions"
-            :loading="remoteDepartmentLoading"
-            :debounce="250"
+            v-model="fields.department"
+            label="Searchable"
+            :options="departmentOptions"
+            searchable
+            placeholder="Select a department"
+          />
+          <UiSelect v-model="fields.cities" label="Multiple, with groups" :options="cityOptions" multiple />
+          <UiSelect
+            v-model="fields.remote"
+            label="Remote search"
+            hint="The options come from a simulated server."
+            :options="remoteOptions"
+            :loading="remoteLoading"
             searchable
             remote
-            placeholder="Search departments…"
-            @search:query="searchDepartments"
+            placeholder="Search a department"
+            @search:query="onRemoteSearch"
           />
-          <UiTextArea v-model="textareaValue" label="Notes" placeholder="Write something…" hint="Max 500 characters"
-            :rows="3" />
         </div>
       </UiCard>
 
-      <!-- ── TOGGLES ─────────────────────────────────── -->
-      <UiCard class="comp-card">
-        <template #header>
-          <div class="comp-card-header">
-            <UiIcon name="toggleLeft" :size="16" />
-            Toggles
-          </div>
-        </template>
-
-        <div class="comp-section">
-          <p class="comp-label">Switch</p>
-          <div class="comp-toggle-list">
-            <UiSwitch v-model="switchA" label="Email notifications" hint="Receive updates via email" />
-            <UiSwitch v-model="switchB" label="Two-factor authentication" hint="Adds an extra layer of security" />
-            <UiSwitch v-model="switchC" label="Public profile" hint="Make your profile visible to everyone" />
-          </div>
-        </div>
-
-        <div class="comp-divider" />
-
-        <div class="comp-section">
-          <p class="comp-label">Checkbox</p>
-          <div class="comp-toggle-list">
-            <UiCheckbox v-model="checkA" label="Accept terms and conditions" hint="Required to continue" />
-            <UiCheckbox v-model="checkB" label="Subscribe to newsletter" hint="We send updates once a week" />
-            <UiCheckbox v-model="checkC" label="Remember this device" />
-          </div>
-        </div>
-
-        <div class="comp-divider" />
-
-        <div class="comp-section">
-          <p class="comp-label">Radio</p>
-          <div class="comp-toggle-list">
-            <UiRadio v-model="radioValue" name="billing" value="monthly" label="Monthly" hint="Billed every month" />
-            <UiRadio v-model="radioValue" name="billing" value="yearly" label="Yearly" hint="Save 20% vs monthly" />
-            <UiRadio v-model="radioValue" name="billing" value="lifetime" label="Lifetime" hint="One-time payment" />
-          </div>
+      <UiCard title="Choices" :title-icon="{ name: 'toggleLeft' }">
+        <div class="grid gap-6 sm:grid-cols-2">
+          <section class="space-y-3.5">
+            <h3 class="demo-label">Switch</h3>
+            <UiSwitch v-model="choices.email" label="Email notifications" hint="Receive updates by email" />
+            <UiSwitch v-model="choices.twoFactor" label="Two-factor authentication" />
+            <UiSwitch label="Disabled" disabled />
+          </section>
+          <section class="space-y-3.5">
+            <h3 class="demo-label">Checkbox</h3>
+            <UiCheckbox v-model="choices.terms" label="Accept the terms" hint="Required to continue" />
+            <UiCheckbox v-model="choices.newsletter" label="Subscribe to the newsletter" />
+            <UiCheckbox label="Partly selected" indeterminate />
+          </section>
+          <section class="space-y-3.5" role="radiogroup" aria-labelledby="billing-title">
+            <h3 id="billing-title" class="demo-label">Radio</h3>
+            <UiRadio
+              v-for="option in billingOptions"
+              :key="option.value"
+              v-model="choices.billing"
+              name="billing"
+              v-bind="option"
+            />
+          </section>
         </div>
       </UiCard>
 
-      <!-- ── FEEDBACK ────────────────────────────────── -->
-      <UiCard class="comp-card">
-        <template #header>
-          <div class="comp-card-header">
-            <UiIcon name="bell" :size="16" />
-            Feedback
-          </div>
-        </template>
-
-        <div class="comp-section">
-          <p class="comp-label">Toasts</p>
-          <div class="comp-row comp-row--wrap">
-            <UiButton variant="success" size="sm" @click="toast.success('Profile saved successfully', 'Success')">
-              Success
-            </UiButton>
-            <UiButton variant="info" size="sm" @click="toast.info('Your export is being prepared', 'Info')">
-              Info
-            </UiButton>
-            <UiButton variant="warning" size="sm" @click="toast.warning('Disk space running low', 'Warning')">
-              Warning
-            </UiButton>
-            <UiButton variant="danger" size="sm" @click="toast.danger('Failed to connect to server', 'Error')">
-              Error
-            </UiButton>
-          </div>
-        </div>
-
-        <div class="comp-divider" />
-
-        <div class="comp-section">
-          <p class="comp-label">Modal</p>
-          <div class="comp-row">
-            <UiButton variant="secondary" icon="layoutTemplate" @click="modalOpen = true">Open modal</UiButton>
-            <UiButton variant="success" icon="layoutTemplate" @click="resizableModalOpen = true">Open Resizable modal
-            </UiButton>
-          </div>
-        </div>
-
-        <div class="comp-divider" />
-
-        <div class="comp-section">
-          <p class="comp-label">Confirm dialog</p>
-          <div class="comp-row">
-            <UiButton variant="danger" icon="trash" @click="handleConfirm">Delete item</UiButton>
-          </div>
+      <UiCard title="Alerts" :title-icon="{ name: 'circleAlert' }">
+        <div class="space-y-3">
+          <UiAlert v-for="alert in alertExamples" :key="alert.variant" :variant="alert.variant" :title="alert.title">
+            {{ alert.text }}
+          </UiAlert>
         </div>
       </UiCard>
 
-      <!-- ── DROPDOWN ────────────────────────────────── -->
-      <UiCard class="comp-card">
-        <template #header>
-          <div class="comp-card-header">
-            <UiIcon name="menu" :size="16" />
-            Dropdown
-          </div>
-        </template>
-
-        <div class="comp-section">
-          <p class="comp-label">Actions menu</p>
-          <div class="comp-row">
+      <UiCard title="Tabs and menus" :title-icon="{ name: 'menu' }">
+        <div class="space-y-6">
+          <section v-for="variant in (['line', 'pills'] as const)" :key="variant">
+            <h3 class="demo-label">{{ capitalize(variant) }} tabs</h3>
+            <UiTabs default-value="overview" :variant="variant">
+              <UiTabsList>
+                <UiTabsTrigger v-for="tab in tabs" :key="tab.value" :value="tab.value">{{ tab.label }}</UiTabsTrigger>
+                <UiTabsTrigger value="billing" disabled>Billing</UiTabsTrigger>
+              </UiTabsList>
+              <UiTabsContent v-for="tab in tabs" :key="tab.value" :value="tab.value">
+                <p class="pt-3 text-vf-md text-vf-text-muted">{{ tab.text }}</p>
+              </UiTabsContent>
+            </UiTabs>
+          </section>
+          <section>
+            <h3 class="demo-label">Dropdown</h3>
             <UiDropdown>
-              <UiDropdownTrigger class="comp-dropdown-trigger">
-                <UiIcon name="dotsVertical" :size="16" />
-                <span>Actions</span>
+              <UiDropdownTrigger class="menu-button">
+                Actions <UiIcon name="chevronDown" :size="16" />
               </UiDropdownTrigger>
-              <UiDropdownContent align="start" side="bottom">
-                <UiDropdownItem @select="onDropdownAction('Edit')">
-                  <UiIcon name="pencil" :size="15" /> Edit
+              <UiDropdownContent>
+                <UiDropdownItem @select="toast.info('Edit selected')">
+                  <UiIcon name="pencil" :size="16" /> Edit
                 </UiDropdownItem>
-                <UiDropdownItem @select="onDropdownAction('Duplicate')">
-                  <UiIcon name="copy" :size="15" /> Duplicate
+                <UiDropdownItem @select="toast.info('Duplicate selected')">
+                  <UiIcon name="copy" :size="16" /> Duplicate
                 </UiDropdownItem>
-                <UiDropdownItem @select="onDropdownAction('Export')">
-                  <UiIcon name="download" :size="15" /> Export
-                </UiDropdownItem>
+                <UiDropdownItem disabled><UiIcon name="download" :size="16" /> Export</UiDropdownItem>
                 <UiDropdownDivider />
-                <UiDropdownItem variant="danger" @select="onDropdownAction('Delete')">
-                  <UiIcon name="trash" :size="15" /> Delete
+                <UiDropdownItem variant="danger" @select="deleteItem">
+                  <UiIcon name="trash" :size="16" /> Delete
                 </UiDropdownItem>
               </UiDropdownContent>
             </UiDropdown>
-
-            <UiDropdown>
-              <UiDropdownTrigger class="comp-dropdown-trigger comp-dropdown-trigger--primary">
-                <UiIcon name="plus" :size="16" />
-                <span>New item</span>
-              </UiDropdownTrigger>
-              <UiDropdownContent align="start" side="bottom">
-                <UiDropdownItem @select="onDropdownAction('Document')">
-                  <UiIcon name="fileText" :size="15" /> Document
-                </UiDropdownItem>
-                <UiDropdownItem @select="onDropdownAction('Spreadsheet')">
-                  <UiIcon name="table" :size="15" /> Spreadsheet
-                </UiDropdownItem>
-                <UiDropdownItem @select="onDropdownAction('Presentation')">
-                  <UiIcon name="presentation" :size="15" /> Presentation
-                </UiDropdownItem>
-              </UiDropdownContent>
-            </UiDropdown>
-          </div>
-        </div>
-
-        <div class="comp-divider" />
-
-        <div class="comp-section">
-          <p class="comp-label">Tabs</p>
-          <UiTabs default-value="overview" variant="pills" size="sm">
-            <UiTabsList>
-              <UiTabsTrigger value="overview">Overview</UiTabsTrigger>
-              <UiTabsTrigger value="analytics">Analytics</UiTabsTrigger>
-              <UiTabsTrigger value="settings">Settings</UiTabsTrigger>
-              <UiTabsTrigger value="billing" :disabled="true">Billing</UiTabsTrigger>
-            </UiTabsList>
-            <UiTabsContent value="overview">
-              <p class="comp-tab-content">Overview content — summary of activity and key metrics.</p>
-            </UiTabsContent>
-            <UiTabsContent value="analytics">
-              <p class="comp-tab-content">Analytics content — charts and performance data.</p>
-            </UiTabsContent>
-            <UiTabsContent value="settings">
-              <p class="comp-tab-content">Settings content — configure your preferences.</p>
-            </UiTabsContent>
-          </UiTabs>
+          </section>
         </div>
       </UiCard>
 
-    </div><!-- /comp-grid -->
-
-  </div><!-- /comp-page -->
-
-  <!-- Modal -->
-  <UiModal v-model="modalOpen" title="Example modal" description="This is a demonstration of the UiModal component."
-    size="md">
-    <div class="comp-modal-body">
-      <UiInput label="Title" placeholder="Enter a title…" />
-      <UiTextArea label="Description" placeholder="Describe this item…" :rows="3" />
-      <div class="comp-row comp-row--justify-end">
-        <UiButton variant="ghost" @click="modalOpen = false">Cancel</UiButton>
-        <UiButton variant="primary" icon="check" @click="modalOpen = false; toast.success('Saved!')">Save</UiButton>
-      </div>
+      <UiCard title="Simple table" subtitle="For the full one, see the Tables page" :title-icon="{ name: 'table' }">
+        <UiTable v-model:selected-rows="selectedInvoices" :columns="invoiceColumns" :rows="invoices" selectable />
+      </UiCard>
     </div>
-  </UiModal>
-  <UiModal v-model="resizableModalOpen" :resizable="true" title="Resizable example modal"
-    description="This is a demonstration of the UiModal resizable component." size="lg">
-    <div class="comp-modal-body">
-      <UiInput label="Title" placeholder="Enter a title…" />
-      <UiTextArea label="Description" placeholder="Describe this item…" :rows="3" />
-      <div class="comp-row comp-row--justify-end">
-        <UiButton variant="ghost" @click="resizableModalOpen = false">Cancel</UiButton>
-        <UiButton variant="primary" icon="check" @click="resizableModalOpen = false; toast.success('Saved!')">Save
-        </UiButton>
-      </div>
-    </div>
-  </UiModal>
+
+    <UiModal
+      v-model="modalOpen"
+      title="New item"
+      description="The button next to the close one makes it full screen."
+      resizable
+      initial-focus="#new-item-title"
+    >
+      <form id="new-item" class="space-y-4" @submit.prevent="saveModal">
+        <UiInput id="new-item-title" label="Title" placeholder="Name of the item" />
+        <UiTextArea label="Description" :rows="3" />
+      </form>
+      <template #footer>
+        <UiButton variant="secondary" @click="modalOpen = false">Cancel</UiButton>
+        <UiButton type="submit" form="new-item">Save</UiButton>
+      </template>
+    </UiModal>
+    <UiMessageDialog
+      v-model="messageOpen"
+      variant="success"
+      title="Import completed"
+      message="124 contacts have been added."
+    />
+  </div>
 </template>
-
-
-<style scoped>
-/* Page */
-.comp-page {
-  padding: 1rem;
-  max-width: 1280px;
-  margin: 0 auto;
-  min-width: 0;
-  overflow-x: hidden;
-}
-
-@media (min-width: 640px) {
-  .comp-page {
-    padding: 1.5rem;
-  }
-}
-
-.ui-subtitle code {
-  font-family: ui-monospace, monospace;
-  font-size: 0.8em;
-  background: var(--color-surface-offset);
-  padding: 1px 5px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  color: var(--color-primary);
-}
-
-.comp-header-badges {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  flex-shrink: 0;
-}
-
-/* Grid */
-.comp-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-
-@media (min-width: 900px) {
-  .comp-grid {
-    grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
-  }
-}
-
-/* Card */
-.comp-card {
-  min-width: 0;
-}
-
-.comp-card-header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-/* Section */
-.comp-section {
-  padding: 0.875rem 0;
-}
-
-.comp-section:first-child {
-  padding-top: 0.25rem;
-}
-
-.comp-section:last-child {
-  padding-bottom: 0.25rem;
-}
-
-.comp-section--gap {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
-
-.comp-divider {
-  height: 1px;
-  background: var(--color-border);
-  margin: 0 -1.125rem;
-}
-
-.comp-label {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-text-muted);
-  margin-bottom: 0.625rem;
-}
-
-/* Rows */
-.comp-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.comp-row--wrap {
-  flex-wrap: wrap;
-}
-
-.comp-row--align-end {
-  align-items: flex-end;
-}
-
-.comp-row--justify-end {
-  justify-content: flex-end;
-}
-
-.comp-dropdown-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.comp-dropdown-trigger--primary {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-text-inverse);
-}
-
-/* Inline list (badges in context) */
-.comp-inline-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.comp-inline-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-}
-
-.comp-inline-text {
-  font-size: var(--text-sm);
-  color: var(--color-text);
-}
-
-/* Form */
-.comp-form-cols {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.75rem;
-}
-
-@media (min-width: 560px) {
-  .comp-form-cols {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* Toggles */
-.comp-toggle-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-}
-
-/* Tab content */
-.comp-tab-content {
-  padding: 0.75rem 0 0.25rem;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  line-height: 1.6;
-}
-
-/* Modal body */
-.comp-modal-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-  padding-top: 0.25rem;
-}
-</style>

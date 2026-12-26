@@ -34,6 +34,11 @@ The Tailwind entry point scans the package components for utility classes and
 loads VueFulgor's design tokens. Configure Tailwind CSS 4 in the consuming app.
 Components and types are imported from `@vue-fulgor/ui`.
 
+### Theme and fonts
+
+[THEMING.md](./THEMING.md) explains how to change colors, corners, sizes and fonts with one
+CSS file, and how to load Geist, the font the components are designed with.
+
 ### Remote `UiSelect`
 
 In remote mode, the consumer owns the request and replaces `options` with the

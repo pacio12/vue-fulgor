@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { nextTick, ref, watch } from 'vue'
 import UiButton from '../base/UiButton.vue'
 import UiIcon from '../base/UiIcon.vue'
 import UiInput from '../form/UiInput.vue'
 import type { DataTableLabels } from './types'
 
-defineProps<{
+const props = defineProps<{
   search: string
   searchPlaceholder?: string
   selectedCount: number
@@ -16,12 +17,26 @@ const emit = defineEmits<{
   (e: 'update:search', value: string): void
   (e: 'reset'): void
 }>()
+
+const searchRef = ref<InstanceType<typeof UiInput> | null>(null)
+const groupRef = ref<HTMLElement | null>(null)
+
+// The actions of the selection go away with it, and the focus with the one just used.
+watch(
+  () => props.selectedCount > 0,
+  async (hasSelection) => {
+    if (hasSelection || !groupRef.value?.contains(document.activeElement)) return
+    await nextTick()
+    if (document.activeElement === document.body) searchRef.value?.focus()
+  },
+)
 </script>
 
 <template>
   <div class="ui-table-toolbar">
     <div class="ui-table-toolbar__group ui-table-toolbar__group--search">
       <UiInput
+        ref="searchRef"
         class="ui-table-toolbar__search"
         type="search"
         :model-value="search"
@@ -39,7 +54,7 @@ const emit = defineEmits<{
       </UiButton>
     </div>
 
-    <div v-if="selectedCount || $slots.actions" class="ui-table-toolbar__group">
+    <div v-if="selectedCount || $slots.actions" ref="groupRef" class="ui-table-toolbar__group">
       <template v-if="selectedCount">
         <span class="ui-table-toolbar__selected" role="status">{{ labels.selected(selectedCount) }}</span>
         <slot name="bulk-actions" />

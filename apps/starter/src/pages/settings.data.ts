@@ -15,3 +15,9 @@ export const notificationChannels = [
   { id: 'tasks', label: 'Assigned activities', hint: 'When someone assigns an activity to you.', enabled: true },
   { id: 'digest', label: 'Weekly summary', hint: 'Every Monday morning.', enabled: false },
 ]
+
+export const colorModeOptions = [
+  { label: 'Light', value: 'light' },
+  { label: 'Dark', value: 'dark' },
+  { label: 'System', hint: 'Follows the setting of the device.', value: 'system' },
+]

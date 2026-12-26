@@ -174,4 +174,20 @@ describe('UiDataTable options', () => {
     expect(search.find('svg').exists()).toBe(true)
     expect(wrapper.find('[aria-label="Ultima pagina"]').exists()).toBe(true)
   })
+
+  it('keep the focus when the actions of the selection go away', async () => {
+    const wrapper = mount(UiDataTable as unknown as ReturnType<typeof defineComponent>, {
+      props: { data, columns, selectable: true },
+      slots: { 'bulk-actions': '<button class="remove">Remove</button>' },
+      attachTo: document.body,
+    })
+    await wrapper.find('tbody input').setValue(true)
+    wrapper.find<HTMLElement>('.remove').element.focus()
+    await wrapper.setProps({ data: data.slice(1) })
+    await nextTick()
+    await nextTick()
+
+    expect(wrapper.find('.remove').exists()).toBe(false)
+    expect(document.activeElement).toBe(wrapper.find('.ui-table-toolbar input').element)
+  })
 })

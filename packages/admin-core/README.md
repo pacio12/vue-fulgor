@@ -5,7 +5,7 @@ Admin layout, routing helpers, navigation, and theme support for VueFulgor.
 ## Install
 
 ```sh
-npm install @vue-fulgor/admin-core @vue-fulgor/ui vue vue-router pinia
+npm install @vue-fulgor/admin-core @vue-fulgor/ui vue vue-router@4 pinia@3
 ```
 
 Configure Tailwind CSS 4 with the Vite plugin:
@@ -169,6 +169,9 @@ It accepts label strings or `ExtraBreadcrumb` objects, with a `label` and an opt
 is not listed and has no `breadcrumb` ends with its `title`.
 
 ## Theme and sidebar state
+
+Colors, corners, sizes and fonts are design tokens: see `THEMING.md` of `@vue-fulgor/ui`.
+The `--vf-sidebar-*` and `--vf-topbar-height` ones are of this layout.
 
 `useUiStore()` exposes `theme`, `resolvedTheme` (with `system` resolved), `setTheme()`,
 `toggleTheme()`, `sidebarCollapsed`, `toggleSidebar()`, `mobileSidebarOpen`, and

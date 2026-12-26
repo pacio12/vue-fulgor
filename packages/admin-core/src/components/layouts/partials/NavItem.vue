@@ -163,7 +163,7 @@ watch(isActive, (active) => active && (isOpen.value = true), { immediate: true }
     gap: 2px;
     margin: 2px 0 2px 1.1875rem;
     padding: 0 0 0 0.625rem;
-    border-left: 1px solid var(--vf-color-border);
+    border-left: 1px solid color-mix(in srgb, var(--vf-sidebar-text) 25%, transparent);
     list-style: none;
   }
 }

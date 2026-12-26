@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import tailwindTheme from './tailwind-theme.css?raw'
 import tokensSource from './tokens.css?raw'
+import guide from '../../THEMING.md?raw'
+import plumSource from '../../../../apps/starter/src/themes/plum.css?raw'
 
 type Tokens = Record<string, string>
 
-const source = tokensSource.replace(/\/\*[\s\S]*?\*\//g, '')
+const source = withoutComments(tokensSource)
+const plum = withoutComments(plumSource)
+
+function withoutComments(css: string) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '')
+}
 
 /** Declarations of every rule whose selector list includes `selector`, outside media queries. */
-function declarations(selector: string): Tokens {
-  const css = source.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
+function declarations(selector: string, styles = source): Tokens {
+  const css = styles.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
   const tokens: Tokens = {}
 
   for (const [, selectors, body] of css.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
@@ -27,12 +34,21 @@ const dark = { ...light, ...declarations('[data-theme="dark"]') }
 const lightOnly = declarations('[data-theme="light"]')
 const darkOnly = declarations('[data-theme="dark"]')
 
+const plumShared = declarations(':root', plum)
+const plumDark = declarations('[data-theme="dark"]', plum)
+
 function resolve(tokens: Tokens, name: string): string {
   const value = tokens[name]
   if (value === undefined) throw new Error(`Unknown token ${name}`)
 
   const reference = value.match(/^var\((--[\w-]+)\)$/)
   return reference ? resolve(tokens, reference[1]) : value
+}
+
+/** The two blocks of the first theme in the guide. */
+function exampleBlocks(): [Tokens, Tokens] {
+  const css = withoutComments(guide.match(/```css\n([\s\S]*?)```/)![1]!)
+  return [declarations(':root', css), declarations('[data-theme="dark"]', css)]
 }
 
 /** WCAG 2 relative luminance. */
@@ -82,7 +98,7 @@ const graphicPairs = [
     ['color-border-control', surface],
     ['color-focus', surface],
   ]),
-  ['color-focus', 'sidebar-bg'],
+  ['sidebar-focus', 'sidebar-bg'],
   ['chart-base', 'color-bg'],
   ['chart-base', 'color-surface'],
 ]
@@ -113,6 +129,36 @@ describe('tokens', () => {
   })
 })
 
+describe('theming guide', () => {
+  it('explains every token that is not of the palette', () => {
+    const palette = /^--vf-(gray|navy|blue|green|amber|red|cyan)-/
+    const names = Object.keys(light).filter((name) => !palette.test(name))
+
+    expect(names.length).toBeGreaterThan(60)
+    expect(names.filter((name) => !guide.includes(`\`${name}\``))).toEqual([])
+  })
+
+  it('only names tokens that exist', () => {
+    const names = [...guide.matchAll(/--vf-[a-z\d-]*[a-z\d]/g)].map(([name]) => name)
+
+    expect(names.filter((name) => !(name in light))).toEqual([])
+  })
+
+  it('ends with the theme of the starter', () => {
+    expect(guide).toContain(plumSource.slice(plumSource.indexOf('\n\n') + 2))
+  })
+
+  it.each([
+    ['the starter theme', plumShared, plumDark],
+    ['the short example', ...exampleBlocks()],
+  ])('gives a dark value to every color of %s', (_, shared, darkValues) => {
+    const colors = Object.keys(shared).filter((name) => /^#/.test(shared[name]!))
+
+    expect(colors.length).toBeGreaterThan(5)
+    expect(colors.filter((name) => !(name in darkValues))).toEqual([])
+  })
+})
+
 describe('Tailwind theme', () => {
   const entries = [...tailwindTheme.matchAll(/(--[\w-]+)\s*:\s*var\((--[\w-]+)\)/g)]
 
@@ -131,9 +177,15 @@ describe('Tailwind theme', () => {
   })
 })
 
+const [exampleShared, exampleDark] = exampleBlocks()
+
 describe.each([
   ['light', light],
   ['dark', dark],
+  ['example light', { ...light, ...exampleShared }],
+  ['example dark', { ...dark, ...exampleShared, ...exampleDark }],
+  ['plum light', { ...light, ...plumShared }],
+  ['plum dark', { ...dark, ...plumShared, ...plumDark }],
 ])('contrast in the %s theme', (_, tokens) => {
   it.each(textPairs)('%s on %s is readable as text', (text, background) => {
     expect(contrast(tokens, text, background)).toBeGreaterThanOrEqual(4.5)
