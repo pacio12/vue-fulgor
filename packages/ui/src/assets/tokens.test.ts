@@ -100,7 +100,7 @@ describe('tokens', () => {
   })
 
   it('give every color and shadow a value for each theme', () => {
-    const themed = Object.keys(light).filter((name) => /^--vf-(color|sidebar|chart|shadow)-/.test(name))
+    const themed = Object.keys(light).filter((name) => /^--vf-(color|sidebar(?!-width)|chart|shadow)-/.test(name))
 
     expect(themed.filter((name) => !(name in lightOnly))).toEqual([])
   })

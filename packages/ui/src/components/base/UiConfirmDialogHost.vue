@@ -2,6 +2,12 @@
 import { onBeforeUnmount } from 'vue'
 import { useConfirm } from '../../composables/useConfirm'
 import UiConfirmDialog from './UiConfirmDialog.vue'
+import type { ModalLabels } from './UiModal.vue'
+
+defineProps<{
+  /** Texts to replace, for example to translate them. */
+  labels?: Partial<ModalLabels>
+}>()
 
 const { state, onCancel, onConfirm } = useConfirm()
 
@@ -19,6 +25,7 @@ onBeforeUnmount(onCancel)
     :variant="state.variant"
     :close-on-backdrop="state.closeOnBackdrop"
     :close-on-esc="state.closeOnEsc"
+    :labels="labels"
     @confirm="onConfirm"
     @cancel="onCancel"
   />

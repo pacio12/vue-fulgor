@@ -70,8 +70,8 @@ already linked to `apps/starter`.
   the package import, outside any layer: under `:root, [data-theme]` for both
   themes, or under `[data-theme="dark"]` for the dark one only.
 - Variables without the `--vf-` prefix (`--color-*`, `--space-*`,
-  `--transition-ui`) are being removed: no component of this package reads them,
-  only the admin layout still does. Do not use them in new code.
+  `--transition-ui`) are being removed: no component reads them. Do not use them in
+  new code.
 
 ### Conventions shared by the components
 
@@ -147,7 +147,7 @@ const departments = [
 | `UiModal` | `modelValue` (required); `title?`; `description?`; `size`: `sm`, `md` (default), `lg`, `xl`, `fullscreen`; `closeOnBackdrop=true`; `closeOnEsc=true`; `resizable=false` (adds a full screen button); `initialFocus`: `close` (default), `dialog`, or a CSS selector; `labels?`: `dialog`, `close`, `expand`, `restore` | Use `v-model` for open state; emits `close`. Default slot is modal content; optional `icon` (before the title) and `footer` slots. Without a `title`, pass `labels.dialog`. |
 | `UiConfirmDialog` | `modelValue` and `title` (required); `message?`; `confirmText='Confirm'`; `cancelText='Cancel'`; `variant`: `default`, `danger`; `loading=false` (cannot be closed meanwhile); `closeOnBackdrop=true`; `closeOnEsc=true`; `labels?` as in `UiModal` | Use `v-model`; emits `confirm` and `cancel`. For promise-based confirmation, prefer `useConfirm()` instead. |
 | `UiMessageDialog` | `modelValue` and `title` (required); `message?`; `buttonText='OK'`; `variant`: `info`, `success`, `warning`, `danger`; `labels?` as in `UiModal` | Use `v-model`; emits `close`. |
-| `UiConfirmDialogHost` | None | Mount once in the app when using `useConfirm()`. It renders the dialog from the composable's shared state. |
+| `UiConfirmDialogHost` | `labels?` as in `UiModal` | Mount once in the app when using `useConfirm()`. It renders the dialog from the composable's shared state. |
 
 Composable usage:
 
@@ -221,7 +221,7 @@ Both close options default to `true`.
 | --- | --- | --- |
 | `UiDropdown` | `modelValue?`; `defaultOpen=false` | Use `v-model` for controlled open state; emits `update:modelValue`. Default slot contains trigger and content. |
 | `UiDropdownTrigger` | None | Default slot is rendered inside the trigger button. Do not nest another button or `UiButton` inside it. |
-| `UiDropdownContent` | `align`: `start` (default), `end`; `side`: `top`, `bottom` (default); `offset=4` | Default slot contains menu items. Must be inside `UiDropdown`. |
+| `UiDropdownContent` | `align`: `start` (default), `end`; `side`: `top`, `bottom` (default), `left`, `right`; `offset=4` | Default slot contains menu items. Must be inside `UiDropdown`. |
 | `UiDropdownItem` | `disabled=false`; `variant`: `default`, `danger` | Default slot is item content; emits `select` when activated, after the menu has closed. Must be inside `UiDropdown`. |
 | `UiDropdownDivider` | None | Visual divider between menu items. |
 
@@ -380,7 +380,7 @@ application is deliberately composing its own table controls.
 `chevronRight`, `chevronsRight`, `logIn`, `logOut`, `gear`, `userGear`,
 `listFilter`, `bookUser`, `mousePointer`, `tag`, `forms`, `toggleLeft`,
 `bell`, `plus`, `download`, `layoutTemplate`, `menu`, `trash`, `pencil`,
-`copy`, `dotsVertical`, `fileText`, `table`, `presentation`, `monitor`,
+`panelLeft`, `copy`, `dotsVertical`, `fileText`, `table`, `presentation`, `monitor`,
 `userCircle`, `layers`, `dollar`, `at`, `info`, `userPlus`, `mail`,
 `moreVertical`, `moreHorizontal`, `server`, `activity`, `cpu`, `filter`.
 

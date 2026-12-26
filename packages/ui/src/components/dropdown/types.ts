@@ -1,7 +1,7 @@
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
 
 export type DropdownAlign = 'start' | 'end'
-export type DropdownSide = 'top' | 'bottom'
+export type DropdownSide = 'top' | 'bottom' | 'left' | 'right'
 export type DropdownItemVariant = 'default' | 'danger'
 
 export interface DropdownContext {

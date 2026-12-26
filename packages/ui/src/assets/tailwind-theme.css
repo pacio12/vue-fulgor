@@ -70,7 +70,6 @@
   --transition-duration-vf-base: var(--vf-duration-base);
 
   --z-index-vf-sticky: var(--vf-z-sticky);
-  --z-index-vf-drawer: var(--vf-z-drawer);
   --z-index-vf-overlay: var(--vf-z-overlay);
   --z-index-vf-toast: var(--vf-z-toast);
 

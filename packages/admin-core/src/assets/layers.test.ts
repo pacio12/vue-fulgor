@@ -33,7 +33,7 @@ describe('component styles', () => {
     )
     const outside = styles.filter(({ css }) => outsideLayer(css) !== '')
 
-    expect(styles.length).toBeGreaterThan(5)
+    expect(styles.length).toBeGreaterThan(9)
     expect(outside.map(({ file }) => file)).toEqual([])
   })
 })

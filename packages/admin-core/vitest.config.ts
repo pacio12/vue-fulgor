@@ -13,5 +13,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.ts'],
+    // Without this, stylesheets are empty even when imported with ?raw.
+    css: true,
   },
 })

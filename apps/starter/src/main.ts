@@ -1,73 +1,70 @@
-import { createApp } from "vue";
-import App from "./App.vue";
-import "@vue-fulgor/ui/style.css";
-import "@vue-fulgor/admin-core/style.css";
-import "./style.css";
-import { createPinia } from "pinia";
-import { AdminLayout, createAdminCore, NotFoundPage } from "@vue-fulgor/admin-core";
-import { createWebHistory } from "vue-router";
-import type { IconProps } from "@vue-fulgor/ui";
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import { createWebHistory } from 'vue-router'
+import { createAdminCore, NotFoundPage } from '@vue-fulgor/admin-core'
+import '@vue-fulgor/ui/style.css'
+import '@vue-fulgor/admin-core/style.css'
+import './style.css'
+import App from './App.vue'
+import DemoLayout from './layouts/DemoLayout.vue'
 
 const admin = createAdminCore({
   history: createWebHistory(import.meta.env.BASE_URL),
   includeNotFoundRoute: true,
-  homePath: "home",
-  masterLayout: AdminLayout,
+  homePath: 'home',
+  masterLayout: DemoLayout,
   routes: [
     {
-      path: "home",
-      name: "home",
-      component: () => import("./pages/HomePage.vue"),
-      meta: {
-        icon: {
-          name: 'house',
-        } as IconProps,
-        title: "Home",
-      },
-    },
-    {
-      path: 'demo-components',
-      name: 'demo-components',
-      component: () => import('./pages/ComponentsPage.vue'),
-      meta: {
-        icon: {
-          name: "layoutTemplate"
-        } as IconProps,
-        title: 'Components',
-      }
-    },
-    {
-      path: 'demo-tables',
-      name: 'demo-tables',
-      component: () => import('./pages/DemoTablePage.vue'),
-      meta: {
-        icon: {
-          name: "table"
-        } as IconProps,
-        title: 'Tables',
-      }
+      path: 'home',
+      name: 'home',
+      component: () => import('./pages/HomePage.vue'),
+      meta: { title: 'Home', icon: 'house' },
     },
     {
       path: 'projects',
       name: 'projects',
       component: () => import('./pages/ProjectsPage.vue'),
-      meta: {
-        icon: {
-          name: 'layers'
-        } as IconProps,
-        title: 'Projects',
-      }
+      meta: { title: 'Projects', icon: 'layers' },
     },
     {
-      path: "not-found",
-      name: "Not Found",
+      path: 'demo-components',
+      name: 'demo-components',
+      component: () => import('./pages/ComponentsPage.vue'),
+      meta: { title: 'Components', icon: 'layoutTemplate', section: 'Library' },
+    },
+    {
+      path: 'demo-tables',
+      name: 'demo-tables',
+      component: () => import('./pages/DemoTablePage.vue'),
+      meta: { title: 'Tables', icon: 'table', section: 'Library' },
+    },
+    {
+      // Without a component: it only groups its children, at /settings/...
+      path: 'settings',
+      redirect: '/settings/profile',
+      meta: { title: 'Settings', icon: 'settings', section: 'Account' },
+      children: [
+        {
+          path: 'profile',
+          name: 'settings-profile',
+          component: () => import('./pages/SettingsProfilePage.vue'),
+          meta: { title: 'Profile' },
+        },
+        {
+          path: 'notifications',
+          name: 'settings-notifications',
+          component: () => import('./pages/SettingsNotificationsPage.vue'),
+          meta: { title: 'Notifications' },
+        },
+      ],
+    },
+    {
+      path: 'not-found',
+      name: 'Not Found',
       component: NotFoundPage,
-      meta: {
-        masterLayout: false,
-        sidebar: false,
-      }
+      meta: { title: 'Page not found', masterLayout: false, sidebar: false },
     },
   ],
-});
-const app = createApp(App);
-app.use(createPinia()).use(admin).mount("#app");
+})
+
+createApp(App).use(createPinia()).use(admin).mount('#app')

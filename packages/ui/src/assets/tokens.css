@@ -103,9 +103,8 @@
     --vf-duration-base: 180ms;
     --vf-ease: ease-out;
 
-    /* Sticky bars, drawers, overlays (stacked in opening order) and toasts */
+    /* Sticky bars, overlays (stacked in opening order) and toasts */
     --vf-z-sticky: 10;
-    --vf-z-drawer: 20;
     --vf-z-overlay: 30;
     --vf-z-toast: 40;
 
@@ -113,6 +112,10 @@
     --vf-control-height-sm: 1.75rem;
     --vf-control-height-md: 2.25rem;
     --vf-control-height-lg: 2.75rem;
+
+    --vf-sidebar-width: 15.5rem;
+    --vf-sidebar-width-collapsed: 4.5rem;
+    --vf-topbar-height: 3.5rem;
   }
 
   /* 2 and 3. Light theme */

@@ -14,79 +14,169 @@ Configure Tailwind CSS 4 with the Vite plugin:
 npm install -D tailwindcss @tailwindcss/vite
 ```
 
-Import the package styles and Tailwind entry point once in the application
-stylesheet:
+Import the Tailwind entry point in the main stylesheet. It includes the one of
+`@vue-fulgor/ui`:
 
 ```css
 @import "tailwindcss";
 @import "@vue-fulgor/admin-core/tailwind.css";
-@import "@vue-fulgor/ui/style.css";
-@import "@vue-fulgor/admin-core/style.css";
 ```
 
-Configure Tailwind CSS 4 in the consuming app, install Pinia with
-`app.use(createPinia())`, and register the admin plugin returned by
-`createAdminCore()` with `app.use(admin)`.
+Import the compiled styles once, before the main stylesheet, then install Pinia and
+the plugin returned by `createAdminCore()`:
 
-### Layout and sidebar
+```ts
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import { createWebHistory } from 'vue-router'
+import { AdminLayout, createAdminCore } from '@vue-fulgor/admin-core'
+import '@vue-fulgor/ui/style.css'
+import '@vue-fulgor/admin-core/style.css'
+import './style.css'
+import App from './App.vue'
 
-Set these `meta` fields on a route to control where it appears:
+const admin = createAdminCore({
+  history: createWebHistory(),
+  masterLayout: AdminLayout,
+  homePath: 'home',
+  brand: { name: 'Acme' },
+  routes: [
+    {
+      path: 'home',
+      component: () => import('./pages/HomePage.vue'),
+      meta: { title: 'Home', icon: 'house' },
+    },
+  ],
+})
+
+createApp(App).use(createPinia()).use(admin).mount('#app')
+```
+
+`App.vue` only needs a `<RouterView />`.
+
+## Options
+
+Besides those of Vue Router's `createRouter`:
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `routes` | required | Pages and navigation, see [Routes](#routes). |
+| `masterLayout` | — | Component that holds the pages: `AdminLayout`, or one that wraps it. |
+| `homePath` | `/` | Path that `/` redirects to, and first breadcrumb. |
+| `includeNotFoundRoute` | `false` | Adds a page for the addresses that match no route. |
+| `brand` | — | `name` replaces the VueFulgor logo and is used in the title of the document; `to` is where the logo leads, the home page by default. For a drawn logo use the `brand` slot. |
+| `sidebar` | — | `collapsed`: whether it starts collapsed on wide screens. |
+| `defaultTheme` | `'system'` | `light`, `dark` or `system`, until the user chooses. |
+| `showBreadcrumbs` | `true` | |
+| `search` | — | `{ onOpen, shortcut? }` shows a search button and listens to Ctrl+K, or ⌘K, unless `shortcut` is `false`. The search itself is up to the application. |
+| `notifications` | — | `{ onOpen, count? }` shows a button, with a dot while `count` (a number, ref or getter) is above 0. |
+| `documentTitle` | `Page · Brand` | `(title, route) => string`, or `false` to leave the title alone. |
+| `labels` | English | Texts to replace, a partial `AdminLabels`. Pass a ref or a getter to follow a change of language. |
+
+Like a page load, a navigation starts from the top of the page and going back
+returns to the previous position. Pass `scrollBehavior` to change it.
+
+## Layout
+
+The sidebar collapses by itself below 1100px, where the pages of a group open in a
+menu beside it, and becomes a menu over the page below 768px. After a navigation
+`AdminLayout` moves the focus to its `<main>`, unless the new page has focused one of
+its elements. Pages provide their own `<h1>` and no other `<main>`.
+
+`AdminLayout` has these slots. To fill them, wrap it in a component and pass that as
+`masterLayout`:
+
+| Slot | Props | Position |
+| --- | --- | --- |
+| `brand` | `collapsed` | The logo, inside its link: in the sidebar or, on phones, in the top bar, where `collapsed` is true, and in the menu. |
+| `sidebar-header` | `collapsed` | Between the logo and the navigation. |
+| `sidebar-footer` | `collapsed` | Below the navigation, always in view. |
+| `topbar-actions` | — | Before the buttons of the top bar. |
+
+```vue
+<script setup lang="ts">
+import { AdminLayout } from '@vue-fulgor/admin-core'
+import AcmeLogo from './AcmeLogo.vue'
+import UserMenu from './UserMenu.vue'
+</script>
+
+<template>
+  <AdminLayout>
+    <template #brand="{ collapsed }"><AcmeLogo :compact="collapsed" /></template>
+    <template #sidebar-footer="{ collapsed }"><UserMenu :compact="collapsed" /></template>
+  </AdminLayout>
+</template>
+```
+
+Colors and sizes come from the design tokens of `@vue-fulgor/ui`. Those of the layout
+start with `--vf-sidebar-`, such as `--vf-sidebar-bg` and `--vf-sidebar-width`, and
+`--vf-topbar-height`.
+
+`AdminLayout` applies the theme and mounts the toast and confirm hosts. A page of yours
+outside it must call `useUiStore().initTheme()` and mount the hosts itself.
+
+## Routes
+
+Routes are those of Vue Router. The ones with a `component` are listed in the sidebar,
+with these `meta` fields:
 
 | Field | Effect |
 | --- | --- |
-| `sidebar: false` | Leaves the route out of the sidebar and breadcrumb menus. The page stays reachable; give it a `meta.breadcrumb` if it sits under a listed route. |
-| `masterLayout: false` | On a top-level route, renders the page outside `masterLayout`, for example a login page. Omit it to render inside the layout. |
+| `title` | Label in the sidebar and breadcrumbs, and title of the document. Without it the route name is used as label. |
+| `icon` | An icon name of `@vue-fulgor/ui`, its props (`{ name, size?, strokeWidth? }`), or any component. |
+| `section` | Heading of the sidebar for a top-level route. Routes that name the same one are listed together. |
+| `sidebar: false` | Leaves the route and its children out of the sidebar and breadcrumb menus. The page stays reachable; give it a `breadcrumb` if it sits under a listed route. |
+| `masterLayout: false` | Renders a top-level route outside `masterLayout`, for example a login page. |
+| `breadcrumb` | Segments added after those of the sidebar tree. |
 
-Routes whose path contains a parameter, such as `users/:id/edit`, are never
-listed in the sidebar. The two fields are independent: set both to hide a
-standalone page from the sidebar. `AdminLayout` applies the saved theme and
-mounts the toast and confirm hosts, so a standalone page that needs them must
-call `useUiStore().initTheme()` and mount the hosts itself.
+Routes whose path contains a parameter, such as `users/:id/edit`, are never listed:
+the closest listed ancestor is shown as active. A page does not inherit the `title` and
+`breadcrumb` of the routes it is nested in, unless it has their same path. `sidebar` and `masterLayout` are
+independent: set both to `false` to hide a standalone page.
 
-### Logo
+A route with children is a group, at any depth. It needs no `component`, and it is not
+a link: to list a page at its own path, add a child with an empty path.
+
+```ts
+{
+  path: 'settings',
+  meta: { title: 'Settings', icon: 'settings', section: 'Account' },
+  children: [
+    { path: '', component: GeneralPage, meta: { title: 'General' } },
+    { path: 'team', component: TeamPage, meta: { title: 'Team' } },
+  ],
+}
+```
+
+### Breadcrumbs
+
+They start from the home page and follow the sidebar tree. Use `meta.breadcrumb` for the
+segments of detail and edit pages:
+
+```ts
+import { crudLabel } from '@vue-fulgor/admin-core'
+
+// Home > Users > Edit user
+{
+  path: 'users/:id/edit',
+  component: EditUserPage,
+  meta: { breadcrumb: [crudLabel('id', { entity: 'user' })] },
+}
+```
+
+It accepts label strings or `ExtraBreadcrumb` objects, with a `label` and an optional
+`path`, static or computed from the route. Omit `path` for the current page. A page that
+is not listed and has no `breadcrumb` ends with its `title`.
+
+## Theme and sidebar state
+
+`useUiStore()` exposes `theme`, `resolvedTheme` (with `system` resolved), `setTheme()`,
+`toggleTheme()`, `sidebarCollapsed`, `toggleSidebar()`, `mobileSidebarOpen`, and
+`closeMobileSidebar()`. The theme is saved in `localStorage`.
+
+## Logo
 
 `VueFulgorLogo` draws the VueFulgor logo inline, with the current text color and
 the `--vf-color-accent` token. Props: `variant` (`full`, the default, or `mark`),
 `size` (height in pixels, `32`), and `label` (accessible name, `VueFulgor`; pass
 an empty string when the logo is decorative).
-
-### Routes and breadcrumbs
-
-Route paths and `homePath` are normalized for breadcrumb matching, so leading
-slashes are optional. Routes already present in the sidebar tree derive their
-breadcrumb labels from `meta.title`. Use `meta.breadcrumb` for additional
-segments on detail or edit routes:
-
-```ts
-import { createAdminCore, crudLabel } from '@vue-fulgor/admin-core'
-import { createWebHistory } from 'vue-router'
-
-const admin = createAdminCore({
-  history: createWebHistory(),
-  homePath: '/home',
-  routes: [
-    {
-      path: 'home',
-      component: HomePage,
-      meta: { title: 'Home' },
-    },
-    {
-      path: 'users/:id/edit',
-      component: EditUserPage,
-      meta: {
-        title: 'Edit user',
-        breadcrumb: [
-          { label: 'Users', path: '/users' },
-          crudLabel('id', { entity: 'user' }),
-        ],
-      },
-    },
-  ],
-})
-```
-
-`meta.breadcrumb` accepts an array of label strings or `ExtraBreadcrumb`
-objects. Objects can provide a static or route-dependent `label`, an optional
-static or route-dependent `path`, and an optional icon. Omit `path` for the
-current (non-navigable) segment. `BreadcrumbItem`, `BreadcrumbMeta`, and
-`ExtraBreadcrumb` are exported types.

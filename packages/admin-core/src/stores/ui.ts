@@ -1,69 +1,117 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, hasInjectionContext, inject, ref, watch } from 'vue'
+import { useMediaQuery } from '../composables/useMediaQuery'
+import { adminCoreKey } from '../core/context'
+import type { AdminTheme } from '../core/options'
 
-export const useUiStore = defineStore('ui', () => {
-    const sidebarCollapsed = ref(false)
-    const mobileSidebarOpen = ref(false)
-    const theme = ref<'light' | 'dark' | 'system'>('system')
+const themes: readonly AdminTheme[] = ['light', 'dark', 'system']
+const storageKey = 'theme'
 
-    // Listen for system preference changes while using the "system" theme.
-    let systemMediaQuery: MediaQueryList | null = null
+/** The storage can be unavailable: the choice then lasts until the page is reloaded. */
+function readTheme() {
+  try {
+    return themes.find((theme) => theme === localStorage.getItem(storageKey))
+  } catch {
+    return undefined
+  }
+}
 
-    function applyTheme(t: 'light' | 'dark' | 'system') {
-        if (t === 'system') {
-            if (!systemMediaQuery) {
-                systemMediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-                systemMediaQuery.addEventListener('change', onSystemThemeChange)
-            }
-            const resolved = systemMediaQuery.matches ? 'dark' : 'light'
-            document.documentElement.setAttribute('data-theme', resolved)
-        } else {
-            if (systemMediaQuery) {
-                systemMediaQuery.removeEventListener('change', onSystemThemeChange)
-                systemMediaQuery = null
-            }
-            document.documentElement.setAttribute('data-theme', t)
-        }
-    }
+function saveTheme(theme: AdminTheme) {
+  try {
+    localStorage.setItem(storageKey, theme)
+  } catch {
+    // Nothing to do.
+  }
+}
 
-    function onSystemThemeChange(e: MediaQueryListEvent) {
-        document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light')
-    }
+export const useUiStore = defineStore('vue-fulgor-ui', () => {
+  const options = hasInjectionContext() ? inject(adminCoreKey, null)?.options : undefined
 
-    function toggleSidebar() {
-        sidebarCollapsed.value = !sidebarCollapsed.value
-    }
+  // ── Sidebar ─────────────────────────────────────────────────────────
+  // Same widths as in the styles of the layout.
+  const isPhone = useMediaQuery('(max-width: 767.98px)')
+  const isNarrow = useMediaQuery('(max-width: 1099.98px)')
 
-    function toggleMobileSidebar() {
-        mobileSidebarOpen.value = !mobileSidebarOpen.value
-    }
+  // One choice for each range, so that a narrow window does not change the wide one.
+  const collapsedWhenWide = ref(options?.sidebar?.collapsed ?? false)
+  const collapsedWhenNarrow = ref(true)
 
-    function closeMobileSidebar() {
-        mobileSidebarOpen.value = false
-    }
+  const sidebarCollapsed = computed({
+    get: () => (isNarrow.value ? collapsedWhenNarrow.value : collapsedWhenWide.value),
+    set: (collapsed) => {
+      const choice = isNarrow.value ? collapsedWhenNarrow : collapsedWhenWide
+      choice.value = collapsed
+    },
+  })
 
-    function toggleTheme() {
-        const cycle: ('light' | 'dark' | 'system')[] = ['light', 'dark', 'system']
-        const next = cycle[(cycle.indexOf(theme.value) + 1) % cycle.length]
-        theme.value = next
-        localStorage.setItem('theme', next)
-        applyTheme(next)
-    }
+  /** The menu that replaces the sidebar on phones. */
+  const mobileSidebarOpen = ref(false)
 
-    function initTheme() {
-        const saved = localStorage.getItem('theme') as 'light' | 'dark' | 'system' | null
-        theme.value = saved ?? 'system'
-        applyTheme(theme.value)
-    }
+  // Its button is gone, and the sidebar is back.
+  watch(isPhone, (phone) => {
+    if (!phone) mobileSidebarOpen.value = false
+  })
 
-    return {
-        sidebarCollapsed,
-        mobileSidebarOpen,
-        theme,
-        toggleSidebar,
-        toggleMobileSidebar,
-        closeMobileSidebar,
-        toggleTheme,
-        initTheme,
-    }
+  function toggleSidebar() {
+    sidebarCollapsed.value = !sidebarCollapsed.value
+  }
+
+  function toggleMobileSidebar() {
+    mobileSidebarOpen.value = !mobileSidebarOpen.value
+  }
+
+  function closeMobileSidebar() {
+    mobileSidebarOpen.value = false
+  }
+
+  // ── Theme ───────────────────────────────────────────────────────────
+  const theme = ref<AdminTheme>(options?.defaultTheme ?? 'system')
+  const prefersDark = useMediaQuery('(prefers-color-scheme: dark)')
+  /** The theme shown, with `system` resolved. */
+  const resolvedTheme = computed(() => {
+    if (theme.value !== 'system') return theme.value
+    return prefersDark.value ? 'dark' : 'light'
+  })
+  let isThemeApplied = false
+
+  function applyTheme() {
+    if (typeof document === 'undefined') return
+    isThemeApplied = true
+    document.documentElement.setAttribute('data-theme', resolvedTheme.value)
+  }
+
+  // `system` changes with the preference of the device.
+  watch(resolvedTheme, () => {
+    if (isThemeApplied) applyTheme()
+  })
+
+  function setTheme(next: AdminTheme) {
+    theme.value = next
+    saveTheme(next)
+    applyTheme()
+  }
+
+  function toggleTheme() {
+    setTheme(themes[(themes.indexOf(theme.value) + 1) % themes.length]!)
+  }
+
+  /** Applies the saved theme and follows its changes. `AdminLayout` already calls it. */
+  function initTheme() {
+    theme.value = readTheme() ?? theme.value
+    applyTheme()
+  }
+
+  return {
+    isPhone,
+    sidebarCollapsed,
+    mobileSidebarOpen,
+    theme,
+    resolvedTheme,
+    toggleSidebar,
+    toggleMobileSidebar,
+    closeMobileSidebar,
+    setTheme,
+    toggleTheme,
+    initTheme,
+  }
 })

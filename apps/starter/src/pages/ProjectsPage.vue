@@ -316,7 +316,6 @@ async function resetDemo() {
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
-        <UiBadge variant="info">Demo data</UiBadge>
         <UiButton
           icon="plus"
           @click="openNewTask"

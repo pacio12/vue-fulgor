@@ -35,24 +35,29 @@ Dependencies go one way: `apps/starter` → `packages/admin-core` → `packages/
 
 Anything a consumer needs must be exported from the package's `src/index.ts`. New runtime dependencies of a library also belong in `rollupOptions.external` in its `vite.config.ts`.
 
-### admin-core: routes drive everything
+### admin-core: routes and options drive everything
 
-`createAdminCore(options)` (`packages/admin-core/src/core/createAdminCore.ts`) creates the router and returns a Vue plugin. It nests the routes under `masterLayout` at `/`, and normalizes them into a `Route[]` tree provided by injection (`useAdminCore()`). The sidebar and breadcrumbs both render from that tree, so navigation is changed by editing the routes in `apps/starter/src/main.ts`. Pinia must also be installed, for `useUiStore`.
+`createAdminCore(options)` (`packages/admin-core/src/core/createAdminCore.ts`) creates the router and returns a Vue plugin. It nests the routes under `masterLayout` at `/`, and normalizes them into an `AdminRoute[]` tree provided by injection (`useAdminCore()`). The sidebar and breadcrumbs both render from that tree, so navigation is changed by editing the routes in `apps/starter/src/main.ts`. Pinia must also be installed, for `useUiStore`. Options and slots are documented in `packages/admin-core/README.md`: update it when they change.
 
 Behaviors to know when adding routes:
 
-- Routes with a `component` appear in the sidebar, labelled by `meta.title` with `meta.icon`, unless they set `meta.sidebar: false` or have a parameter in their path. Excluded routes are also absent from the breadcrumb tree.
-- Write paths without a leading slash: the sidebar links to `/${path}`. It does the same for children without prefixing the parent's path.
+- Routes with a `component` appear in the sidebar, labelled by `meta.title` with `meta.icon`, unless they set `meta.sidebar: false` or have a parameter in their path. Excluded routes, and their children, are also absent from the breadcrumb tree.
+- A route with listed children is a group, at any depth: it opens them and is not a link itself. It can do without a `component`. To list the page at its own path, give it a child with an empty path.
+- Paths are joined as the router does, and `AdminRoute.path` is always the full one. `findTrail()` (`src/router/index.ts`) gives the entries that lead to the current page: a page out of the tree belongs to its closest ancestor in it. The active entry and the breadcrumbs both use it.
+- `meta.section` is the sidebar heading of a top-level route; routes naming the same one are listed together.
 - `meta.masterLayout: false` on a top-level route renders it outside the layout, without the toast/confirm hosts that `AdminLayout` provides. The starter's `App.vue` initializes the theme for these pages.
-- Sidebar section headings come from the hardcoded `SECTIONS` map in `AppSidebar.vue`, keyed by route path.
-- Breadcrumbs match the closest ancestor in the tree, then append `meta.breadcrumb` segments. Use `crudLabel()` for shared create/edit routes.
+- `meta.breadcrumb` adds segments after those of the tree. Use `crudLabel()` for shared create/edit routes.
+- `route.meta` merges what the parents declare. For the title and breadcrumbs of a page use `getPageTitle()` and `resolveBreadcrumbs()`, which read its own record.
+- `meta` is typed by an augmentation of `RouteMeta` in `src/router/types.ts`.
 
-`AdminLayout` already mounts `UiToastViewport` and `UiConfirmDialogHost`. Do not mount them again in pages; `useToast()` and `useConfirm()` use module-level shared state.
+`AdminLayout` already mounts `UiToastViewport` and `UiConfirmDialogHost`. Do not mount them again in pages; `useToast()` and `useConfirm()` use module-level shared state. It also renders the page's `<main>` and moves the focus to it after a navigation: pages provide their own `<h1>`, not another `<main>`.
+
+To fill the slots of `AdminLayout`, wrap it in a component and pass that as `masterLayout`, as `apps/starter/src/layouts/DemoLayout.vue` does. Every text of the layout is in `src/core/labels.ts`. The widths at which the sidebar collapses (1100px) and becomes a phone menu (768px) are in `src/stores/ui.ts`, and repeated in the styles that depend on them: change both.
 
 ### Styling and theming
 
 - Components use Tailwind 4 utilities together with CSS variables. Tokens are in `packages/ui/src/assets/tokens.css`, all prefixed with `--vf-`: a new color needs light and dark values, an entry in `tailwind-theme.css`, and its pairs in `tokens.test.ts`, which checks contrast.
-- `tokens.legacy.css` holds the old unprefixed names for admin-core and the starter, which are not migrated yet (`variables.test.ts` keeps them out of `packages/ui`); the starter overrides many of them in `apps/starter/src/assets/theme.css`. Do not use them in new code.
+- `tokens.legacy.css` holds the old unprefixed names for the starter, which is not migrated yet (`variables.test.ts` keeps them out of both packages); the starter overrides many of them in `apps/starter/src/assets/theme.css`. Do not use them in new code.
 - Styles are layered as `properties, theme, base, components, utilities`. Every `<style>` block of the libraries is wrapped in `@layer components` (checked by `layers.test.ts`), so a utility on the same element always wins, including over a modifier class. `layers.css` must stay the first import of each `src/index.ts`: it fixes the layer order.
 - Dark mode is the `data-theme` attribute on `<html>`, set by `useUiStore` (light, dark or system, persisted in `localStorage`). Tailwind's `dark:` variant is not wired to it; use tokens or `[data-theme="dark"]` selectors.
 - Each package's `tailwind.css` declares `@source "./src"` so consumers generate the utilities used in library components. admin-core's file imports ui's.
