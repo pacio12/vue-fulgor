@@ -35,6 +35,7 @@
     "tailwind.css",
     "README.md",
     "THEMING.md",
+    "AGENTS.md",
     "LICENSE"
   ],
   "sideEffects": [
@@ -53,7 +54,7 @@
   },
   "scripts": {
     "build": "vite build && vue-tsc -p tsconfig.build.json",
-    "prepack": "pnpm run build",
+    "prepack": "pnpm run build && node -e \"fs.copyFileSync('../../AGENTS.md', 'AGENTS.md')\"",
     "lint": "eslint . --ext .ts,.vue",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run"

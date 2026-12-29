@@ -3,13 +3,19 @@
 This file is the API and usage reference for `@vue-fulgor/ui`. Use it when
 writing or changing VueFulgor UI code.
 
+It is also published in the package. The paths below are relative to it:
+`node_modules/@vue-fulgor/ui` in an application, `packages/ui` in the VueFulgor
+repository. The admin layout and its routes are documented in the README of
+`@vue-fulgor/admin-core`.
+
 ## Rules for agents
 
 - Import public components and types from `@vue-fulgor/ui`; do not import
   component internals by file path.
 - Use the component names, props, events, slots, and type values documented
   here. If an API detail is unclear or may have changed, check
-  `packages/ui/src/index.ts` and the component source before using it.
+  `dist/types/index.d.ts` (`src/index.ts` in the repository) and the component
+  source in `src/components` before using it.
 - Prefer typed props and `v-model` for controlled form state. Do not invent
   props or event names to make an example compile.
 - Preserve semantic HTML and accessible labels, keyboard behavior, and focus
@@ -51,8 +57,8 @@ import {
 ```
 
 `tailwind.css` loads the design tokens and scans the package for utility classes;
-`style.css` contains the component styles. In the monorepo, the package is
-already linked to `apps/starter`.
+`style.css` contains the component styles. In the VueFulgor repository, the package
+is already linked to `apps/starter`.
 
 ### Styling and tokens
 
@@ -61,7 +67,7 @@ already linked to `apps/starter`.
 - The package does not style `body`, headings, or other global elements.
 - Design tokens are CSS variables prefixed with `--vf-`, such as
   `--vf-color-primary`, `--vf-color-surface`, `--vf-radius-md`, and
-  `--vf-font-sans`. The full list is in `packages/ui/src/assets/tokens.css`. Use
+  `--vf-font-sans`. The full list is in `src/assets/tokens.css`. Use
   the semantic ones, not the raw palette (`--vf-blue-700`).
 - They are also available as Tailwind classes in the `vf` namespace, such as
   `bg-vf-surface`, `text-vf-text-muted`, `rounded-vf-md`, `h-vf-control-md`, and
@@ -69,7 +75,7 @@ already linked to `apps/starter`.
 - Dark values apply under `data-theme="dark"`. To change a token, declare it after
   the package import, outside any layer: under `:root, [data-theme]` for both
   themes, or under `[data-theme="dark"]` for the dark one only.
-- `packages/ui/THEMING.md` lists every token, the contrast to respect and a complete
+- `THEMING.md` lists every token, the contrast to respect and a complete
   theme. Give every color a value in both themes.
 - The packages do not include fonts. They use Geist when the application loads it, for
   example from `@fontsource-variable/geist`, and the system font otherwise.
@@ -89,7 +95,7 @@ already linked to `apps/starter`.
 
 ## Component catalog
 
-All components listed below are exported by `packages/ui/src/index.ts`.
+All components listed below are exported by `@vue-fulgor/ui`.
 `UiBaseTable` and `UiConfirmDialogHost` are also exported, but are generally
 used as supporting components rather than as the primary API.
 

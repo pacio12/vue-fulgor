@@ -76,5 +76,5 @@ To fill the slots of `AdminLayout`, wrap it in a component and pass that as `mas
 
 ## Conventions
 
-- When changing a public component API or adding an icon (`packages/ui/src/icons/index.ts`), update AGENTS.md, which is the published reference for assistants.
+- When changing a public component API or adding an icon (`packages/ui/src/icons/index.ts`), update AGENTS.md, which is the published reference for assistants: `prepack` copies it into the ui package, so write its paths relative to that package.
 - Starter pages are working examples (see `apps/starter/PRODUCT.md`): use public library components rather than custom UI, and keep sample data in a separate `*.data.ts` module next to the page.

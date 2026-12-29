@@ -34,6 +34,17 @@ The Tailwind entry point scans the package components for utility classes and
 loads VueFulgor's design tokens. Configure Tailwind CSS 4 in the consuming app.
 Components and types are imported from `@vue-fulgor/ui`.
 
+### Components
+
+[AGENTS.md](https://github.com/pacio12/vue-fulgor/blob/main/AGENTS.md) is the reference of
+every component, with its props, events and slots, and of the composables. It is also in the
+package, at `node_modules/@vue-fulgor/ui/AGENTS.md`: mention that path in the instructions of
+your AI assistant, such as your own `AGENTS.md` or `CLAUDE.md`, to have it use the library
+correctly.
+
+For a sidebar, a top bar and breadcrumbs around your pages, add
+[`@vue-fulgor/admin-core`](https://github.com/pacio12/vue-fulgor/tree/main/packages/admin-core#readme).
+
 ### Theme and fonts
 
 [THEMING.md](./THEMING.md) explains how to change colors, corners, sizes and fonts with one

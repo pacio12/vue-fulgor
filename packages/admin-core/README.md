@@ -54,7 +54,9 @@ const admin = createAdminCore({
 createApp(App).use(createPinia()).use(admin).mount('#app')
 ```
 
-`App.vue` only needs a `<RouterView />`.
+`App.vue` only needs a `<RouterView />`. For the content of the pages use the components of
+`@vue-fulgor/ui`, listed in its
+[reference](https://github.com/pacio12/vue-fulgor/blob/main/AGENTS.md).
 
 ## Options
 

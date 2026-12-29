@@ -38,7 +38,7 @@ The Projects page shows a practical in-memory workspace for filtering, editing, 
 ## Features
 
 - **Reusable UI components** — Typed form controls, buttons, badges, cards, dialogs, dropdowns, tabs, feedback components, and more.
-- **Admin shell** — Responsive sidebar and top bar, route-aware navigation, breadcrumbs, and theme controls.
+- **Admin shell** — Responsive sidebar and top bar, breadcrumbs, theme controls, and a navigation built from the routes that can follow the role and the language of the user.
 - **DataTable** — Sorting, filtering, row selection, pagination, and custom cell rendering, powered by TanStack Table.
 - **Themes** — Light and dark themes made of design tokens: [one CSS file](./packages/ui/THEMING.md) changes colors, corners, sizes, and fonts everywhere.
 - **Typed by default** — Vue 3, TypeScript, the Composition API, and `<script setup>`.
@@ -49,7 +49,7 @@ The Projects page shows a practical in-memory workspace for filtering, editing, 
 
 VueFulgor includes `AGENTS.md`, a practical guide for AI coding assistants working in this repository or in an application that uses the library. It documents the public components, props, events, slots, composables, types, and recommended usage patterns, with examples that can be adapted to real features.
 
-The guide is written in Markdown and is not tied to a specific AI provider. An assistant that can read project files can use it as shared context to discover the library's APIs, generate more consistent code, and reduce guesswork during implementation. When using VueFulgor in another repository, make the guide available to the assistant alongside that project's own instructions.
+The guide is written in Markdown and is not tied to a specific AI provider. An assistant that can read project files can use it as shared context to discover the library's APIs, generate more consistent code, and reduce guesswork during implementation. It is also published with the package: in your application, mention `node_modules/@vue-fulgor/ui/AGENTS.md` in the project's own instructions for the assistant.
 
 ## Tech stack
 
@@ -63,12 +63,22 @@ The guide is written in Markdown and is not tied to a specific AI provider. An a
 
 ## Getting started
 
-### Requirements
+### In your application
 
-- Node.js 22.13+, 24, or 26+
-- pnpm 8+
+For the admin layout and the components, in a Vue 3 project with Vite:
 
-### Install and run
+```bash
+npm install @vue-fulgor/admin-core @vue-fulgor/ui vue vue-router pinia
+npm install -D tailwindcss @tailwindcss/vite
+```
+
+Then follow the [setup of admin-core](./packages/admin-core/README.md#install): two stylesheets to import and the routes of your pages.
+
+To use the components alone, install only `@vue-fulgor/ui` and follow [its setup](./packages/ui/README.md#install). [AGENTS.md](./AGENTS.md) documents every component.
+
+### Run the starter
+
+The starter is the demo application of this repository. It requires Node.js 22.13+, 24, or 26+, and pnpm 8+.
 
 ```bash
 git clone https://github.com/pacio12/vue-fulgor.git
