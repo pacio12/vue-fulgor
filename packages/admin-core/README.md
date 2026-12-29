@@ -16,6 +16,18 @@ Configure Tailwind CSS 4 with the Vite plugin:
 npm install -D tailwindcss @tailwindcss/vite
 ```
 
+Add the plugin to `vite.config.ts`, or the utility classes are not generated:
+
+```ts
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineConfig({
+  plugins: [vue(), tailwindcss()],
+})
+```
+
 Import the Tailwind entry point in the main stylesheet. It includes the one of
 `@vue-fulgor/ui`:
 
