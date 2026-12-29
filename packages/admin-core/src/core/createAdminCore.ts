@@ -1,4 +1,4 @@
-import type { App, Plugin } from 'vue'
+import { computed, watch, type App, type Plugin } from 'vue'
 import {
   createRouter,
   isNavigationFailure,
@@ -73,7 +73,11 @@ function createRoutes(options: AdminCoreOptions): RouteRecordRaw[] {
 
 export function createAdminCore(options: AdminCoreOptions): AdminCoreInstance {
   const router = createRouter({ scrollBehavior, ...options, routes: createRoutes(options) })
-  const context: AdminCoreContext = { router, routes: normalizeRoutes(options.routes), options }
+  const context: AdminCoreContext = {
+    router,
+    routes: computed(() => normalizeRoutes(options.routes)),
+    options,
+  }
 
   function getDocumentTitle(route: RouteLocationNormalizedLoaded) {
     const title = getPageTitle(route, context)
@@ -82,11 +86,14 @@ export function createAdminCore(options: AdminCoreOptions): AdminCoreInstance {
     return title ? `${title} · ${brand}` : brand
   }
 
+  let stopTitle: (() => void) | undefined
+
   if (options.documentTitle !== false) {
     router.afterEach((to, _from, failure) => {
-      if (!isNavigationFailure(failure) && typeof document !== 'undefined') {
-        document.title = getDocumentTitle(to)
-      }
+      if (isNavigationFailure(failure) || typeof document === 'undefined') return
+      stopTitle?.()
+      // Until the next navigation, only a change of its texts writes it again.
+      stopTitle = watch(() => getDocumentTitle(to), (title) => (document.title = title), { immediate: true })
     })
   }
 
@@ -96,6 +103,7 @@ export function createAdminCore(options: AdminCoreOptions): AdminCoreInstance {
     install(app: App) {
       app.use(router)
       app.provide(adminCoreKey, context)
+      app.onUnmount(() => stopTitle?.())
     },
   }
 }

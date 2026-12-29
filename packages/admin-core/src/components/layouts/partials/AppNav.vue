@@ -14,12 +14,12 @@ const labels = useAdminLabels()
 const route = useRoute()
 const id = `app-nav-${useId()}`
 
-const trail = computed(() => findTrail(routes, getDeclaredPath(route)))
+const trail = computed(() => findTrail(routes.value, getDeclaredPath(route)))
 
 /** Sections in order of appearance: routes that name the same one are listed together. */
 const sections = computed(() => {
   const groups = new Map<string, AdminRoute[]>()
-  for (const item of routes) {
+  for (const item of routes.value) {
     const name = item.section ?? ''
     groups.set(name, [...(groups.get(name) ?? []), item])
   }
@@ -29,7 +29,7 @@ const sections = computed(() => {
 
 <template>
   <nav :aria-label="labels.mainNavigation" class="app-nav" :class="{ 'app-nav--collapsed': collapsed }">
-    <div v-for="({ name, items }, index) in sections" :key="name" class="app-nav__section">
+    <div v-for="({ name, items }, index) in sections" :key="items[0]!.id" class="app-nav__section">
       <p v-if="name && !collapsed" :id="`${id}-${index}`" class="app-nav__heading">{{ name }}</p>
       <ul
         class="app-nav__list"
@@ -37,8 +37,8 @@ const sections = computed(() => {
         :aria-label="name && collapsed ? name : undefined"
       >
         <NavItem
-          v-for="(item, itemIndex) in items"
-          :key="itemIndex"
+          v-for="item in items"
+          :key="item.id"
           :item="item"
           :trail="trail"
           :collapsed="collapsed"

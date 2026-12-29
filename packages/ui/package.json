@@ -1,6 +1,28 @@
 {
   "name": "@vue-fulgor/ui",
   "version": "0.1.0",
+  "description": "Vue 3 component library with a data table, form controls, dialogs and themes made of design tokens.",
+  "keywords": [
+    "vue",
+    "vue3",
+    "components",
+    "component-library",
+    "ui",
+    "design-tokens",
+    "tailwindcss",
+    "data-table",
+    "dark-mode",
+    "typescript"
+  ],
+  "homepage": "https://github.com/pacio12/vue-fulgor/tree/main/packages/ui#readme",
+  "bugs": {
+    "url": "https://github.com/pacio12/vue-fulgor/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pacio12/vue-fulgor.git",
+    "directory": "packages/ui"
+  },
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -13,6 +35,7 @@
     "tailwind.css",
     "README.md",
     "THEMING.md",
+    "AGENTS.md",
     "LICENSE"
   ],
   "sideEffects": [
@@ -31,7 +54,7 @@
   },
   "scripts": {
     "build": "vite build && vue-tsc -p tsconfig.build.json",
-    "prepack": "pnpm run build",
+    "prepack": "pnpm run build && node -e \"fs.copyFileSync('../../AGENTS.md', 'AGENTS.md')\"",
     "lint": "eslint . --ext .ts,.vue",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run"

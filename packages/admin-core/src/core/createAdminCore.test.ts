@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { nextTick, ref } from 'vue'
 import { createMemoryHistory } from 'vue-router'
 import { crudLabel } from '../composables/useBreadcrumbs'
 import { routes } from '../test-utils'
@@ -65,6 +66,30 @@ describe('document title', () => {
       ['Shop', '/shop'],
       ['Edit product', undefined],
     ])
+  })
+
+  it('follows the language of the current page only', async () => {
+    const users = ref('Users')
+    const teams = ref('Teams')
+    const { router } = create({
+      routes: [
+        { path: 'users', component, meta: { title: users } },
+        { path: 'teams', component, meta: { title: () => teams.value } },
+      ],
+    })
+    await router.push('/users')
+    users.value = 'Utenti'
+    await nextTick()
+    expect(document.title).toBe('Utenti · VueFulgor')
+
+    await router.push('/teams')
+    document.title = 'Set by the page'
+    users.value = 'Benutzer'
+    await nextTick()
+    expect(document.title).toBe('Set by the page')
+    teams.value = 'Squadre'
+    await nextTick()
+    expect(document.title).toBe('Squadre · VueFulgor')
   })
 
   it('can be changed or left alone', async () => {

@@ -1,3 +1,4 @@
+import { toValue } from 'vue'
 import type { RouteLocationNormalizedLoaded, RouteRecordRaw } from 'vue-router'
 import type { AdminRoute } from './types'
 
@@ -13,21 +14,31 @@ function joinPath(parent: string, path: string) {
 
 /** Paths with parameters, such as `users/:id/edit`, have no single address to link to. */
 function isNavigable(route: RouteRecordRaw) {
-  return route.meta?.sidebar !== false && !route.path.includes(':')
+  const sidebar = route.meta?.sidebar
+  // A condition with no answer yet, such as the role of a user still loading, hides the entry.
+  return (sidebar === undefined || Boolean(toValue(sidebar))) && !route.path.includes(':')
 }
 
-/** Builds the navigation tree shared by the sidebar and the breadcrumbs. */
+/**
+ * Builds the navigation tree shared by the sidebar and the breadcrumbs. Reads the refs and
+ * getters in `meta`: call it in a `computed` to follow them.
+ */
 export function normalizeRoutes(
   routes: readonly RouteRecordRaw[] = [],
   parentPath = '',
   parentLabel = '',
+  parentId = '',
 ): AdminRoute[] {
-  return routes.filter(isNavigable).flatMap((route) => {
+  return routes.flatMap((route, index) => {
+    if (!isNavigable(route)) return []
+
+    // The position among all the routes, hidden ones included. Paths can repeat: groups may have none.
+    const id = `${parentId}/${index}`
     const path = joinPath(parentPath, route.path)
     // The page at the path of its group can go without a title of its own.
     const inherited = path === parentPath ? parentLabel : ''
-    const label = route.meta?.title ?? (typeof route.name === 'string' ? route.name : inherited)
-    const children = normalizeRoutes(route.children, path, label)
+    const label = toValue(route.meta?.title) ?? (typeof route.name === 'string' ? route.name : inherited)
+    const children = normalizeRoutes(route.children, path, label, id)
     const hasComponent = Boolean(route.component ?? route.components)
     if (!hasComponent && !children.length) return []
 
@@ -36,11 +47,12 @@ export function normalizeRoutes(
       hasComponent || Boolean(route.redirect) || children.some((child) => child.path === path)
 
     return {
+      id,
       label,
       fullPath: path,
       path: hasPage ? path : undefined,
       icon: route.meta?.icon,
-      section: route.meta?.section,
+      section: toValue(route.meta?.section),
       children: children.length ? children : undefined,
     }
   })
@@ -92,7 +104,7 @@ export function getDeclaredTitle(route: RouteLocationNormalizedLoaded): string |
   const page = route.matched.at(-1)
   return route.matched
     .filter((record) => page && normalizePath(record.path) === normalizePath(page.path))
-    .map((record) => record.meta.title)
+    .map((record) => toValue(record.meta.title))
     .filter(Boolean)
     .at(-1)
 }

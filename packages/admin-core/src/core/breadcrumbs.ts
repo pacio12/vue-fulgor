@@ -21,9 +21,9 @@ export function resolveBreadcrumbs(
 ): BreadcrumbItem[] {
   const homePath = normalizePath(options.homePath)
   const currentPath = getDeclaredPath(route)
-  const trail = findTrail(routes, currentPath)
+  const trail = findTrail(routes.value, currentPath)
   const isHome = trail.at(-1)?.path === homePath || currentPath === homePath
-  const home = findTrail(routes, homePath).at(-1)
+  const home = findTrail(routes.value, homePath).at(-1)
 
   const extra = (route.matched.at(-1)?.meta.breadcrumb ?? []).map((segment) => {
     if (typeof segment === 'string') return { label: segment }

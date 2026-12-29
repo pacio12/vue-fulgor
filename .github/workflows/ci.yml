@@ -34,3 +34,32 @@ jobs:
 
       - name: Run checks
         run: pnpm prod
+
+  previous-majors:
+    name: Vue Router 4 and Pinia 3
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.1.2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      # The lockfile has the current majors: replace them with the oldest supported ones.
+      - name: Install the previous majors
+        run: |
+          pnpm --filter @vue-fulgor/admin-core add --save-dev vue-router@4.6.4 pinia@3.0.0
+          pnpm --filter @vue-fulgor/starter add vue-router@4.6.4 pinia@3.0.0
+          pnpm install
+
+      - name: Run checks
+        run: pnpm prod

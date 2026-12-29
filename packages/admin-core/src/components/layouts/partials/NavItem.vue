@@ -80,7 +80,7 @@ watch(isActive, (active) => active && (isOpen.value = true), { immediate: true }
         />
       </button>
       <ul v-show="isOpen" :id="listId" class="app-nav__children">
-        <NavItem v-for="(child, index) in item.children" :key="index" :item="child" :trail="trail" />
+        <NavItem v-for="child in item.children" :key="child.id" :item="child" :trail="trail" />
       </ul>
     </template>
   </li>
