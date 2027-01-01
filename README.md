@@ -72,13 +72,13 @@ npm install @vue-fulgor/admin-core @vue-fulgor/ui vue vue-router pinia
 npm install -D tailwindcss @tailwindcss/vite
 ```
 
-Then follow the [setup of admin-core](./packages/admin-core/README.md#install): two stylesheets to import and the routes of your pages.
+Then follow the [setup of admin-core](./packages/admin-core/README.md#install): the Tailwind plugin for Vite, two stylesheets to import and the routes of your pages.
 
 To use the components alone, install only `@vue-fulgor/ui` and follow [its setup](./packages/ui/README.md#install). [AGENTS.md](./AGENTS.md) documents every component.
 
 ### Run the starter
 
-The starter is the demo application of this repository. It requires Node.js 22.13+, 24, or 26+, and pnpm 8+.
+The starter is the demo application of this repository. It requires Node.js 22.13+, 24, or 26+, and pnpm 9+.
 
 ```bash
 git clone https://github.com/pacio12/vue-fulgor.git

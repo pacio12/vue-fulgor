@@ -15,6 +15,18 @@ Vite:
 npm install -D tailwindcss @tailwindcss/vite
 ```
 
+Add the plugin to `vite.config.ts`, or the utility classes are not generated:
+
+```ts
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineConfig({
+  plugins: [vue(), tailwindcss()],
+})
+```
+
 Import the Tailwind entry point in the application stylesheet:
 
 ```css
@@ -31,7 +43,7 @@ import './style.css'
 ```
 
 The Tailwind entry point scans the package components for utility classes and
-loads VueFulgor's design tokens. Configure Tailwind CSS 4 in the consuming app.
+loads VueFulgor's design tokens.
 Components and types are imported from `@vue-fulgor/ui`.
 
 ### Components

@@ -26,8 +26,20 @@ repository. The admin layout and its routes are documented in the README of
 
 ## Setup and imports
 
-The consuming application needs Tailwind CSS 4. In its main stylesheet, import
-the package after Tailwind:
+The consuming application needs Tailwind CSS 4, with its plugin in `vite.config.ts`.
+Without the plugin the build does not fail, but the utility classes are missing:
+
+```ts
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineConfig({
+  plugins: [vue(), tailwindcss()],
+})
+```
+
+In its main stylesheet, import the package after Tailwind:
 
 ```css
 @import "tailwindcss";
